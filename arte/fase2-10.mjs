@@ -3,7 +3,7 @@
 //   node arte/fase2-10.mjs previa.png grava também uma prévia
 
 import {
-  H, TAU, Tela, W, aduelas, alvenaria, cabo, clamp, degrau, fbm, folhaDeQuadros, hera, hex, iluminar, lerp, mix, noise, noise2, nuvem, rampa, rand, rgba,
+  H, TAU, Tela, W, aduelas, alvenaria, clamp, degrau, fbm, folhaDeQuadros, hera, hex, iluminar, lerp, mix, noise, noise2, nuvem, rampa, rand, rgba,
   salvarCena, smooth, tom, vao,
 } from "./pincel.mjs";
 import { elipse, esculpe } from "./escultura.mjs";
@@ -39,12 +39,12 @@ for (const pontos of [
   anel(true);
 }
 
-// ------------------------------------------------------------ 2. atrás: a torre fina da bandeira, o planetário e o observatório
+// ------------------------------------------------------------ 2. atrás: a torre do terraço, o planetário e o observatório
 const fundo = new Tela(W, H), LUZES = [];
 const janela = (x, y, l, a) => { const f = vao(x, y + l, l, l + 2, y + a); for (let v = y - 3; v < y + a; v++) for (let u = x - l - 1; u <= x + l; u++) if (f(u, v)) fundo.px(u, v, u === x || v === y + Math.round(a * 0.55) ? PEDRA[1] : tom(LUME, 0.86 - (0.4 * (v - y)) / a)); aduelas(fundo, x, y + l, l, l + 2, 3, 7, { semente: 1311 + x + y, pedra: PEDRA, base: 0.62, chave: false }); LUZES.push([x, y + a / 2, a * 1.5]); };
-alvenaria(fundo, [52, 72, 80, H], () => true, { semente: 1312, pedra: PEDRA, fria: FRIA, base: 0.46, alto: [8, 11], largo: [10, 16], luz: (x) => 0.2 * smooth(56, 78, x) - 0.12 });
-for (const y of [94, 140, 270, 316]) janela(66, y, 5, 20);
-for (const [x, y0, l] of [[66, 252, 28], [66, 72, 16]]) for (let v = 0; v < 14; v++) { const m = 14 + (l - 14) * (1 - v / 14) ** 0.8; for (let u = -Math.round(m); u < m; u++) fundo.px(x + u, y0 + v, tom(PEDRA, 0.5 + 0.12 * (u / m) - 0.03 * v)); }
+alvenaria(fundo, [52, 84, 80, H], () => true, { semente: 1312, pedra: PEDRA, fria: FRIA, base: 0.46, alto: [8, 11], largo: [10, 16], luz: (x) => 0.2 * smooth(56, 78, x) - 0.12 });
+for (const y of [112, 146, 270, 316]) janela(66, y, 5, 20);
+for (const [x, y0, l] of [[66, 252, 28], [66, 84, 24]]) for (let v = 0; v < 14; v++) { const m = 14 + (l - 14) * (1 - v / 14) ** 0.8; for (let u = -Math.round(m); u < m; u++) fundo.px(x + u, y0 + v, tom(PEDRA, 0.5 + 0.12 * (u / m) - 0.03 * v)); }
 // o planetário: um mastro de bronze com aros em volta
 const [ox, oy] = [192, 118];
 for (let y = 60; y < 300; y++) { const l = y > 284 ? 4 + (y - 284) * 0.6 : y % 40 < 5 ? 5 : 3; for (let u = -Math.round(l); u < l; u++) fundo.px(ox + u, y, tom(BRONZE, 0.66 - 0.4 * Math.abs(u / l + 0.3))); }
@@ -58,6 +58,11 @@ for (const x of [316, 350, 384]) for (let y = 236; y < H; y++) { const l = 7 + 5
 for (const x of [340, 380]) janela(x, 152, 8, 34); janela(360, 208, 7, 24); for (const x of [336, 372]) janela(x, 268, 7, 30);
 for (let x = 318; x < 402; x++) for (let v = 0; v < 8; v++) fundo.px(x, 196 + v, tom(PEDRA, (v === 0 ? 0.84 : v === 7 ? 0.14 : 0.54) - 0.003 * (x - 318)));
 hera(fundo, [318, 196, 402, H], (x, y) => 0.42 * smooth(0.2, 0.7, noise2(x / 24, y / 34, 1315)) * smooth(210, 290, y) - (Math.abs(Math.abs(x - 354) - 18) < 13 && y > 262 && y < 304 ? 1 : 0), HERA, { semente: 1316, base: 0.4 });
+// o anel do portal, no terraço: dois aros de bronze com os signos dos três mundos
+const [ax, ay] = [42, 30];
+for (let y = 0; y < 60; y++) for (let x = 8; x < 78; x++) { const u = (x + 0.5 - ax) / 23, v = (y + 0.5 - ay) / 30.5, d = Math.hypot(u, v), a = Math.atan2(v, u); if (d < 1) fundo.px(x, y, mix(hex("#0b0618"), hex("#3a1a66"), degrau(0.8 * (1 - d) * (0.6 + 0.4 * noise2(x / 6, y / 6, 1341)), 6, x, y))); else if (d < 1.3) { const f = (d - 1) / 0.3, gomo = Math.abs(((a / TAU) * 16 + 16) % 1) < 0.1; fundo.px(x, y, tom(BRONZE, clamp((f < 0.2 ? 0.86 : f > 0.8 ? 0.7 : 0.4) - (gomo ? 0.24 : 0) - 0.16 * u - 0.12 * v, 0, 0.999))); } }
+for (const s of [-1, 1]) for (let y = 40; y < 60; y++) for (let k = 0; k < 7; k++) fundo.px(ax + s * (25 + k + (y - 40) * 0.2), y, tom(BRONZE, 0.66 - 0.07 * k - (y > 56 ? 0.2 : 0)));
+LUZES.push([ax, ay, 30]);
 // a cúpula de bronze aberta, com a luneta apontada para a constelação da coroa
 const cupula = new Tela(W, H);
 esculpe(cupula, elipse(360, 110, 46, 62), BRONZE, { base: 0.1, forca: 0.66, textura: (x, y) => { const u = (x + 0.5 - 360) / (46 * Math.sqrt(Math.max(0.02, 1 - ((y - 110) / 62) ** 2))); return Math.abs((Math.asin(clamp(u, -1, 1)) * 3.2) % 1) < 0.12 ? -0.16 : (y - 48) % 16 < 1 ? -0.1 : 0; } });
@@ -71,7 +76,8 @@ for (let y = 36; y < 50; y++) fundo.px(360, y, BRONZE[5]); for (let v = -3; v <=
 const blocos = new Tela(W, H);
 /** Laje de pedra com moldura e dentículos. */
 const laje = (x0, x1, y, s) => { for (let v = 0; v < 24; v++) for (let x = x0; x < x1; x++) { const dente = v >= 15 && v < 20; blocos.px(x, y + v, tom(PEDRA, (v === 0 ? 0.98 : v < 4 ? 0.8 : v === 4 ? 0.32 : v < 14 ? 0.62 : v === 14 ? 0.2 : dente ? ((x - x0) % 8 < 5 ? 0.6 : 0.1) : 0.42) + 0.1 * smooth(x1, x0, x) - 0.05 + 0.06 * noise2(x / 8, v / 3, s))); } };
-laje(36, 96, 228, 1321); laje(48, 84, 48, 1322); laje(180, 252, 300, 1323); laje(312, 408, 108, 1324);
+laje(36, 96, 228, 1321); laje(0, 84, 60, 1322); laje(180, 252, 300, 1323); laje(312, 408, 108, 1324);
+for (let x = 8; x < 82; x += 12) for (const [u, v] of [[0, 0], [-1, 1], [0, 1], [1, 1], [0, 2]]) blocos.px(x + u, 68 + v, BRONZE[6]);
 for (let x = 44; x < 92; x += 12) for (const [u, v] of [[0, 0], [-1, 1], [0, 1], [1, 1], [0, 2]]) blocos.px(x + u, 236 + v, BRONZE[6]);
 for (let x = 324; x < 402; x += 13) for (const [u, v] of [[0, 0], [-1, 1], [0, 1], [1, 1], [0, 2]]) blocos.px(x + u, 116 + v, BRONZE[6]);
 // os dois pratos de bronze do planetário, com os signos gravados
@@ -79,6 +85,8 @@ for (const [y, s] of [[156, 1325], [60, 1326]]) for (let v = 0; v < 24; v++) for
   const u = (x - 191.5) / 24, borda = v < 3 || v > 20 || Math.abs(u) > 0.93, risco = !borda && v > 7 && v < 17 && rand(Math.floor((x - 168) / 3), Math.floor(v / 3), s) < 0.36 && (x - 168) % 9 < 7;
   blocos.px(x, y + v, tom(BRONZE, (v === 0 ? 0.98 : v < 3 ? 0.8 : v > 20 ? 0.3 : risco ? 0.2 : 0.56) - 0.22 * Math.abs(u + 0.3) + 0.05 * noise2(x / 5, v / 2, s)));
 }
+// o braço que segura o prato de cima, com os rebites
+for (let v = 0; v < 12; v++) for (let x = 132; x < 168; x++) blocos.px(x, 72 + v, tom(BRONZE, (v === 0 ? 0.98 : v < 2 ? 0.8 : v > 9 ? 0.26 : 0.56) - (x % 12 === 6 && v > 3 && v < 7 ? -0.3 : 0) - (x === 132 ? 0.2 : 0)));
 iluminar(blocos, 240, 130, 260, hex("#c89af0"), 0.3, { base: 0.1 });
 iluminar(blocos, 340, 96, 60, hex("#ffc858"), 0.4, { base: 0.12 });
 iluminar(fundo, 240, 130, 240, hex("#a07ae0"), 0.24, { base: 0.1 });
@@ -91,7 +99,6 @@ const cadente = new Tela(64, 34); for (let k = 0; k < 56; k++) for (let g = 0; g
 const mar = (lista, sombra) => { const t = new Tela(W, H); for (const [x, base, l, a, s] of lista) nuvem((X, Y, k, q) => { const x = ((Math.floor(X) % W) + W) % W, y = Math.floor(Y), f = degrau(clamp(q / 0.3), 6, x, y); if (f > (t.ler(x, y) >>> 24) / 255) t.px(x, y, rgba(tom(NUVEM, k - sombra), f)); }, x, base, l, a, { n: 14, semente: s, claro: 0.74 }); return t; };
 const nuvensLonge = mar([[40, 372, 200, 80, 1331], [170, 376, 210, 64, 1332], [310, 374, 210, 76, 1333], [440, 372, 200, 88, 1334]], 0.12), nuvensPerto = mar([[90, 392, 230, 66, 1335], [250, 396, 220, 56, 1336], [410, 392, 240, 70, 1337]], -0.06);
 const flamula = folhaDeQuadros(8, 8, [0, 0, 26, 42], (i) => { const t = new Tela(26, 42), f = (TAU * i) / 8; for (let y = 0; y < 42; y++) for (let u = -10; u <= 10; u++) { if (y - 33 > Math.abs(u) * 0.8) continue; t.px(13 + u + 1.6 * Math.sin(y / 9 - f) * (y / 42), y, tom(CEU, 0.34 + 0.16 * Math.sin(u / 3 + y / 12 - f) + (Math.abs(u) > 8 || y < 2 ? 0.42 : 0))); } for (const [u, v] of [[0, 9], [-1, 12], [0, 12], [1, 12], [-4, 13], [-3, 13], [-2, 13], [2, 13], [3, 13], [4, 13], [-1, 13], [0, 13], [1, 13], [-2, 14], [-1, 14], [0, 14], [1, 14], [2, 14], [-1, 15], [0, 15], [1, 15], [-2, 16], [2, 16], [-3, 17], [3, 17], [0, 10], [0, 11]]) t.px(13 + u + 1.6 * Math.sin(v / 9 - f) * (v / 42), v + 2, BRONZE[6]); return t; });
-cabo(fundo, 84, 68, 168, 80, BRONZE[2], 12);
 
 salvarCena("2-10", "Observatório das Estrelas", { ceu, nuvensLonge, fundo, giroAtras, giroFrente, blocos, cadente, flamula, nuvensPerto }, {
   atras: [

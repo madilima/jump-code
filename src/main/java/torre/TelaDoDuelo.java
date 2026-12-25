@@ -80,7 +80,7 @@ final class TelaDoDuelo {
     private void armas(Painel p, Duelo d) {
         p.centrado("Escolha a sua arma", X, X + LARGURA, 22, Painel.OURO, 2);
         p.paragrafo(d.chefe.golpes == 1 ? "Acerte um problema de código para passar. Cada erro custa uma vida."
-            : "São " + d.chefe.golpes + " cabeças, e cada uma só cai com uma arma diferente. Cada erro custa uma vida.",
+            : "Ele só cai com " + d.chefe.golpes + " golpes, cada um com uma arma diferente. Cada erro custa uma vida.",
             DENTRO, 52, COLUNAS, Painel.FRACO);
         Linguagem[] armas = Linguagem.values();
         for (int i = 0; i < armas.length; i++) {
@@ -93,7 +93,7 @@ final class TelaDoDuelo {
             p.icone(l.icone, DENTRO + 28, y + 16);
             p.texto(l.nome, DENTRO + 58, y + 11, serve ? Painel.CLARO : Painel.MOLDURA, 2);
             p.texto(l.arma, DENTRO + 144, y + 11, escolhida ? Painel.OURO : serve ? Painel.FRACO : Painel.MOLDURA);
-            p.texto(serve ? l.assuntos : "já derrubou uma", DENTRO + 144, y + 25, serve ? Painel.FRACO : Painel.MOLDURA);
+            p.texto(serve ? l.assuntos : "já foi usada", DENTRO + 144, y + 25, serve ? Painel.FRACO : Painel.MOLDURA);
         }
         rodape(p, "1 a 4, ou ↑ ↓ e ENTER");
     }
@@ -117,8 +117,8 @@ final class TelaDoDuelo {
                         DENTRO, y, COLUNAS, Painel.OURO) + 4;
                 }
                 if (d.comDica) p.paragrafo("Dica: " + q.dica(), DENTRO, y, COLUNAS, Painel.VERDE);
-                String dica = d.comDica || progresso.dicas() == 0 ? "" : "TAB usa a dica   ";
-                rodape(p, "ENTER responde   " + dica + "ESC troca de arma");
+                String dica = d.comDica || progresso.dicas() == 0 ? "" : "TAB usa a dica  ";
+                rodape(p, "ENTER responde  " + dica + "ESC troca de arma");
             }
             case ERRO -> {
                 p.texto("Errou.", DENTRO, y, Painel.VERMELHO);
@@ -129,7 +129,7 @@ final class TelaDoDuelo {
             default -> {
                 p.texto("Certo!", DENTRO, y, Painel.VERDE);
                 p.paragrafo(q.explicacao(), DENTRO, y + 17, COLUNAS, Painel.CLARO);
-                rodape(p, d.golpes == 0 ? "ENTER →" : d.golpes == 1 ? "Falta uma! ENTER →" : "Faltam " + d.golpes + "! ENTER →");
+                rodape(p, d.golpes == 0 ? "ENTER →" : d.golpes == 1 ? "Falta um golpe! ENTER →" : "Faltam " + d.golpes + " golpes! ENTER →");
             }
         }
     }

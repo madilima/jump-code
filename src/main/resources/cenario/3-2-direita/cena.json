@@ -1,0 +1,18 @@
+{
+  "nome": "Fundo do Lago",
+  "pista": "Desça até a água, embaixo do aqueduto, e procure uma porta à direita",
+  "atras": [
+    {"tipo":"imagem","arquivo":"agua"},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"alma","quadros":8,"porSegundo":5,"em":[[300,150,0]],"voo":{"x":-190,"y":24,"dura":34,"pausa":6,"balanco":8}},
+    {"tipo":"quadros","arquivo":"alma","quadros":8,"porSegundo":5,"em":[[104,214,9]],"voo":{"x":60,"y":-20,"dura":40,"pausa":3,"balanco":6}},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"imagem","arquivo":"plantas"},
+    {"tipo":"luzes","cor":"f4cc50","forca":0.45,"treme":0.1,"em":[[234,324,42]]}
+  ],
+  "frente": [
+    {"tipo":"imagem","arquivo":"veu","pulso":[0.7,1,6]},
+    {"tipo":"quadros","arquivo":"bolhas","quadros":1,"porSegundo":1,"em":[[120,300,0],[398,260,3.4],[258,306,5.1]],"voo":{"x":8,"y":-290,"dura":9,"pausa":2,"balanco":3}},
+    {"tipo":"particulas","n":46,"semente":131,"area":[14,10,452,330],"vx":1,"vy":-8,"balanco":[6,3],"tamanho":[1,2],"cores":["5cee92","b0ffc4","34cc78"],"pisca":3,"halo":4,"forca":0.8}
+  ]
+}

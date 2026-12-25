@@ -7,8 +7,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * O encontro com um chefe: em vez de luta, um problema de código. Um acerto vence o chefe, menos o último de um mundo,
- * que precisa de um acerto com cada uma de três armas. Cada erro custa uma vida, e sem vidas ele joga o cavaleiro
+ * O encontro com um chefe: em vez de luta, um problema de código. Um acerto vence o chefe, menos quem guarda um
+ * portal: esse precisa de um acerto com cada uma de três armas. Cada erro custa uma vida, e sem vidas ele joga o cavaleiro
  * longe. Aqui ficam só as regras; quem desenha é TelaDoDuelo.
  */
 final class Duelo {

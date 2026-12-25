@@ -138,7 +138,7 @@ function linhas(letra) {
   return [...topo, ...corpo];
 }
 
-const LETRAS = [" ", ...Object.keys(L).sort(), ..."áàâãéêíóôõúüçÁÀÂÃÉÊÍÓÔÕÚÜÇ"];
+const LETRAS = [" ", ...Object.keys(L).sort(), ..."áàâãéêíóôõöúüçÁÀÂÃÉÊÍÓÔÕÚÜÇ"];
 const folha = new Tela(COLUNAS * LARGA, Math.ceil(LETRAS.length / COLUNAS) * ALTA), branco = hex("#ffffff");
 LETRAS.forEach((letra, i) => linhas(letra).forEach((linha, y) => [...linha].forEach((p, x) => {
   if (p === "#") folha.px((i % COLUNAS) * LARGA + x, Math.floor(i / COLUNAS) * ALTA + y, branco);

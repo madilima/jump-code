@@ -1,0 +1,20 @@
+{
+  "nome": "Aqueduto dos Afogados",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"particulas","n":14,"semente":121,"area":[0,0,480,110],"vx":0,"vy":0,"balanco":[0,0],"tamanho":[1,2],"cores":["e8fff4","a8e0d8"],"pisca":3},
+    {"tipo":"imagem","arquivo":"agua"},
+    {"tipo":"quadros","arquivo":"alma","quadros":8,"porSegundo":5,"em":[[186,262,0]],"voo":{"x":26,"y":0,"dura":26,"pausa":0,"balanco":5}},
+    {"tipo":"quadros","arquivo":"flechada","quadros":8,"porSegundo":5,"em":[[372,258,4]],"voo":{"x":-34,"y":0,"dura":31,"pausa":0,"balanco":4}},
+    {"tipo":"luzes","cor":"2bff86","forca":0.32,"treme":0.1,"em":[[214,290,58],[380,288,58],[90,340,70]]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"imagem","arquivo":"flores"},
+    {"tipo":"quadros","arquivo":"chama","quadros":4,"porSegundo":8,"em":[[275,142,0],[280,136,0.3],[285,140,0.6]]},
+    {"tipo":"luzes","cor":"ffa64a","forca":0.5,"treme":0.24,"em":[[282,140,46]]}
+  ],
+  "frente": [
+    {"tipo":"imagem","arquivo":"superficie","pulso":[0.8,1,5]},
+    {"tipo":"particulas","n":40,"semente":122,"area":[0,232,480,120],"vx":0,"vy":-7,"balanco":[5,2],"tamanho":[1,2],"cores":["58f28c","a8ffbc","2bd673"],"pisca":3,"halo":5,"forca":0.9}
+  ]
+}

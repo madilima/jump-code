@@ -415,5 +415,210 @@
         "}"
       ]
     }
+  },
+  {
+    "nivel": 8,
+    "pergunta": "Um byte guarda de -128 a 127. O que aparece na tela?",
+    "codigo": [
+      "byte andares = 127;",
+      "andares++;",
+      "System.out.println(andares);"
+    ],
+    "respostas": ["-128"],
+    "dica": "Depois do último número vem o primeiro, como no contador de um carro antigo.",
+    "explicacao": "Isso é um overflow: sem lugar para o 128, a conta dá a volta e recomeça do menor valor. O Java não avisa quando acontece.",
+    "prova": {}
+  },
+  {
+    "nivel": 8,
+    "pergunta": "A conta não cabe num int. Que letra, colada no 1000, faz tudo virar long?",
+    "codigo": [
+      "long ano = 1000____ * 60 * 60 * 24 * 365;",
+      "System.out.println(ano);  // 31536000000"
+    ],
+    "respostas": ["L", "l"],
+    "dica": "É a inicial do tipo que guarda números maiores.",
+    "explicacao": "Com 1000L, a conta inteira é feita em long. Sem a letra, ela é feita em int, estoura no meio do caminho e só depois vira long.",
+    "prova": { "saida": "31536000000" }
+  },
+  {
+    "nivel": 8,
+    "pergunta": "Some 1, mas lance um erro se passar do limite. Que método de Math faz isso?",
+    "codigo": [
+      "int ouro = Integer.MAX_VALUE;",
+      "try {",
+      "    ouro = Math.____(ouro, 1);",
+      "} catch (ArithmeticException e) {",
+      "    System.out.println(\"o cofre encheu\");",
+      "}"
+    ],
+    "respostas": ["addExact"],
+    "dica": "Duas palavras em inglês, juntas: 'some' e 'exato'.",
+    "explicacao": "addExact() soma e confere: se o resultado não cabe no tipo, lança ArithmeticException. Há também subtractExact() e multiplyExact().",
+    "prova": { "saida": "o cofre encheu" }
+  },
+  {
+    "nivel": 9,
+    "pergunta": "A função recebe a vida e a cura. O que aparece na tela?",
+    "codigo": [
+      "static void curar(int vida) {",
+      "    vida = 100;",
+      "}",
+      "",
+      "int vida = 3;",
+      "curar(vida);",
+      "System.out.println(vida);"
+    ],
+    "respostas": ["3"],
+    "dica": "A função ganha uma cópia do número, não a variável.",
+    "explicacao": "A vida de dentro é outra, que some quando a função acaba. Para mudar a de fora, devolva o valor novo com return e guarde.",
+    "prova": {
+      "modelo": [
+        "public class Prova {",
+        "    static void curar(int vida) { vida = 100; }",
+        "    public static void main(String[] args) { int vida = 3; curar(vida); System.out.println(vida); }",
+        "}"
+      ]
+    }
+  },
+  {
+    "nivel": 9,
+    "pergunta": "Dois nomes iguais: um é do objeto, o outro é o parâmetro. Que palavra aponta para o do objeto?",
+    "codigo": [
+      "class Cavaleiro {",
+      "    String nome;",
+      "",
+      "    Cavaleiro(String nome) {",
+      "        ____.nome = nome;",
+      "    }",
+      "}"
+    ],
+    "respostas": ["this"],
+    "dica": "É 'este' em inglês: este objeto aqui.",
+    "explicacao": "O parâmetro faz sombra no campo de mesmo nome. this.nome é o campo. Sem o this, o parâmetro receberia ele mesmo.",
+    "prova": {
+      "modelo": ["public class Prova {", "    static @@", "    public static void main(String[] args) { System.out.println(new Cavaleiro(\"Ana\").nome); }", "}"],
+      "saida": "Ana"
+    }
+  },
+  {
+    "nivel": 9,
+    "pergunta": "Mude o vetor b sem mexer no a. Que método faz uma cópia?",
+    "codigo": [
+      "int[] a = {1, 2, 3};",
+      "int[] b = a.____();",
+      "b[0] = 99;",
+      "System.out.println(a[0]);  // 1"
+    ],
+    "respostas": ["clone"],
+    "dica": "É o que a ovelha Dolly era.",
+    "explicacao": "Com int[] b = a, os dois nomes seriam do mesmo vetor, e a[0] viraria 99. clone() cria outro vetor, com os mesmos valores.",
+    "prova": { "saida": "1" }
+  },
+  {
+    "nivel": 10,
+    "pergunta": "Jogue um dado comum. Que método de Random sorteia um número inteiro?",
+    "codigo": [
+      "Random sorte = new Random();",
+      "int dado = sorte.____(6) + 1;  // de 1 a 6"
+    ],
+    "respostas": ["nextInt"],
+    "dica": "'Próximo' em inglês, junto com o tipo do número.",
+    "explicacao": "nextInt(6) dá um número de 0 a 5, e o + 1 leva para 1 a 6. O limite de cima nunca é sorteado.",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) {",
+        "@@",
+        "        System.out.println(dado >= 1 && dado <= 6);",
+        "    }",
+        "}"
+      ],
+      "saida": "true"
+    }
+  },
+  {
+    "nivel": 10,
+    "pergunta": "As duas caixas têm a mesma semente. O que aparece na tela?",
+    "codigo": [
+      "Random a = new Random(42);",
+      "Random b = new Random(42);",
+      "System.out.println(a.nextInt() == b.nextInt());"
+    ],
+    "respostas": ["true"],
+    "dica": "O sorteio é uma conta, e a conta começa pela semente.",
+    "explicacao": "Com a mesma semente, a sequência é sempre a mesma: não é acaso de verdade. Isso serve para repetir um teste ou uma fase do jogo.",
+    "prova": {}
+  },
+  {
+    "nivel": 10,
+    "pergunta": "Embaralhe as cartas. Que método de Collections muda a ordem ao acaso?",
+    "codigo": [
+      "List<String> cartas = new ArrayList<>(",
+      "    List.of(\"gato\", \"caixa\", \"frasco\"));",
+      "Collections.____(cartas);"
+    ],
+    "respostas": ["shuffle"],
+    "dica": "É 'embaralhar' em inglês, como no botão dos tocadores de música.",
+    "explicacao": "shuffle() muda a ordem da própria lista, com a mesma chance para todas. Três cartas podem ficar em 6 ordens diferentes.",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) {",
+        "@@",
+        "        Collections.sort(cartas);",
+        "        System.out.println(cartas);",
+        "    }",
+        "}"
+      ],
+      "saida": "[caixa, frasco, gato]"
+    }
+  },
+  {
+    "nivel": 11,
+    "pergunta": "O laço de dentro cresce a cada volta. O que aparece na tela?",
+    "codigo": [
+      "int passos = 0;",
+      "for (int i = 0; i < 10; i++)",
+      "    for (int j = 0; j < i; j++)",
+      "        passos++;",
+      "System.out.println(passos);"
+    ],
+    "respostas": ["45"],
+    "dica": "São 0 + 1 + 2 + 3... até 9.",
+    "explicacao": "São n(n - 1) / 2 passos. Com o dobro de itens, o trabalho fica umas quatro vezes maior: ele cresce com o quadrado de n.",
+    "prova": {}
+  },
+  {
+    "nivel": 11,
+    "pergunta": "A cada volta, metade vai embora. O que aparece na tela?",
+    "codigo": [
+      "int n = 1000, passos = 0;",
+      "while (n > 1) {",
+      "    n /= 2;",
+      "    passos++;",
+      "}",
+      "System.out.println(passos);"
+    ],
+    "respostas": ["9"],
+    "dica": "1000, 500, 250, 125, 62... Continue até chegar a 1.",
+    "explicacao": "É o crescimento O(log n), o mesmo da busca binária. Começando com um milhão, seriam só 19 passos.",
+    "prova": {}
+  },
+  {
+    "nivel": 11,
+    "pergunta": "Procurar numa lista olha item por item. Que classe usa o hash para achar direto?",
+    "codigo": [
+      "Set<String> vistos = new ____<>();",
+      "vistos.add(\"cauda\");",
+      "System.out.println(vistos.contains(\"cauda\"));",
+      "// true"
+    ],
+    "respostas": ["HashSet", "LinkedHashSet"],
+    "dica": "Junte 'hash' com 'conjunto' em inglês, que está no começo da linha.",
+    "explicacao": "HashSet calcula onde o item deve estar e olha só ali: é O(1). Numa lista, contains() pode ter que olhar todos: O(n).",
+    "prova": { "saida": "true" }
   }
 ]

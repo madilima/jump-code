@@ -1,5 +1,5 @@
 // Desenha os ícones da interface e do mapa, de 16x16, lado a lado na ordem de Icone.java.
-//   node arte/icones.mjs            grava icones.png, papel-1.png, papel-2.png e portal.png em src/main/resources/interface
+//   node arte/icones.mjs            grava icones.png, papel-1.png a papel-3.png e portal.png em src/main/resources/interface
 //   node arte/icones.mjs previa.png grava também uma prévia ampliada
 
 import { dirname, join } from "node:path";
@@ -32,7 +32,7 @@ const nomes = Object.keys(ICONES), folha = new Tela(LADO * nomes.length, LADO);
 nomes.forEach((n, i) => desenho(folha, ICONES[n], COR, i * LADO, 0));
 folha.salvar(join(PASTA, "icones.png"));
 
-// o papel do mapa de cada mundo, manchado e com a beira gasta: um pergaminho e uma carta do céu
+// o papel do mapa de cada mundo, manchado e com a beira gasta: um pergaminho, uma carta do céu e um sonho
 const papel = (cores) => new Tela(W, H).cada((x, y) => {
   const beira = Math.min(x + 5 * noise(y / 11, 1), W - 1 - x + 5 * noise(y / 13, 2), y + 5 * noise(x / 12, 3), H - 1 - y + 5 * noise(x / 10, 4));
   const k = 0.84 - 0.62 * smooth(26, 0, beira) - 0.16 * smooth(90, 20, beira) + 0.13 * fbm(x / 52, y / 46, 5) + 0.05 * noise2(x / 2.2, y / 2.2, 6) - (rand(x, y, 7) < 0.012 ? 0.09 : 0);
@@ -52,6 +52,16 @@ for (const pontos of [[[24, 116], [48, 92], [78, 108], [106, 86], [134, 124]], [
 }
 for (let i = 0; i < 260; i++) risca(rand(i, 1, 9) * W, rand(i, 2, 9) * H, 0.25 + 0.5 * rand(i, 3, 9));
 ceu.salvar(join(PASTA, "papel-2.png"));
+
+const sonho = papel(rampa("#14081a", "#1e0d28", "#2a1436", "#361c44", "#422450", "#4c2c5a", "#563464", "#603c6e"));
+// pinceladas que giram em volta de cada redemoinho, como o céu das últimas fases
+for (const [cx, cy, r, s] of [[66, 100, 62, 1], [418, 106, 70, -1], [60, 318, 46, -1], [420, 322, 56, 1]])
+  for (let i = 0; i < r * 5; i++) {
+    const d = r * Math.sqrt(rand(i, cx, 11)), a0 = TAU * rand(i, cy, 12), c = 0.9 * (0.3 + 0.7 * rand(i, r, 13)) * (1 - d / (r * 1.5)), cor = hex(["#c86fa8", "#8f6fd0", "#e8a878", "#6f8fd8"][i % 4]);
+    for (let k = 0; k < 9; k++) { const a = a0 + s * (c * k) / 9, q = d * (1 - k * 0.012), x = cx + q * Math.cos(a), y = cy + q * 0.86 * Math.sin(a); sonho.tinge(x, y, cor, (escrito(y) ? 0.1 : 0.24) * (1 - k / 12)); }
+  }
+for (let i = 0; i < 90; i++) sonho.tinge(rand(i, 1, 14) * W, rand(i, 2, 14) * H, hex("#ffe6b8"), 0.2 + 0.4 * rand(i, 3, 14));
+sonho.salvar(join(PASTA, "papel-3.png"));
 
 // o portal aberto: uma espiral de luz em oito quadros
 const LUZ = rampa("#1c0f45", "#371c7c", "#5a2fb8", "#8649e6", "#b678ff", "#e0b4ff", "#ffffff");

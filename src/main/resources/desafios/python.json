@@ -319,5 +319,178 @@
     "dica": "sort_values() põe do menor para o maior e leva os nomes junto.",
     "explicacao": "Em ordem, os tempos são 4, 7 e 9, e cada um leva o seu nome. Só o mais rápido seria tempo.idxmin().",
     "prova": {}
+  },
+  {
+    "nivel": 8,
+    "pergunta": "O Python desempata de um jeito próprio. O que aparece na tela?",
+    "codigo": [
+      "print(round(2.5), round(3.5))"
+    ],
+    "respostas": ["2 4"],
+    "dica": "No empate, ele escolhe o vizinho par.",
+    "explicacao": "round() leva a metade exata para o número par mais próximo: 2.5 vira 2, e 3.5 vira 4. Numa soma grande, os erros se compensam.",
+    "prova": {}
+  },
+  {
+    "nivel": 8,
+    "pergunta": "Um uint8 guarda de 0 a 255. O que aparece na tela?",
+    "codigo": [
+      "import numpy as np",
+      "",
+      "brilho = np.array([250], dtype=np.uint8)",
+      "print(brilho + 10)"
+    ],
+    "respostas": ["[4]"],
+    "dica": "Depois do 255 vem o 0. Conte dez passos a partir de 250.",
+    "explicacao": "250 + 10 = 260, que não cabe. A conta dá a volta, e sobra 260 - 256 = 4. Clarear uma foto sem cuidado cria manchas por isso.",
+    "prova": {}
+  },
+  {
+    "nivel": 8,
+    "pergunta": "Nenhuma vida pode ficar abaixo de 0 nem acima de 100. Que método do pandas apara as pontas?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "vida = pd.Series([-20, 50, 180])",
+      "print(vida.____(0, 100).tolist())",
+      "# [0, 50, 100]"
+    ],
+    "respostas": ["clip"],
+    "dica": "É 'aparar' em inglês, com quatro letras. Começa com c.",
+    "explicacao": "clip(menor, maior) troca o que passa dos limites pelo próprio limite. O resto fica como estava.",
+    "prova": { "saida": "[0, 50, 100]" }
+  },
+  {
+    "nivel": 9,
+    "pergunta": "Só o b muda, ou não? O que aparece na tela?",
+    "codigo": [
+      "a = [1, 2, 3]",
+      "b = a",
+      "b.append(4)",
+      "print(a)"
+    ],
+    "respostas": ["[1, 2, 3, 4]"],
+    "dica": "São dois nomes, mas quantas listas?",
+    "explicacao": "b = a não copia nada: os dois nomes são da mesma lista. Para ter outra, use a.copy() ou a[:].",
+    "prova": {}
+  },
+  {
+    "nivel": 9,
+    "pergunta": "Zere a cópia e deixe a tabela original em paz. Que método do pandas falta?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "df = pd.DataFrame({\"ouro\": [1, 2]})",
+      "outra = df.____()",
+      "outra[\"ouro\"] = 0",
+      "print(df[\"ouro\"].sum())  # 3"
+    ],
+    "respostas": ["copy"],
+    "dica": "É 'copiar' em inglês.",
+    "explicacao": "Sem o copy(), outra seria só mais um nome da mesma tabela, e zerar uma zeraria as duas.",
+    "prova": { "saida": "3" }
+  },
+  {
+    "nivel": 9,
+    "pergunta": "A função precisa mudar o total que está fora dela. Que palavra permite isso?",
+    "codigo": [
+      "total = 0",
+      "",
+      "def somar(x):",
+      "    ____ total",
+      "    total += x",
+      "",
+      "somar(5)",
+      "print(total)  # 5"
+    ],
+    "respostas": ["global"],
+    "dica": "É a mesma palavra em português: vale para o mundo todo.",
+    "explicacao": "Sem global, total seria um nome novo, só de dentro, e somar(5) daria UnboundLocalError. Quando puder, prefira usar return.",
+    "prova": { "saida": "5" }
+  },
+  {
+    "nivel": 10,
+    "pergunta": "São quatro caixas, e True é gato vivo. O que aparece na tela?",
+    "codigo": [
+      "import numpy as np",
+      "",
+      "vivo = np.array([True, False, True, True])",
+      "print(vivo.mean())"
+    ],
+    "respostas": ["0.75"],
+    "dica": "Na conta, True vale 1 e False vale 0.",
+    "explicacao": "A média de True e False é a proporção de True: 3 / 4 = 0.75. É um jeito curto de estimar uma chance com dados.",
+    "prova": {}
+  },
+  {
+    "nivel": 10,
+    "pergunta": "Sorteie duas linhas da tabela. Que método do pandas tira uma amostra?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "gatos = pd.DataFrame({\"id\": [1, 2, 3, 4]})",
+      "print(len(gatos.____(2)))  # 2"
+    ],
+    "respostas": ["sample"],
+    "dica": "É a própria palavra 'amostra', em inglês.",
+    "explicacao": "sample(2) sorteia duas linhas, sem repetir. Com random_state=1, o sorteio sai igual toda vez. head(2) pegaria sempre as primeiras.",
+    "prova": { "saida": "2" }
+  },
+  {
+    "nivel": 10,
+    "pergunta": "Um valor absurdo puxa a média. Que medida pega o valor do meio e nem se abala?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "s = pd.Series([1, 2, 3, 4, 990])",
+      "print(s.mean(), s.____())  # 200.0 3.0"
+    ],
+    "respostas": ["median", "quantile"],
+    "dica": "Tire o a do fim de 'mediana'.",
+    "explicacao": "A mediana é o valor do meio, com os dados em ordem. O 990 podia ser um milhão, e ela continuaria sendo 3.",
+    "prova": { "saida": "200.0 3.0" }
+  },
+  {
+    "nivel": 11,
+    "pergunta": "O numpy soma sem nenhum laço no seu código. O que aparece na tela?",
+    "codigo": [
+      "import numpy as np",
+      "",
+      "print(np.arange(1, 101).sum())"
+    ],
+    "respostas": ["5050"],
+    "dica": "São os números de 1 a 100. Junte 1 com 100, 2 com 99, e assim por diante.",
+    "explicacao": "São 50 pares que somam 101. O laço ainda existe, mas roda em C, dentro do numpy, e por isso é muito mais rápido.",
+    "prova": {}
+  },
+  {
+    "nivel": 11,
+    "pergunta": "Sozinho, fib(80) levaria mais de um século. Que decorador guarda cada resposta?",
+    "codigo": [
+      "import functools",
+      "",
+      "@functools.____",
+      "def fib(n):",
+      "    return n if n < 2 else fib(n-1) + fib(n-2)",
+      "",
+      "print(fib(80))  # 23416728348467685"
+    ],
+    "respostas": ["cache", "lru_cache", "lru_cache()", "lru_cache(maxsize=None)"],
+    "dica": "É a memória que o navegador limpa quando uma página não carrega direito.",
+    "explicacao": "Cada fib(n) é calculado uma vez só e fica guardado. O trabalho cai de quatrilhões de chamadas para 81 contas.",
+    "prova": { "saida": "23416728348467685" }
+  },
+  {
+    "nivel": 11,
+    "pergunta": "Procurar numa lista olha item por item. Que coleção acha direto e ainda tira os repetidos?",
+    "codigo": [
+      "nomes = [\"ana\", \"rui\", \"ana\", \"lia\"]",
+      "unicos = ____(nomes)",
+      "print(len(unicos), \"rui\" in unicos)  # 3 True"
+    ],
+    "respostas": ["set", "frozenset", "dict.fromkeys"],
+    "dica": "É 'conjunto' em inglês, com três letras.",
+    "explicacao": "Um set calcula onde cada item mora e olha só ali. Numa lista de um milhão, o in pode precisar de um milhão de passos.",
+    "prova": { "saida": "3 True" }
   }
 ]

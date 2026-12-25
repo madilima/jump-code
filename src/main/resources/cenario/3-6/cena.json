@@ -1,0 +1,15 @@
+{
+  "nome": "Campo dos Lírios",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"luzes","cor":"f0e4c4","forca":0.3,"treme":0.04,"em":[[252,62,120]]},
+    {"tipo":"particulas","n":26,"semente":181,"area":[0,150,480,200],"vx":2,"vy":-4,"balanco":[12,8],"tamanho":[1,2],"cores":["d8f07c","a8ccaa"],"pisca":2.4,"halo":7,"forca":0.9},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"imagem","arquivo":"flores"}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":26,"semente":182,"area":[-20,-10,520,380],"vx":-16,"vy":12,"balanco":[14,6],"tamanho":[1,3],"cores":["de4644","f4665a","bc3036"],"pisca":0},
+    {"tipo":"imagem","arquivo":"moldura"}
+  ]
+}

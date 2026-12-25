@@ -1,0 +1,18 @@
+{
+  "nome": "Mata Carmesim",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"particulas","n":26,"semente":161,"area":[60,30,360,240],"vx":3,"vy":2,"balanco":[12,6],"tamanho":[1,2],"cores":["9ab2d0","728ab0"],"pisca":5,"forca":0.7},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"luzes","cor":"e8587c","forca":0.4,"treme":0.08,"em":[[236,330,96],[120,318,50],[340,320,50]]},
+    {"tipo":"luzes","cor":"ff9a3c","forca":0.5,"treme":0.24,"em":[[4,104,40]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"imagem","arquivo":"plantas"},
+    {"tipo":"luzes","cor":"fb8290","forca":0.32,"treme":0.1,"em":[[210,296,52.08],[66,236,37.2],[216,152,29.759999999999998],[366,104,37.2],[456,32,29.759999999999998],[24,116,29.759999999999998]]}
+  ],
+  "frente": [
+    {"tipo":"imagem","arquivo":"neblina","y":270,"corre":5},
+    {"tipo":"imagem","arquivo":"moldura"},
+    {"tipo":"particulas","n":40,"semente":162,"area":[20,60,440,290],"vx":2,"vy":-7,"balanco":[10,6],"tamanho":[1,2],"cores":["fb8290","ffb4a6","e8587c"],"pisca":3,"halo":6,"forca":0.9}
+  ]
+}

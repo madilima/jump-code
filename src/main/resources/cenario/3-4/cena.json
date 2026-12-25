@@ -1,0 +1,19 @@
+{
+  "nome": "Vale dos Cogumelos",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"jorro","quadros":6,"porSegundo":10,"em":[[196,0,0],[184,40,0.3],[386,0,0.5]]},
+    {"tipo":"particulas","n":30,"semente":151,"area":[0,30,480,300],"vx":3,"vy":-3,"balanco":[9,6],"tamanho":[1,2],"cores":["8aecff","c8b0ff","64ffe0"],"pisca":4,"halo":6,"forca":0.8},
+    {"tipo":"imagem","arquivo":"lago"},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"aprendiz","quadros":6,"porSegundo":5,"em":[[124,312,0]]},
+    {"tipo":"quadros","arquivo":"sabio","quadros":6,"porSegundo":4,"em":[[312,285,0]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"imagem","arquivo":"flores"},
+    {"tipo":"luzes","cor":"34c4ec","forca":0.55,"treme":0.1,"em":[[352,9,46],[363,20,31],[344,24,26.5],[446,5,52],[458,17,35.5],[437,22,28],[84,148,37],[94,156,26.5],[262,214,28],[286,315,35.5],[276,323,25],[14,303,49],[27,316,32.5]]}
+  ],
+  "frente": [
+    {"tipo":"imagem","arquivo":"moldura"},
+    {"tipo":"particulas","n":16,"semente":152,"area":[60,60,360,270],"vx":-4,"vy":-6,"balanco":[12,8],"tamanho":[1,2],"cores":["34c4ec","e6ffff"],"pisca":3,"halo":8,"forca":0.8}
+  ]
+}

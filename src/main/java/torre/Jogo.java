@@ -302,8 +302,8 @@ public class Jogo extends ApplicationAdapter {
         lote.begin();
         cenario().desenharAtras(lote, tela, lado, relogio);
         desenharObjetos(torre);
-        desenharJogador();
         if (lado == 0) desenharChefe(tela);
+        desenharJogador();
         cenario().desenharNaFrente(lote, tela, lado, relogio);
         lote.end();
 
@@ -431,9 +431,9 @@ public class Jogo extends ApplicationAdapter {
             jogador.pulos, jogador.quedas);
     }
 
-    /** O placar fica à esquerda, menos quando a bandeira está desse lado. */
+    /** O placar fica à esquerda, menos quando a bandeira ou o portal estão desse lado. */
     private int inicioDoPlacar() {
-        Torre.Ponto b = torre.bandeira();
+        Torre.Ponto b = torre.bandeira() != null ? torre.bandeira() : torre.portal();
         boolean naFrente = b != null && b.x() < larguraDoPlacar() && jogador.lado() == 0
             && jogador.tela() == (int) (b.y() / Torre.ALTURA_TELA);
         return naFrente ? Painel.LARGURA - larguraDoPlacar() : 0;

@@ -8,7 +8,7 @@
     {"tipo":"imagem","arquivo":"nuvensLonge","corre":3},
     {"tipo":"quadros","arquivo":"giroAtras","quadros":32,"colunas":8,"porSegundo":5,"em":[[112,38,0]]},
     {"tipo":"imagem","arquivo":"fundo"},
-    {"tipo":"luzes","cor":"ffc858","forca":0.42,"treme":0.08,"em":[[66,104,30],[66,150,30],[66,280,30],[66,326,30],[340,169,51],[380,169,51],[360,220,36],[336,283,45],[372,283,45],[342,98,34]]},
+    {"tipo":"luzes","cor":"ffc858","forca":0.42,"treme":0.08,"em":[[66,122,30],[66,156,30],[66,280,30],[66,326,30],[340,169,51],[380,169,51],[360,220,36],[336,283,45],[372,283,45],[42,30,30],[342,98,34]]},
     {"tipo":"quadros","arquivo":"flamula","quadros":8,"colunas":8,"porSegundo":7,"em":[[53,170,0]]},
     {"tipo":"quadros","arquivo":"giroFrente","quadros":32,"colunas":8,"porSegundo":5,"em":[[112,38,0]]},
     {"tipo":"imagem","arquivo":"blocos"}

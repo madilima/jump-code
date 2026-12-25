@@ -363,5 +363,206 @@
       "modelo": ["CREATE TABLE corrida(braco TEXT, tempo INT);", "INSERT INTO corrida VALUES ('a', 4), ('b', 4), ('c', 9);", "@@"],
       "saida": "a|1\nb|1\nc|2"
     }
+  },
+  {
+    "nivel": 8,
+    "pergunta": "No SQLite e no PostgreSQL, os dois lados são inteiros. O que a consulta devolve?",
+    "codigo": [
+      "WITH tesouro(moedas, herdeiros) AS (",
+      "  VALUES (7, 2)",
+      ")",
+      "SELECT moedas / herdeiros FROM tesouro;"
+    ],
+    "respostas": ["3"],
+    "dica": "Inteiro dividido por inteiro dá inteiro, e o resto some.",
+    "explicacao": "O que vem depois da vírgula é jogado fora, sem arredondar. Para receber 3.5, um dos lados precisa ser decimal, como em 7.0 / 2.",
+    "prova": {}
+  },
+  {
+    "nivel": 8,
+    "pergunta": "Mostre o peso com duas casas. Que função arredonda para o valor mais próximo?",
+    "codigo": [
+      "SELECT nome, ____(peso, 2)",
+      "FROM golens;  -- 2.718 vira 2.72"
+    ],
+    "respostas": ["ROUND"],
+    "dica": "É 'redondo' em inglês.",
+    "explicacao": "ROUND(valor, casas) vai para o mais próximo. A função TRUNC, nos bancos que têm, só corta: 2.718 viraria 2.71.",
+    "prova": {
+      "modelo": ["CREATE TABLE golens(nome TEXT, peso REAL);", "INSERT INTO golens VALUES ('Pedra', 2.718);", "@@"],
+      "saida": "Pedra|2.72"
+    }
+  },
+  {
+    "nivel": 8,
+    "pergunta": "Pule os três golens mais pesados e mostre os dois seguintes. Que palavra falta?",
+    "codigo": [
+      "SELECT nome",
+      "FROM golens",
+      "ORDER BY peso DESC",
+      "LIMIT 2 ____ 3;"
+    ],
+    "respostas": ["OFFSET"],
+    "dica": "É 'deslocamento' em inglês, e começa com OFF.",
+    "explicacao": "LIMIT diz quantas linhas mostrar, e OFFSET, quantas pular antes. É assim que se faz a segunda página de uma busca.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE golens(nome TEXT, peso REAL);",
+        "INSERT INTO golens VALUES ('Palha', 1), ('Ferro', 9), ('Barro', 3), ('Pedra', 7), ('Bronze', 8);",
+        "@@"
+      ],
+      "saida": "Barro\nPalha"
+    }
+  },
+  {
+    "nivel": 9,
+    "pergunta": "A consulta de dentro enxerga a de fora por um apelido. Que apelido falta?",
+    "codigo": [
+      "SELECT nome",
+      "FROM cavaleiros ____",
+      "WHERE forca > (",
+      "  SELECT AVG(forca) FROM cavaleiros",
+      "  WHERE reino = c.reino",
+      ");"
+    ],
+    "respostas": ["c", "AS c"],
+    "dica": "Veja quem é chamado lá dentro, antes de .reino.",
+    "explicacao": "Dentro do parêntese, reino é o da tabela de dentro, e c.reino é o da linha de fora. Cada um é comparado com a média do seu reino.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE cavaleiros(nome TEXT, forca INT, reino TEXT);",
+        "INSERT INTO cavaleiros VALUES ('Ana', 9, 'sol'), ('Rui', 5, 'sol'), ('Lia', 8, 'gelo'), ('Noa', 2, 'gelo');",
+        "@@"
+      ],
+      "saida": "Ana\nLia"
+    }
+  },
+  {
+    "nivel": 9,
+    "pergunta": "Dê um nome à consulta sem copiar os dados: ela roda de novo a cada uso. O que se cria?",
+    "codigo": [
+      "CREATE ____ sombras AS",
+      "  SELECT nome FROM cavaleiros",
+      "  WHERE vivo = 0;"
+    ],
+    "respostas": ["VIEW", "TEMP VIEW", "TEMPORARY VIEW"],
+    "dica": "É 'vista' em inglês.",
+    "explicacao": "Uma VIEW é uma janela para a tabela: se os dados mudam, ela mostra os novos. CREATE TABLE ... AS faria uma cópia parada no tempo.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE cavaleiros(nome TEXT, vivo INT);",
+        "INSERT INTO cavaleiros VALUES ('Ana', 1), ('Rui', 0);",
+        "@@",
+        "INSERT INTO cavaleiros VALUES ('Lia', 0);",
+        "SELECT * FROM sombras;"
+      ],
+      "saida": "Rui\nLia"
+    }
+  },
+  {
+    "nivel": 9,
+    "pergunta": "As duas tabelas têm uma coluna x. O que a consulta devolve?",
+    "codigo": [
+      "WITH a(x) AS (VALUES (1), (2)),",
+      "     b(x) AS (SELECT x * 10 FROM a)",
+      "SELECT SUM(x) FROM b;"
+    ],
+    "respostas": ["30"],
+    "dica": "O último x é o da tabela que está no último FROM.",
+    "explicacao": "Cada tabela tem o seu x. A b guarda os valores de a vezes 10, e a consulta de fora só enxerga a b: 10 + 20 = 30.",
+    "prova": {}
+  },
+  {
+    "nivel": 10,
+    "pergunta": "Qual é a média de um dado comum? Diga o que a consulta devolve.",
+    "codigo": [
+      "WITH dado(face) AS (",
+      "  VALUES (1), (2), (3), (4), (5), (6)",
+      ")",
+      "SELECT AVG(face) FROM dado;"
+    ],
+    "respostas": ["3.5"],
+    "dica": "Some as seis faces e divida por seis.",
+    "explicacao": "21 / 6 = 3.5 é o valor esperado. Nenhuma jogada dá 3.5, mas a média de muitas jogadas chega cada vez mais perto dele.",
+    "prova": {}
+  },
+  {
+    "nivel": 10,
+    "pergunta": "Sorteie três gatos. Que função do SQLite e do PostgreSQL dá um número ao acaso por linha?",
+    "codigo": [
+      "SELECT nome",
+      "FROM gatos",
+      "ORDER BY ____()",
+      "LIMIT 3;"
+    ],
+    "respostas": ["RANDOM"],
+    "dica": "É 'aleatório' em inglês.",
+    "explicacao": "Cada linha ganha um número ao acaso, e a ordem sai embaralhada. No MySQL, a função é RAND(). Em tabelas enormes, isso é lento.",
+    "prova": {
+      "modelo": ["CREATE TABLE gatos(nome TEXT);", "INSERT INTO gatos VALUES ('Mia'), ('Mia'), ('Mia'), ('Mia'), ('Mia');", "@@"],
+      "saida": "Mia\nMia\nMia"
+    }
+  },
+  {
+    "nivel": 10,
+    "pergunta": "Duas moedas dão 4 resultados. Que junção combina cada linha com todas as outras?",
+    "codigo": [
+      "WITH moeda(lado) AS (",
+      "  VALUES ('cara'), ('coroa')",
+      ")",
+      "SELECT COUNT(*)",
+      "FROM moeda a ____ moeda b;  -- 4"
+    ],
+    "respostas": ["CROSS JOIN", "JOIN", "INNER JOIN", ","],
+    "dica": "É um JOIN, e a palavra de antes é 'cruz' em inglês.",
+    "explicacao": "CROSS JOIN faz todos os pares possíveis: 2 vezes 2 são 4. Só um deles é cara e cara, então a chance é de 1 em 4.",
+    "prova": { "saida": "4" }
+  },
+  {
+    "nivel": 11,
+    "pergunta": "Procurar por nome lê a tabela inteira. O que criar para achar direto?",
+    "codigo": [
+      "CREATE ____ por_nome",
+      "ON cavaleiros (nome);"
+    ],
+    "respostas": ["INDEX", "UNIQUE INDEX"],
+    "dica": "Fica no fim de um livro e diz em que página está cada palavra. Em inglês, termina com x.",
+    "explicacao": "Um INDEX guarda os nomes em ordem, e a busca não precisa mais ler tudo. Em troca, cada INSERT fica um pouco mais lento.",
+    "prova": {
+      "modelo": ["CREATE TABLE cavaleiros(nome TEXT, forca INT);", "@@", "SELECT name FROM sqlite_master WHERE type = 'index';"],
+      "saida": "por_nome"
+    }
+  },
+  {
+    "nivel": 11,
+    "pergunta": "A consulta está lenta. Que palavra mostra o plano do banco, em vez do resultado?",
+    "codigo": [
+      "____ SELECT *",
+      "FROM cavaleiros",
+      "WHERE nome = 'Ana';"
+    ],
+    "respostas": ["EXPLAIN", "EXPLAIN QUERY PLAN"],
+    "dica": "É 'explique' em inglês.",
+    "explicacao": "EXPLAIN mostra se o banco vai ler a tabela toda ou usar um índice. Cada banco escreve o plano do seu jeito.",
+    "prova": {
+      "modelo": ["CREATE TABLE cavaleiros(nome TEXT, forca INT);", ".output /dev/null", "@@", ".output stdout", "SELECT 'mostrou';"],
+      "saida": "mostrou"
+    }
+  },
+  {
+    "nivel": 11,
+    "pergunta": "O número dobra a cada linha. O que a consulta devolve?",
+    "codigo": [
+      "WITH RECURSIVE g(n) AS (",
+      "  SELECT 1",
+      "  UNION ALL",
+      "  SELECT n * 2 FROM g WHERE n < 1000",
+      ")",
+      "SELECT COUNT(*) FROM g;"
+    ],
+    "respostas": ["11"],
+    "dica": "Conte os números: 1, 2, 4, 8... até 1024.",
+    "explicacao": "Bastam 11 linhas para passar de mil, e 21 para passar de um milhão. O que dobra a cada passo cresce muito depressa.",
+    "prova": {}
   }
 ]

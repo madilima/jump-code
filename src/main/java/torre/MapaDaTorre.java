@@ -37,7 +37,8 @@ final class MapaDaTorre {
     private final List<Torre> mundos;
     private final List<Cenario> cenarios;
     private final Folha[] folhas = {
-        new Folha(1, "3a2214", "7d5a38", "a3242f"), new Folha(2, "e6ecff", "93a5d6", "ff9aa2")
+        new Folha(1, "3a2214", "7d5a38", "a3242f"), new Folha(2, "e6ecff", "93a5d6", "ff9aa2"),
+        new Folha(3, "ffeed8", "c39ac8", "ffb07a")
     };
     private final FrameBuffer[][][] fotos;
     private final OrthographicCamera camera = new OrthographicCamera(Torre.LARGURA, Torre.ALTURA_TELA);

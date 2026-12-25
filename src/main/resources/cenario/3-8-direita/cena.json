@@ -1,0 +1,16 @@
+{
+  "nome": "Coração do Geodo",
+  "pista": "Uma das ilhas suspensas é oca. Repare no brilho que sai dela, à direita",
+  "atras": [
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"raios","soma":true,"pulso":[0.3,1,5]},
+    {"tipo":"luzes","cor":"ff94d8","forca":0.6,"treme":0.06,"em":[[236,116,80]]},
+    {"tipo":"quadros","arquivo":"coracao","quadros":12,"porSegundo":8,"em":[[208,70,0]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"imagem","arquivo":"cristais"},
+    {"tipo":"luzes","cor":"d09af0","forca":0.34,"treme":0.1,"em":[[34,164.8,64.6],[96,306.4,74.8],[214,310.4,57.8],[352,300.8,98.6],[432,308,68],[152,244,34],[312,181.6,44.199999999999996],[396,120.8,47.6],[292,313.6,44.199999999999996]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":50,"semente":211,"area":[20,20,440,310],"vx":1,"vy":-5,"balanco":[10,7],"tamanho":[1,2],"cores":["ffffff","ead0fc","ff94d8"],"pisca":2.4,"halo":7,"forca":0.9}
+  ]
+}

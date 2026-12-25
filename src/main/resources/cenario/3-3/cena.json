@@ -1,0 +1,16 @@
+{
+  "nome": "Trono da Sombra",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"luzes","cor":"36c0a0","forca":0.5,"treme":0.1,"em":[[394,122,128]]},
+    {"tipo":"quadros","arquivo":"serpente","quadros":8,"porSegundo":7,"em":[[336,32,0]]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"quadros","arquivo":"lampiao","quadros":4,"porSegundo":7,"em":[[85,166,0],[87,266,0.2],[241,146,0.4]]},
+    {"tipo":"luzes","cor":"6cd4b4","forca":0.5,"treme":0.2,"em":[[90,174,34],[92,274,34],[246,154,34]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":44,"semente":141,"area":[200,40,270,190],"vx":-3,"vy":-6,"balanco":[9,6],"tamanho":[1,2],"cores":["6cd4b4","b0f4d4","36a08c"],"pisca":3,"halo":6,"forca":0.9},
+    {"tipo":"particulas","n":24,"semente":142,"area":[0,0,480,360],"vx":2,"vy":2,"balanco":[10,4],"tamanho":[1,1],"cores":["549682","86c0a4"],"pisca":5,"forca":0.6}
+  ]
+}

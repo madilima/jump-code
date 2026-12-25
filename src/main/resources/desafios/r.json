@@ -294,5 +294,167 @@
     "dica": "order() não devolve os valores: devolve a posição de cada um, do menor para o maior.",
     "explicacao": "O menor, 10, está na posição 2. Depois vêm o 20, na 3, e o 30, na 1. senhas[order(senhas)] daria a fila em ordem.",
     "prova": {}
+  },
+  {
+    "nivel": 8,
+    "pergunta": "O inteiro do R também tem limite, e este é o último. Além do aviso, o que aparece na tela?",
+    "codigo": [
+      "n <- .Machine$integer.max",
+      "n + 1L"
+    ],
+    "respostas": ["NA"],
+    "dica": "O R não dá a volta: ele prefere dizer que não sabe.",
+    "explicacao": "Quando uma conta de inteiros não cabe, o R devolve NA e um aviso. Com n + 1, sem o L, ela seria decimal e daria 2147483648.",
+    "prova": {}
+  },
+  {
+    "nivel": 8,
+    "pergunta": "São 9 pessoas, e cada barco leva 4. Que função arredonda sempre para cima?",
+    "codigo": [
+      "____(9 / 4)",
+      "# [1] 3"
+    ],
+    "respostas": ["ceiling"],
+    "dica": "É 'teto' em inglês.",
+    "explicacao": "ceiling() sobe até o próximo inteiro, e floor(), 'chão', desce. round(2.25) daria 2, e uma pessoa ficaria na margem.",
+    "prova": { "saida": "[1] 3" }
+  },
+  {
+    "nivel": 8,
+    "pergunta": "0.1 + 0.2 == 0.3 dá FALSE. Que função do R compara com uma pequena folga?",
+    "codigo": [
+      "isTRUE(____(0.1 + 0.2, 0.3))",
+      "# [1] TRUE"
+    ],
+    "respostas": ["all.equal", "dplyr::near"],
+    "dica": "'Tudo' e 'igual' em inglês, com um ponto no meio.",
+    "explicacao": "Em binário, 0.1 nunca fica exato, e sobra uma diferença mínima na soma. all.equal() perdoa essa diferença, e == não perdoa.",
+    "prova": { "saida": "[1] TRUE" }
+  },
+  {
+    "nivel": 9,
+    "pergunta": "O x de dentro da função é o mesmo de fora? O que aparece na tela?",
+    "codigo": [
+      "x <- 1",
+      "f <- function() {",
+      "  x <- 99",
+      "}",
+      "f()",
+      "x"
+    ],
+    "respostas": ["1"],
+    "dica": "A seta <- cria um nome dentro da função, e ele some no fim.",
+    "explicacao": "Dentro de f() nasce outro x, que some quando ela acaba. O de fora continua valendo 1.",
+    "prova": {}
+  },
+  {
+    "nivel": 9,
+    "pergunta": "A função precisa mudar o total que está fora dela. Que seta faz isso?",
+    "codigo": [
+      "total <- 0",
+      "somar <- function(x) {",
+      "  total ____ total + x",
+      "}",
+      "somar(5)",
+      "total",
+      "# [1] 5"
+    ],
+    "respostas": ["<<-"],
+    "dica": "É a seta de sempre, com um sinal a mais.",
+    "explicacao": "A seta <<- procura o nome do lado de fora e muda o que encontrar. Com a seta <-, o total de fora continuaria 0.",
+    "prova": { "saida": "[1] 5" }
+  },
+  {
+    "nivel": 9,
+    "pergunta": "Só o b muda, ou não? O que aparece na tela?",
+    "codigo": [
+      "a <- c(1, 2, 3)",
+      "b <- a",
+      "b[1] <- 99",
+      "a"
+    ],
+    "respostas": ["1 2 3"],
+    "dica": "Aqui o R faz o contrário do Python: quem muda ganha uma cópia.",
+    "explicacao": "Na hora em que b muda, o R separa os dois vetores. O a continua como estava. Com listas do Python, os dois mudariam.",
+    "prova": {}
+  },
+  {
+    "nivel": 10,
+    "pergunta": "Sorteie dois números de 1 a 6, sem repetir. Que função do R tira uma amostra?",
+    "codigo": [
+      "dois <- ____(1:6, 2)",
+      "length(unique(dois))",
+      "# [1] 2"
+    ],
+    "respostas": ["sample"],
+    "dica": "É a própria palavra 'amostra', em inglês.",
+    "explicacao": "sample() sorteia sem repetir. Com replace = TRUE, o mesmo número pode sair de novo, como em dois dados.",
+    "prova": { "saida": "[1] 2" }
+  },
+  {
+    "nivel": 10,
+    "pergunta": "O sorteio precisa sair igual toda vez. Que função planta a semente?",
+    "codigo": [
+      "sorteio <- function() {",
+      "  ____(42)",
+      "  runif(3)",
+      "}",
+      "identical(sorteio(), sorteio())",
+      "# [1] TRUE"
+    ],
+    "respostas": ["set.seed"],
+    "dica": "'Defina' e 'semente' em inglês, com um ponto no meio.",
+    "explicacao": "set.seed() fixa o começo da sequência. Assim, quem repetir a sua análise chega aos mesmos números.",
+    "prova": { "saida": "[1] TRUE" }
+  },
+  {
+    "nivel": 10,
+    "pergunta": "Qual é a chance de dar cara nas duas moedas? Diga o que aparece na tela.",
+    "codigo": [
+      "dbinom(2, size = 2, prob = 0.5)"
+    ],
+    "respostas": ["0.25"],
+    "dica": "É metade da metade.",
+    "explicacao": "dbinom() dá a chance de 2 acertos em 2 tentativas: metade vezes metade, 0.25. pbinom() daria a chance de até 2 acertos.",
+    "prova": {}
+  },
+  {
+    "nivel": 11,
+    "pergunta": "O R faz a conta com o vetor inteiro, sem laço. O que aparece na tela?",
+    "codigo": [
+      "sum((1:10)^2)"
+    ],
+    "respostas": ["385"],
+    "dica": "1 + 4 + 9 + 16... até 100.",
+    "explicacao": "O ^2 vale para cada item, e sum() junta tudo. No R, contas com o vetor inteiro costumam ser bem mais rápidas que um for.",
+    "prova": {}
+  },
+  {
+    "nivel": 11,
+    "pergunta": "Um vetor que cresce no laço é copiado muitas vezes. Que função já cria um com n zeros?",
+    "codigo": [
+      "n <- 1000",
+      "v <- ____(n)",
+      "for (i in 1:n) v[i] <- i^2",
+      "sum(v > 0)",
+      "# [1] 1000"
+    ],
+    "respostas": ["numeric", "double", "integer"],
+    "dica": "É 'numérico' em inglês.",
+    "explicacao": "Com o espaço reservado antes, cada volta só preenche um lugar. Crescendo aos poucos, o vetor teria que mudar de lugar na memória.",
+    "prova": { "saida": "[1] 1000" }
+  },
+  {
+    "nivel": 11,
+    "pergunta": "Qual versão é mais rápida? Que função mede o tempo que um código leva?",
+    "codigo": [
+      "tempo <- ____(sum(sqrt(1:1e6)))",
+      "class(tempo)",
+      "# [1] \"proc_time\""
+    ],
+    "respostas": ["system.time"],
+    "dica": "'Sistema' e 'tempo' em inglês, com um ponto no meio.",
+    "explicacao": "system.time() roda o código e diz quantos segundos levou. Meça antes de otimizar: o lento quase nunca está onde se imagina.",
+    "prova": { "saida": "[1] \"proc_time\"" }
   }
 ]

@@ -22,7 +22,19 @@ enum Chefe {
         "Nenhuma... correspondência..."),
     KRAKEN("Kraken Concorrente", "kraken", 1, 8, 154, 200, 292, 132, "8fd0ff",
         "Oito braços, um só recurso. Quem chegar primeiro leva.",
-        "Condição... de corrida... perdida...");
+        "Condição... de corrida... perdida..."),
+    COLOSSO("Colosso Overflow", "colosso", 3, 8, 154, 200, 84, 34, "ffc46b",
+        "Dois bilhões, cento e quarenta e sete milhões... e mais um!",
+        "Menos... dois bilhões... e caindo..."),
+    SOMBRA("Sombra do Escopo", "sombra", 1, 8, 154, 172, 276, 56, "8ff0d0",
+        "O que existe aqui dentro não existe lá fora. Nem você.",
+        "Fora... de... escopo..."),
+    GATO("Gato de Schrödinger", "schrodinger", 1, 8, 154, 186, 175, 0, "ffe9c0",
+        "Estou vivo e estou morto. Só o seu código abre a caixa.",
+        "Fui... observado..."),
+    OUROBOROS("Ouroboros Big O", "ouroboros", 1, 8, 154, 152, 51, 0, "ff9ad8",
+        "Eu cresço com o quadrado do seu medo.",
+        "Tempo... constante... enfim...");
 
     final String nome, imagem;
     /** Quantos acertos o derrubam. Com mais de um, cada acerto precisa de uma arma diferente. */
