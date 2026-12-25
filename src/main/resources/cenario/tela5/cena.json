@@ -1,0 +1,20 @@
+{
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"nuvensAltas","corre":-4},
+    {"tipo":"quadros","arquivo":"ave","quadros":4,"porSegundo":6,"em":[[-20,176,2],[-34,186,2.3],[-30,166,2.6],[-20,60,17],[-32,68,17.4]],"voo":{"x":540,"y":-34,"dura":30,"pausa":6,"balanco":5}},
+    {"tipo":"imagem","arquivo":"montes"},
+    {"tipo":"quadros","arquivo":"fios","quadros":6,"porSegundo":9,"em":[[93,236,0],[311,243,0.3]]},
+    {"tipo":"imagem","arquivo":"nuvensBaixas","corre":-7},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"pas","quadros":28,"colunas":8,"porSegundo":8,"em":[[395,8,0]]},
+    {"tipo":"particulas","n":7,"semente":9,"area":[390,52,8,32],"vx":1.5,"vy":-7,"balanco":[3,0],"tamanho":[2,3],"cores":["eef6fb","d6e8f4"]},
+    {"tipo":"quadros","arquivo":"cascata","quadros":30,"colunas":10,"porSegundo":15,"em":[[365,203,0]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"imagem","arquivo":"mar","corre":-11}
+  ],
+  "frente": [
+    {"tipo":"imagem","arquivo":"frente"},
+    {"tipo":"particulas","n":9,"semente":30,"area":[0,0,480,360],"vx":18,"vy":7,"balanco":[12,8],"tamanho":[1,2],"cores":["a3c25a","e8bf48","ffd9e6"]}
+  ]
+}

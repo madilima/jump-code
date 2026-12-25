@@ -1,0 +1,23 @@
+{
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"nuvens","corre":-4},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"horas","quadros":48,"colunas":10,"porSegundo":0.0667,"em":[[64,102,150]]},
+    {"tipo":"quadros","arquivo":"minutos","quadros":60,"colunas":10,"porSegundo":1,"em":[[64,102,7]]},
+    {"tipo":"quadros","arquivo":"roda1","quadros":16,"colunas":8,"porSegundo":6,"em":[[-1,253,0]]},
+    {"tipo":"quadros","arquivo":"roda2","quadros":8,"colunas":8,"porSegundo":6,"em":[[78,309,0]]},
+    {"tipo":"quadros","arquivo":"roda3","quadros":16,"colunas":8,"porSegundo":6,"em":[[362,260,0]]},
+    {"tipo":"quadros","arquivo":"roda4","quadros":12,"colunas":8,"porSegundo":6,"em":[[299,303,0]]},
+    {"tipo":"quadros","arquivo":"roda5","quadros":8,"colunas":8,"porSegundo":6,"em":[[0.5,206.5,0]]},
+    {"tipo":"quadros","arquivo":"flamula","quadros":8,"porSegundo":6,"em":[[2,24,0],[446,24,0.7]]},
+    {"tipo":"quadros","arquivo":"pendulo","quadros":20,"colunas":10,"porSegundo":10,"em":[[191,60,0]]},
+    {"tipo":"imagem","arquivo":"raios","soma":true,"pulso":[0.65,1,12]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ffa23c","forca":0.4,"em":[[168,31,34],[205,283,34]]},
+    {"tipo":"particulas","soma":true,"n":30,"semente":0,"area":[10,40,460,310],"vx":-2,"vy":3,"balanco":[12,5],"tamanho":[1,1],"cores":["ffd08a","ffb060","fff0c8"],"pisca":7,"halo":4,"forca":0.6}
+  ],
+  "frente": [
+    {"tipo":"particulas","soma":true,"n":8,"semente":40,"area":[10,40,460,310],"vx":-2,"vy":3,"balanco":[12,5],"tamanho":[1,1],"cores":["ffd08a","ffb060","fff0c8"],"pisca":7,"halo":4,"forca":0.6}
+  ]
+}

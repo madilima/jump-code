@@ -1,0 +1,15 @@
+{
+  "atras": [
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"raios","soma":true,"pulso":[0.6,1,12]},
+    {"tipo":"quadros","arquivo":"lago","quadros":16,"colunas":4,"porSegundo":8,"em":[[180,300,0]]},
+    {"tipo":"quadros","arquivo":"cascata","quadros":30,"colunas":6,"porSegundo":15,"em":[[326,130,0]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff9d3d","forca":0.36,"em":[[94,190,62],[306,196,56],[462,196,56]]},
+    {"tipo":"particulas","soma":true,"n":20,"semente":0,"area":[30,60,420,250],"balanco":[22,15],"tamanho":[1,2],"cores":["c9f25a","e6ff9a"],"pisca":4.5,"halo":9}
+  ],
+  "frente": [
+    {"tipo":"imagem","arquivo":"frente"},
+    {"tipo":"particulas","soma":true,"n":6,"semente":20,"area":[30,60,420,250],"balanco":[22,15],"tamanho":[1,2],"cores":["c9f25a","e6ff9a"],"pisca":4.5,"halo":9}
+  ]
+}
