@@ -129,5 +129,170 @@
     "dica": "Ele soma um número de cada vez e guarda todos os resultados do caminho.",
     "explicacao": "Reduce() junta os itens dois a dois: 1, 1 + 2 = 3, 3 + 3 = 6 e 6 + 4 = 10. accumulate = TRUE guarda cada etapa.",
     "prova": {}
+  },
+  {
+    "nivel": 4,
+    "pergunta": "Os números vieram como texto. Que função os converte?",
+    "codigo": [
+      "ouro <- c(\"10\", \"20\", \"5\")",
+      "sum(____(ouro))",
+      "# [1] 35"
+    ],
+    "respostas": ["as.numeric", "as.integer", "as.double"],
+    "dica": "Começa com as. e termina com 'numérico' em inglês.",
+    "explicacao": "as.numeric() converte cada texto em número. O que não for número vira NA, com um aviso.",
+    "prova": { "saida": "[1] 35" }
+  },
+  {
+    "nivel": 4,
+    "pergunta": "Troque os vazios por zero, sem laço. Que função encontra os vazios?",
+    "codigo": [
+      "bugs <- c(3, NA, 5)",
+      "bugs[____(bugs)] <- 0",
+      "bugs",
+      "# [1] 3 0 5"
+    ],
+    "respostas": ["is.na"],
+    "dica": "Duas partes com um ponto: 'é' em inglês e a sigla do vazio.",
+    "explicacao": "is.na() dá TRUE onde falta valor, e os colchetes escolhem só essas posições. bugs == NA não serve: comparar com NA dá NA.",
+    "prova": { "saida": "[1] 3 0 5" }
+  },
+  {
+    "nivel": 4,
+    "pergunta": "O sistema antigo guardou os números como fator. O que aparece na tela?",
+    "codigo": [
+      "f <- factor(c(\"10\", \"20\", \"10\"))",
+      "as.numeric(f)"
+    ],
+    "respostas": ["1 2 1"],
+    "dica": "Um fator guarda o número do nível, e não o texto.",
+    "explicacao": "Os níveis são 10 e 20, guardados como 1 e 2. Para ter os valores de volta, use as.numeric(as.character(f)).",
+    "prova": {}
+  },
+  {
+    "nivel": 5,
+    "pergunta": "A data veio como texto. Que função a converte, para poder somar dias?",
+    "codigo": [
+      "dia <- ____(\"2026-03-10\")",
+      "dia + 5",
+      "# [1] \"2026-03-15\""
+    ],
+    "respostas": ["as.Date", "lubridate::ymd", "lubridate::as_date"],
+    "dica": "Começa com as. e termina com 'data' em inglês, com maiúscula.",
+    "explicacao": "as.Date() entende ano, mês e dia. Depois disso, somar 5 anda cinco dias, e uma data menos a outra dá quantos dias passaram.",
+    "prova": { "saida": "[1] \"2026-03-15\"" }
+  },
+  {
+    "nivel": 5,
+    "pergunta": "Quanto a teia cresceu de um dia para o outro?",
+    "codigo": [
+      "teia <- c(10, 12, 9)",
+      "____(teia)",
+      "# [1]  2 -3"
+    ],
+    "respostas": ["diff"],
+    "dica": "É o começo da palavra 'diferença' em inglês, com quatro letras.",
+    "explicacao": "diff() faz cada valor menos o anterior. Sobra um item a menos, porque o primeiro não tem com quem comparar.",
+    "prova": { "saida": "[1]  2 -3" }
+  },
+  {
+    "nivel": 5,
+    "pergunta": "Em R, cada argumento é uma promessa, cumprida só quando alguém precisa. O que aparece na tela?",
+    "codigo": [
+      "f <- function(x, y) {",
+      "  x * 2",
+      "}",
+      "f(4, stop(\"a teia arrebentou\"))"
+    ],
+    "respostas": ["8"],
+    "dica": "Procure onde o y é usado dentro da função.",
+    "explicacao": "O corpo da função nunca usa y, e por isso o stop() nunca roda. Sai 4 * 2 = 8. Isso se chama avaliação preguiçosa.",
+    "prova": {}
+  },
+  {
+    "nivel": 6,
+    "pergunta": "Apague tudo o que não é número. Que função troca todas as ocorrências?",
+    "codigo": [
+      "____(\"[^0-9]\", \"\", \"cauda 7-9\")",
+      "# [1] \"79\""
+    ],
+    "respostas": ["gsub"],
+    "dica": "sub() troca só a primeira. Falta o g, de global.",
+    "explicacao": "gsub() troca todos os achados, e [^0-9] quer dizer 'qualquer coisa que não seja dígito'. sub() pararia no primeiro.",
+    "prova": { "saida": "[1] \"79\"" }
+  },
+  {
+    "nivel": 6,
+    "pergunta": "Que nomes terminam em a? Falta o símbolo que marca o fim do texto.",
+    "codigo": [
+      "x <- c(\"raposa\", \"lobo\", \"asno\")",
+      "grepl(\"a____\", x)",
+      "# [1]  TRUE FALSE FALSE"
+    ],
+    "respostas": ["$"],
+    "dica": "O ^ marca o começo. Para o fim, é o símbolo do dinheiro.",
+    "explicacao": "a$ só combina quando o a é a última letra. Sem o $, asno passaria também, porque tem um a no começo.",
+    "prova": { "saida": "[1]  TRUE FALSE FALSE" }
+  },
+  {
+    "nivel": 6,
+    "pergunta": "O que aparece na tela?",
+    "codigo": [
+      "frase <- \"raposa astuta\"",
+      "sub(\"(\\\\w+) (\\\\w+)\", \"\\\\2 \\\\1\", frase)"
+    ],
+    "respostas": ["\"astuta raposa\""],
+    "dica": "Cada par de parênteses guarda o que achou. O 1 e o 2 chamam os dois de volta.",
+    "explicacao": "Os parênteses guardam uma palavra cada, e a troca as escreve ao contrário: primeiro a segunda, depois a primeira.",
+    "prova": {}
+  },
+  {
+    "nivel": 7,
+    "pergunta": "Que braço chegou primeiro? Falta a função que dá a posição do menor tempo.",
+    "codigo": [
+      "tempo <- c(9, 4, 7)",
+      "____(tempo)",
+      "# [1] 2"
+    ],
+    "respostas": ["which.min"],
+    "dica": "'Qual' em inglês, um ponto e a abreviação de mínimo.",
+    "explicacao": "which.min() dá a posição do menor valor. min() daria o próprio valor, 4.",
+    "prova": { "saida": "[1] 2" }
+  },
+  {
+    "nivel": 7,
+    "pergunta": "Junte as tabelas e fique só com os braços que têm tarefa. Que função do dplyr falta?",
+    "codigo": [
+      "library(dplyr)",
+      "",
+      "bracos |>",
+      "  ____(tarefas, by = \"id\")"
+    ],
+    "respostas": ["inner_join", "dplyr::inner_join", "merge"],
+    "dica": "É o JOIN comum do SQL: 'interno' em inglês, _ e join.",
+    "explicacao": "inner_join() só mantém quem tem par nas duas tabelas. left_join() guardaria todos os braços, com NA onde falta a tarefa.",
+    "prova": {
+      "modelo": [
+        "bracos <- data.frame(id = 1:3, lado = c('e', 'd', 'e'))",
+        "tarefas <- data.frame(id = c(1, 3, 9), o_que = c('puxar', 'segurar', 'soltar'))",
+        "resposta <- {",
+        "@@",
+        "}",
+        "cat(resposta$id)"
+      ],
+      "saida": "1 3"
+    }
+  },
+  {
+    "nivel": 7,
+    "pergunta": "Três braços pegaram senhas. O que aparece na tela?",
+    "codigo": [
+      "senhas <- c(30, 10, 20)",
+      "order(senhas)"
+    ],
+    "respostas": ["2 3 1"],
+    "dica": "order() não devolve os valores: devolve a posição de cada um, do menor para o maior.",
+    "explicacao": "O menor, 10, está na posição 2. Depois vêm o 20, na 3, e o 30, na 1. senhas[order(senhas)] daria a fila em ordem.",
+    "prova": {}
   }
 ]

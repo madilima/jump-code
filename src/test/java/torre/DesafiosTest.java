@@ -57,7 +57,7 @@ class DesafiosTest {
                     if (linha.contains(Desafio.LACUNA)) assertEquals(Desafio.Nota.CERTO, d.corrigir(linha.replace(Desafio.LACUNA, r)), r);
                 }
             }
-            for (String errada : List.of("banana", "42", "?")) assertEquals(Desafio.Nota.ERRADO, d.corrigir(errada), d.pergunta());
+            for (String errada : List.of("banana", "4321", "@")) assertEquals(Desafio.Nota.ERRADO, d.corrigir(errada), d.pergunta());
         }
     }
 

@@ -2,13 +2,17 @@ package torre;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.EnumSet;
+import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import torre.Duelo.Etapa;
 
 class DueloTest {
-    private final Torre torre = Torre.carregar();
-    private final Progresso progresso = new Progresso(torre);
+    private final List<Torre> mundos = Torre.carregar();
+    private final Torre torre = mundos.get(0);
+    private final Progresso progresso = new Progresso(mundos);
 
     /** Um duelo já na escolha da arma. */
     private Duelo duelo(int qual) {
@@ -29,8 +33,9 @@ class DueloTest {
 
     private void acharUmPergaminho() {
         Jogador j = new Jogador(torre);
-        j.x = torre.pergaminhos().get(0).x();
-        j.y = torre.pergaminhos().get(0).y();
+        Torre.Pergaminho p = torre.pergaminhos().get(0);
+        j.x = p.x();
+        j.y = p.y();
         assertTrue(progresso.recolher(j));
         assertFalse(progresso.recolher(j), "cada pergaminho só vale uma vez");
     }
@@ -48,6 +53,66 @@ class DueloTest {
         d.passar(Duelo.DESPEDIDA);
         assertEquals(Etapa.VENCIDO, d.etapa);
         assertTrue(d.acabou());
+    }
+
+    @Test
+    void oChefeFinalPrecisaDeUmAcertoComCadaUmaDeTresArmas() {
+        int hidra = Chefe.HIDRA.ordinal();
+        Duelo d = duelo(hidra);
+        Set<Linguagem> usadas = EnumSet.noneOf(Linguagem.class);
+        for (int faltam = Chefe.HIDRA.golpes; faltam > 0; faltam--) {
+            assertEquals(faltam, d.golpes);
+            assertEquals(Etapa.ARMA, d.etapa);
+            for (Linguagem l : usadas) {
+                assertFalse(d.serve(l));
+                d.digitar((char) ('1' + l.ordinal()));
+                assertEquals(Etapa.ARMA, d.etapa, l + " já acertou e não serve de novo");
+            }
+            assertTrue(d.serve(d.arma), "a arma marcada precisa servir");
+            for (int i = 0; i < 9; i++) {
+                d.mover(i % 2 == 0 ? 1 : -1);
+                assertTrue(d.serve(d.arma), "as setas pulam as armas gastas");
+            }
+            d.confirmar();
+            assertEquals(hidra + 1, d.desafio.nivel());
+            usadas.add(d.arma);
+            responder(d, d.desafio.respostas().get(0));
+            assertEquals(Etapa.ACERTO, d.etapa);
+            assertFalse(d.acabou());
+            d.confirmar();
+        }
+        assertEquals(3, usadas.size());
+        assertEquals(Etapa.DESPEDIDA, d.etapa);
+        assertEquals(Duelo.VIDAS, d.vidas);
+    }
+
+    @Test
+    void oPortalSoAbreComTodosOsChefesDoMundoVencidos() {
+        for (Torre.Covil c : torre.covis()) {
+            assertFalse(progresso.portalAberto(torre));
+            progresso.vencer(c.chefe());
+        }
+        assertTrue(progresso.portalAberto(torre));
+        assertFalse(progresso.portalAberto(mundos.get(1)), "o último mundo termina na bandeira");
+    }
+
+    @Test
+    void osChefesSaoNumeradosDeUmMundoParaOOutro() {
+        int i = 0;
+        for (Torre t : mundos) for (Torre.Covil c : t.covis()) assertEquals(i++, c.chefe());
+        assertEquals(Chefe.values().length, i, "um covil para cada chefe");
+        assertEquals(Desafios.NIVEIS, i, "um nível de problemas para cada chefe");
+    }
+
+    @Test
+    void comecarPorUmaFaseDaPorVencidoOQueVemAntes() {
+        Torre segundo = mundos.get(1);
+        progresso.adiantar(segundo, 4);
+        for (Torre.Covil c : torre.covis()) assertTrue(progresso.venceu(c.chefe()));
+        for (Torre.Covil c : segundo.covis()) assertEquals(c.tela() < 4, progresso.venceu(c.chefe()));
+        assertTrue(progresso.visitou(1, torre.telas() - 1, 0));
+        assertTrue(progresso.visitou(2, 3, 0));
+        assertFalse(progresso.visitou(2, 4, 0));
     }
 
     @Test

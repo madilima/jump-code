@@ -21,6 +21,8 @@ public final class Jogador {
 
     public static final int LARGURA = 18;
     public static final int ALTURA = 30;
+    /** Quantos pixels do corpo precisam estar em cima de um bloco. Com menos, ele escorrega da quina e segue caindo. */
+    public static final int APOIO = 6;
 
     private final Torre torre;
 
@@ -34,12 +36,21 @@ public final class Jogador {
     private boolean puloLiberado = true; // exige soltar o botão entre dois pulos
     private double picoY;
     private int telaDoPulo;
+    private Torre.Covil lancadoDe; // de onde um chefe o jogou, enquanto ele não cai para fora de lá
 
     public Jogador(Torre torre) {
         this.torre = torre;
         x = torre.inicio().x();
         y = torre.inicio().y();
         picoY = y;
+    }
+
+    /** O mesmo cavaleiro, no começo de outro mundo: leva a conta dos pulos e das quedas. */
+    public Jogador(Torre torre, Jogador antes) {
+        this(torre);
+        pulos = antes.pulos;
+        quedas = antes.quedas;
+        quiques = antes.quiques;
     }
 
     public Jogador(Jogador outro) {
@@ -49,6 +60,7 @@ public final class Jogador {
         esborrachado = outro.esborrachado;
         pulos = outro.pulos; quedas = outro.quedas; quiques = outro.quiques;
         puloLiberado = outro.puloLiberado; picoY = outro.picoY; telaDoPulo = outro.telaDoPulo;
+        lancadoDe = outro.lancadoDe;
     }
 
     public void passo(Entrada entrada) {
@@ -113,7 +125,7 @@ public final class Jogador {
 
     private void moverVertical() {
         if (noChao) {
-            if (!torre.colide(x, y - 1, LARGURA, ALTURA)) {
+            if (!apoiado(y - 1)) {
                 carga = 0;
                 vy = 0;
                 sairDoChao(); // andou para fora da plataforma
@@ -121,6 +133,7 @@ public final class Jogador {
             return;
         }
         double novoY = y + vy * PASSO;
+        if (vy < 0 && torre.colide(x, novoY, LARGURA, ALTURA) && !apoiado(novoY)) x = foraDaQuina(novoY);
         if (!torre.colide(x, novoY, LARGURA, ALTURA)) {
             y = novoY;
             picoY = Math.max(picoY, y);
@@ -133,8 +146,29 @@ public final class Jogador {
         }
     }
 
+    /** Se o que há embaixo segura o jogador: um bloco sob o meio do corpo, ou um de cada lado. */
+    private boolean apoiado(double altura) {
+        return torre.colide(x + APOIO, altura, LARGURA - 2 * APOIO, ALTURA)
+            || torre.colide(x, altura, APOIO, ALTURA) && torre.colide(x + LARGURA - APOIO, altura, APOIO, ALTURA);
+    }
+
+    /** Onde o jogador passa rente ao bloco em que só a beirada do corpo encostou. Se não couber ali, fica onde está. */
+    private double foraDaQuina(double altura) {
+        double livre = torre.colide(x, altura, APOIO, ALTURA)
+            ? Math.ceil(x / Torre.BLOCO) * Torre.BLOCO
+            : Math.floor((x + LARGURA) / Torre.BLOCO) * Torre.BLOCO - LARGURA;
+        return torre.colide(livre, altura, LARGURA, ALTURA) ? x : livre;
+    }
+
     private void pousar() {
         noChao = true;
+        // Uma parede ou o teto o trouxe de volta para o chefe: quica até sair, ou até perder a força.
+        if (lancadoDe != null && noCovil(lancadoDe) && Math.abs(vx) > ANDAR / 4) {
+            noChao = false;
+            vy = ARREMESSO_Y / 2;
+            return;
+        }
+        lancadoDe = null;
         vx = 0;
         vy = 0;
         esborrachado = picoY - y > QUEDA_FEIA;
@@ -142,10 +176,11 @@ public final class Jogador {
     }
 
     /** Joga o jogador para longe, sem defesa: é o que um chefe faz com quem erra demais. */
-    public void arremessar(int direcao) {
-        vx = direcao * ARREMESSO_X;
+    public void arremessar(Torre.Covil covil) {
+        vx = covil.saida(x + LARGURA / 2.0) * ARREMESSO_X;
         vy = ARREMESSO_Y;
         carga = 0;
+        lancadoDe = covil;
         sairDoChao();
     }
 
@@ -163,8 +198,22 @@ public final class Jogador {
         return Math.floorDiv((int) Math.floor(x + LARGURA / 2.0), Torre.LARGURA);
     }
 
+    /** O mundo em que o jogador está, a partir de 1. */
+    public int mundo() {
+        return torre.mundo();
+    }
+
     public boolean chegou() {
-        return pisa(torre.bandeira().x(), torre.bandeira().x() + Torre.BLOCO, torre.bandeira().y());
+        return em(torre.bandeira());
+    }
+
+    /** Se está de pé na frente do portal, aberto ou não. */
+    public boolean noPortal() {
+        return em(torre.portal());
+    }
+
+    private boolean em(Torre.Ponto p) {
+        return p != null && pisa(p.x(), p.x() + Torre.BLOCO, p.y());
     }
 
     /** Se está de pé na plataforma que um chefe guarda. */
@@ -177,7 +226,7 @@ public final class Jogador {
     }
 
     /** Se encosta no pergaminho, que ocupa um bloco. */
-    public boolean alcanca(Torre.Ponto p) {
+    public boolean alcanca(Torre.Pergaminho p) {
         return x < p.x() + Torre.BLOCO && x + LARGURA > p.x() && y < p.y() + Torre.BLOCO && y + ALTURA > p.y();
     }
 }

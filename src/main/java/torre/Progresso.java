@@ -4,48 +4,65 @@ import java.util.List;
 
 /** O que o jogador já fez nesta subida: por onde passou, que pergaminhos achou e que chefes venceu. */
 final class Progresso {
-    private final Torre torre;
-    private final boolean[][] visitadas; // [fase][lado + 1]
-    private final boolean[] pergaminhos, vencidos;
+    private final List<Torre> mundos;
+    private final boolean[][][] visitadas; // [mundo - 1][fase][lado + 1]
+    private final boolean[] pergaminhos, vencidos; // pelo número de cada um, que segue de um mundo para o outro
     private int dicasUsadas;
 
-    Progresso(Torre torre) {
-        this.torre = torre;
-        visitadas = new boolean[torre.telas()][3];
-        pergaminhos = new boolean[torre.pergaminhos().size()];
-        vencidos = new boolean[torre.covis().size()];
+    Progresso(List<Torre> mundos) {
+        this.mundos = mundos;
+        visitadas = new boolean[mundos.size()][][];
+        for (int m = 0; m < visitadas.length; m++) visitadas[m] = new boolean[mundos.get(m).telas()][3];
+        pergaminhos = new boolean[mundos.stream().mapToInt(t -> t.pergaminhos().size()).sum()];
+        vencidos = new boolean[mundos.stream().mapToInt(t -> t.covis().size()).sum()];
+    }
+
+    /** Dá por feito tudo o que vem antes de uma fase, para começar o jogo por ela. */
+    void adiantar(Torre ate, int tela) {
+        for (Torre t : mundos) {
+            for (int f = 0; f < t.telas(); f++) {
+                if (t.mundo() < ate.mundo() || t == ate && f < tela) visitar(t.mundo(), f, 0);
+            }
+            for (Torre.Covil c : t.covis()) {
+                if (t.mundo() < ate.mundo() || t == ate && c.tela() < tela) vencer(c.chefe());
+            }
+        }
     }
 
     /** Marca a tela como visitada. Devolve true na primeira vez. */
-    boolean visitar(int tela, int lado) {
-        boolean nova = !visitadas[tela][lado + 1];
-        visitadas[tela][lado + 1] = true;
+    boolean visitar(int mundo, int tela, int lado) {
+        boolean nova = !visitou(mundo, tela, lado);
+        visitadas[mundo - 1][tela][lado + 1] = true;
         return nova;
     }
 
-    boolean visitou(int tela, int lado) {
-        return visitadas[tela][lado + 1];
+    boolean visitou(int mundo, int tela, int lado) {
+        return visitadas[mundo - 1][tela][lado + 1];
     }
 
     /** Pega o pergaminho em que o jogador encosta. Devolve true se era um que faltava. */
     boolean recolher(Jogador jogador) {
-        List<Torre.Ponto> lugares = torre.pergaminhos();
-        for (int i = 0; i < pergaminhos.length; i++) {
-            if (pergaminhos[i] || !jogador.alcanca(lugares.get(i))) continue;
-            pergaminhos[i] = true;
+        for (Torre.Pergaminho p : mundos.get(jogador.mundo() - 1).pergaminhos()) {
+            if (pergaminhos[p.numero()] || !jogador.alcanca(p)) continue;
+            pergaminhos[p.numero()] = true;
             return true;
         }
         return false;
     }
 
-    boolean temPergaminho(int qual) {
-        return pergaminhos[qual];
+    boolean temPergaminho(int numero) {
+        return pergaminhos[numero];
     }
 
     int achados() {
         int n = 0;
         for (boolean achado : pergaminhos) if (achado) n++;
         return n;
+    }
+
+    /** Quantos pergaminhos existem, em todos os mundos. */
+    int pergaminhos() {
+        return pergaminhos.length;
     }
 
     /** Cada pergaminho vale uma dica contra um chefe. */
@@ -65,11 +82,16 @@ final class Progresso {
         vencidos[chefe] = true;
     }
 
-    /** O chefe que barra o caminho de quem está de pé no covil dele, ou -1. */
+    /** O número do chefe que barra o caminho de quem está de pé no covil dele, ou -1. */
     int chefeNoCaminho(Jogador jogador) {
-        for (int i = 0; i < vencidos.length; i++) {
-            if (!vencidos[i] && jogador.noCovil(torre.covis().get(i))) return i;
+        for (Torre.Covil c : mundos.get(jogador.mundo() - 1).covis()) {
+            if (!vencidos[c.chefe()] && jogador.noCovil(c)) return c.chefe();
         }
         return -1;
+    }
+
+    /** O portal de um mundo só abre com todos os chefes dele vencidos. */
+    boolean portalAberto(Torre torre) {
+        return torre.portal() != null && torre.covis().stream().allMatch(c -> vencidos[c.chefe()]);
     }
 }

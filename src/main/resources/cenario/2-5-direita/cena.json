@@ -1,0 +1,17 @@
+{
+  "nome": "Cripta Esquecida",
+  "pista": "No cemitério, a porta de grades está só encostada. Desça.",
+  "atras": [
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"tocha","quadros":8,"colunas":8,"porSegundo":9,"em":[[69,190,0],[217,152,0.37],[331,166,0.74],[443,198,1.1099999999999999]]},
+    {"tipo":"luzes","cor":"2ec8c0","forca":0.5,"treme":0.18,"em":[[78,204,54],[226,166,54],[340,180,54],[452,212,54]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"a4ecd8","forca":0.34,"treme":0.08,"em":[[414,106,44]]},
+    {"tipo":"quadros","arquivo":"fantasma","quadros":8,"colunas":8,"porSegundo":5,"em":[[394,84,0]]},
+    {"tipo":"imagem","arquivo":"luar","soma":true,"pulso":[0.7,1,9]}
+  ],
+  "frente": [
+    {"tipo":"imagem","arquivo":"nevoa","y":262,"corre":6},
+    {"tipo":"particulas","n":26,"semente":53,"area":[20,60,440,250],"vx":1,"vy":-4,"balanco":[12,8],"tamanho":[1,1],"cores":["6ee8cc","d2fff0"],"pisca":4,"halo":6,"forca":0.8,"soma":true}
+  ]
+}

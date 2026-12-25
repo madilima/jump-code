@@ -1,0 +1,16 @@
+{
+  "nome": "Pântano das Ruínas",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"mata"},
+    {"tipo":"luzes","cor":"fff0a8","forca":0.3,"treme":0.03,"em":[[112,104,120]]},
+    {"tipo":"imagem","arquivo":"agua"},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"gota","quadros":8,"colunas":8,"porSegundo":8,"em":[[313,348,0.6576616019010544],[217,333,5.131505043245852],[274,343,0.3029348189011216],[220,327,4.281632331199944],[232,335,0.5275105275213718],[390,339,2.731076928321272],[250,340,2.2616103775799274]],"voo":{"x":0,"y":0,"dura":1,"pausa":4}},
+    {"tipo":"imagem","arquivo":"blocos"}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":30,"semente":41,"area":[0,120,480,230],"vx":4,"vy":-2,"balanco":[14,9],"tamanho":[1,2],"cores":["f8f3c4","cbdc86"],"pisca":3,"halo":7,"forca":0.7,"soma":true},
+    {"tipo":"imagem","arquivo":"relva"}
+  ]
+}

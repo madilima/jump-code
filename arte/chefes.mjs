@@ -1,62 +1,11 @@
-// Desenha os três chefes, cada um com oito quadros lado a lado.
+// Desenha os chefes do mundo 1, cada um com oito quadros lado a lado.
 //   node arte/chefes.mjs            grava em src/main/resources/chefes
 //   node arte/chefes.mjs previa.png grava também uma prévia ampliada
 //
 // O tamanho e o lugar de cada um na tela ficam em Chefe.java. Eles olham para a frente e são iluminados pela esquerda.
 
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { TAU, Tela, clamp, degrau, hex, iluminar, lerp, mix, noise, noise2, poligono, rampa, rand, rgba, smooth, tom } from "./pincel.mjs";
-
-const PASTA = join(dirname(fileURLToPath(import.meta.url)), "../src/main/resources/chefes"), QUADROS = 8;
-
-// ------------------------------------------------------------ formas com volume
-// Uma forma diz, para cada ponto de dentro, para onde a superfície aponta; esculpe() pinta conforme a luz que bate.
-const elipse = (cx, cy, rx, ry, ang = 0) => {
-  const c = Math.cos(ang), s = Math.sin(ang), m = Math.max(rx, ry) + 1;
-  return { caixa: [cx - m, cy - m, cx + m, cy + m], em: (x, y) => {
-    const u = ((x - cx) * c + (y - cy) * s) / rx, v = ((y - cy) * c - (x - cx) * s) / ry, d = u * u + v * v;
-    return d < 1 ? [u * c - v * s, u * s + v * c, Math.sqrt(1 - d)] : null;
-  } };
-};
-/** Um membro que muda de grossura, passando por [x, y, raio]... */
-const membro = (...pontos) => {
-  const xs = pontos.flatMap(([x, , r]) => [x - r, x + r]), ys = pontos.flatMap(([, y, r]) => [y - r, y + r]);
-  return { caixa: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], em: (x, y) => {
-    let perto = 1, n = null;
-    for (let i = 0; i + 1 < pontos.length; i++) {
-      const [x0, y0, r0] = pontos[i], [x1, y1, r1] = pontos[i + 1], dx = x1 - x0, dy = y1 - y0;
-      const k = clamp(((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy || 1)), r = lerp(r0, r1, k);
-      const u = (x - x0 - k * dx) / r, v = (y - y0 - k * dy) / r, d = u * u + v * v;
-      if (d < perto) ((perto = d), (n = [u, v, Math.sqrt(1 - d)]));
-    }
-    return n;
-  } };
-};
-const LUZ = [-0.45, -0.68, 0.58];
-function esculpe(t, { caixa: [x0, y0, x1, y1], em }, r, { base = 0.14, forca = 0.72, luz = LUZ, textura = () => 0 } = {}) {
-  for (let y = Math.floor(y0); y <= y1; y++)
-    for (let x = Math.floor(x0); x <= x1; x++) {
-      const n = em(x + 0.5, y + 0.5);
-      if (!n) continue;
-      const l = Math.max(0, n[0] * luz[0] + n[1] * luz[1] + n[2] * luz[2]), beira = !em(x + 0.5, y + 1.5) || !em(x + 1.5, y + 0.5);
-      t.px(x, y, tom(r, base + forca * l + textura(x, y, n) - (beira ? 0.12 : 0)));
-    }
-}
-const cheio = (t, x, y) => x >= 0 && y >= 0 && x < t.w && y < t.h && t.ler(x, y) >>> 24 > 127;
-/** Luz que vem de trás e acende a beira de cima. */
-function aro(t, cor, forca, lados = [[0, -1], [-1, 0]]) {
-  const c = new Tela(t.w, t.h).colar(t);
-  for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++) if (cheio(c, x, y) && lados.some(([a, b]) => !cheio(c, x + a, y + b))) t.px(x, y, mix(c.ler(x, y), cor, forca));
-}
-function contorno(t, cor) {
-  const c = new Tela(t.w, t.h).colar(t);
-  for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++) if (!cheio(c, x, y) && (cheio(c, x + 1, y) || cheio(c, x - 1, y) || cheio(c, x, y + 1) || cheio(c, x, y - 1))) t.px(x, y, cor);
-}
-const linha = (t, pontos, cor) => pontos.slice(1).forEach(([x1, y1], i) => {
-  const [x0, y0] = pontos[i], n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1));
-  for (let k = 0; k <= n; k++) t.px(Math.round(lerp(x0, x1, k / n)), Math.round(lerp(y0, y1, k / n)), cor);
-});
+import { QUADROS, aro, contorno, elipse, esculpe, linha, membro, salvarChefes } from "./escultura.mjs";
 
 // ------------------------------------------------------------ 1. a Gárgula Nula
 function gargula(i) {
@@ -287,19 +236,96 @@ function recursivo(i) {
   return t.cada((x, y, c) => (c && y > 158 ? rgba(c, degrau(smooth(189, 158, y), 6, x, y)) : undefined));
 }
 
-const CHEFES = { gargula, rainha, rei: recursivo };
-for (const [nome, quadro] of Object.entries(CHEFES)) {
-  const q = Array.from({ length: QUADROS }, (_, i) => quadro(i)), folha = new Tela(q[0].w * QUADROS, q[0].h);
-  q.forEach((t, i) => folha.colar(t, i * t.w, 0));
-  folha.salvar(join(PASTA, `${nome}.png`));
-  CHEFES[nome] = q;
-}
-if (process.argv[2]) {
-  const k = 3, qs = Object.values(CHEFES).map((q) => q[1]), t = new Tela(qs.reduce((s, q) => s + q.w * k + 12, 0), 190 * k).cada(() => hex("#4a4766"));
-  let x0 = 0;
-  for (const q of qs) {
-    for (let y = 0; y < q.h; y++) for (let x = 0; x < q.w; x++) { const c = q.ler(x, y); if (c >>> 24) for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) t.px(x0 + x * k + a, y * k + b, c); }
-    x0 += q.w * k + 12;
+// ------------------------------------------------------------ 4. a Hidra do Legado
+// Letras de 3x5 para as plaquinhas penduradas nos pescoços.
+const MIUDAS = { T: "111010010010010", O: "111101101101111", D: "110101101101110", F: "111100110100100", I: "111010010010111", X: "101101010101101", M: "101111111101101", E: "111100110100111", H: "101101111101101", A: "010101111101101", C: "111100100100111", K: "101101110101101" };
+const HIDRA = {
+  esquerda: { cor: ["#3b1d0e", "#8a3f12", "#e0801f", "#ffc34d", "#fff2b8"], placa: "TODO", olha: -1 },
+  meio: { cor: ["#3a0d2c", "#8e1f5c", "#e23c86", "#ff8fbe", "#ffe3f0"], placa: "FIXME", olha: -1 },
+  direita: { cor: ["#0b2b3a", "#136a80", "#22b8c4", "#7ff0e4", "#e6fffb"], placa: "HACK", olha: 1 },
+};
+const ESCAMA = rampa("#071318", "#0d2328", "#143639", "#1d4d4a", "#2a6a5e", "#3f8a72", "#64ad86", "#9bd0a0", "#d5efc6");
+const VENTRE = rampa("#2b2420", "#4d3f33", "#77634a", "#a48b63", "#cdb584", "#ecdcae");
+const OSSO = rampa("#3a2a2c", "#6d5650", "#a58f7c", "#d6c6a8", "#f6edd2");
+
+function cabecaDeHidra(t, x, y, { cor, olha }, boca, pisca) {
+  const C = rampa(...cor), X = (u) => x + olha * u, p = (u, v) => [X(u), y + v], m = (...pts) => membro(...pts.map(([u, v, r]) => [X(u), y + v, r]));
+  const escama = (a, b) => 0.1 * noise2(a / 1.8, b / 1.8, 61) - ((Math.round(a) + 2 * Math.round(b)) % 5 === 0 ? 0.07 : 0);
+  // a gola de espinhos com couro, atrás do crânio
+  for (const [a, c] of [[-0.35, 25], [0.05, 29], [0.45, 29], [0.85, 26], [1.25, 21]]) {
+    const [bx, by] = p(-5, 1), px = bx - olha * c * Math.cos(a), py = by - c * Math.sin(a), nx = Math.sin(a) * 5, ny = Math.cos(a) * 5 * olha;
+    poligono(t, [[bx + nx, by - ny], [px, py], [bx - nx, by + ny]], (q, r) => tom(C, 0.2 + 0.5 * smooth(4, c, Math.hypot(q - bx, r - by)) + (Math.abs((q - bx) * Math.sin(a) + olha * (r - by) * Math.cos(a)) < 0.8 ? 0.22 : 0)));
   }
-  t.salvar(process.argv[2]);
+  for (const [u, v, w, z] of [[-6, -9, -17, -25], [-1, -10, -8, -28]]) esculpe(t, m([u, v, 3.2], [(u + w) / 2 - 3, (v + z) / 2 - 1, 2.4], [w, z, 0.7]), OSSO, { base: 0.34, textura: (a, b) => (Math.round(b) % 4 === 0 ? -0.16 : 0) });
+  // mandíbula, boca aberta e língua
+  esculpe(t, m([0, 8, 6.4], [13, 13 + boca, 4.4], [23, 13 + boca, 2.4]), ESCAMA, { base: 0.06, textura: escama });
+  poligono(t, [p(3, 5), p(27, 6), p(24, 12 + boca), p(5, 12 + boca * 0.6)], hex("#3b0a1c"));
+  linha(t, [p(7, 10 + boca * 0.6), p(16, 9 + boca * 0.6), p(24, 7 + boca * 0.5)], C[2]);
+  linha(t, [p(24, 7 + boca * 0.5), p(29, 5 + boca * 0.5)], C[3]);
+  // crânio, focinho e narina
+  esculpe(t, elipse(X(-1), y, 13, 10.4), ESCAMA, { base: 0.18, textura: escama });
+  esculpe(t, m([3, 0, 8.4], [18, 3, 6], [27, 4, 4.4]), ESCAMA, { base: 0.2, textura: escama });
+  esculpe(t, m([26, 0, 2.2], [29, 1, 1.6]), ESCAMA, { base: 0.42 });
+  for (const [u, v] of [[27, 1], [28, 1]]) t.px(X(u), y + v, ESCAMA[0]);
+  for (let u = 6; u < 29; u += 4) for (let v = 0; v < (u > 22 ? 5 : 3); v++) for (let w = 0; w <= (v < 2 ? 1 : 0); w++) t.px(X(u + w), y + 8 + v, OSSO[v ? 3 : 4]);
+  for (let u = 8; u < 23; u += 5) for (let v = 0; v < 3; v++) t.px(X(u), y + 12 + boca * (0.5 + u / 46) - v, OSSO[4]);
+  // sobrancelha pesada e olho em fenda
+  if (pisca) linha(t, [p(2, -3), p(9, -2)], ESCAMA[0]);
+  else for (let v = -4; v <= 0; v++) for (let u = 1; u <= 9; u++) if (v > -4 + (u - 1) * 0.28 && v < 1 - (9 - u) * 0.12) t.px(X(u), y + v, u === 5 ? hex("#12060c") : tom(C, 0.95 - 0.07 * Math.abs(u - 5)));
+  esculpe(t, m([-3, -7, 2.2], [5, -5.4, 2.2], [12, -2.4, 1.5]), ESCAMA, { base: 0.42 });
 }
+
+/** O pescoço, da raiz até a cabeça: a barriga fica do lado para onde ela olha, e os espinhos, nas costas. */
+function pescocoDeHidra(t, pontos, { cor, olha }) {
+  const lado = pontos.map(([x, y, r], i) => { const [a, b] = [pontos[Math.max(0, i - 1)], pontos[Math.min(pontos.length - 1, i + 1)]], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(olha * (b[1] - a[1])) / d, (-olha * (b[0] - a[0])) / d, r]; });
+  const ao = (k) => { const q = k * (pontos.length - 1), i = Math.min(pontos.length - 2, Math.floor(q)), f = q - i; return [0, 1, 2].map((c) => lerp(pontos[i][c], pontos[i + 1][c], f)).concat(lerp(lado[i][0], lado[i + 1][0], f), lerp(lado[i][1], lado[i + 1][1], f)); };
+  // espinhos nas costas
+  for (let k = 0.08; k < 0.96; k += 0.105) { const [x, y, r, nx, ny] = ao(k); poligono(t, [[x + nx * r * 0.7 - ny * 3, y + ny * r * 0.7 + nx * 3], [x + nx * (r + 7), y + ny * (r + 7) - 2], [x + nx * r * 0.7 + ny * 3, y + ny * r * 0.7 - nx * 3]], tom(rampa(...cor), 0.52)); }
+  esculpe(t, membro(...pontos), ESCAMA, { base: 0.1, textura: (x, y) => 0.1 * noise2(x / 2, y / 2, 62) - ((Math.round(x + y) % 6 === 0 || Math.round(x - y) % 6 === 0) ? 0.08 : 0) });
+  esculpe(t, membro(...pontos.map(([x, y, r], i) => [x - lado[i][0] * r * 0.5, y - lado[i][1] * r * 0.5, r * 0.5])), VENTRE, { base: 0.18, forca: 0.6, textura: (x, y) => (Math.round(y + 0.3 * x) % 5 === 0 ? -0.3 : 0) });
+  return ao;
+}
+
+function placaDeHidra(t, x, y, texto) {
+  const l = texto.length * 4 + 3;
+  for (const s of [-1, 1]) linha(t, [[x + s * 3, y - 6], [x + s * (l / 2 - 2), y]], OSSO[1]);
+  for (let v = 0; v < 9; v++) for (let u = 0; u < l; u++) t.px(Math.round(x - l / 2) + u, y + v, u === 0 || v === 0 || u === l - 1 || v === 8 ? hex(v === 0 ? "#fff6c8" : "#8a6a2c") : hex("#f4d873"));
+  [...texto].forEach((c, i) => [...MIUDAS[c]].forEach((b, j) => b === "1" && t.px(Math.round(x - l / 2) + 2 + i * 4 + (j % 3), y + 2 + Math.floor(j / 3), hex("#4a2410"))));
+}
+
+/** Com cada golpe cai uma cabeça: primeiro a da esquerda, depois a da direita. Do pescoço cortado sobra um toco que fumega. */
+function hidra(i, golpes) {
+  const t = new Tela(154, 196), f = (d) => Math.sin((TAU * i) / QUADROS + d);
+  // rabo e voltas do corpo, atrás
+  esculpe(t, membro([118, 178, 13], [142, 168, 9], [147, 146, 6], [138, 134 + 2 * f(1), 3.4], [146, 122 + 3 * f(1.6), 1.2]), ESCAMA, { base: 0.04, textura: (x, y) => (Math.round(x + y) % 6 === 0 ? -0.08 : 0) });
+  esculpe(t, membro([30, 176, 15], [77, 160, 19], [122, 174, 16]), ESCAMA, { base: 0.02, textura: (x, y) => 0.1 * noise2(x / 2.4, y / 2.4, 63) });
+  const pescoco = {
+    esquerda: [[58, 158, 12], [34, 142, 10.6], [20, 118, 9.4], [26 + f(0), 94, 8.4], [42 + 2 * f(0.4), 78 + f(0.4), 7.6]],
+    direita: [[98, 158, 12], [124, 142, 10.6], [136, 116, 9.4], [128 + f(2), 92, 8.4], [112 + 2 * f(2.4), 77 + f(2.4), 7.6]],
+    meio: [[78, 164, 14], [82, 134, 12], [72, 104, 10.4], [80 + f(4), 74, 9.4], [90 + 2 * f(4.3), 50, 8.4], [80 + 2.4 * f(4.6), 34 + f(4.6), 7.8]],
+  };
+  const viva = { esquerda: golpes < 1, direita: golpes < 2, meio: true };
+  for (const qual of ["direita", "esquerda", "meio"]) {
+    const h = HIDRA[qual], pts = pescoco[qual];
+    if (viva[qual]) {
+      const ao = pescocoDeHidra(t, pts, h), [x, y] = pts[pts.length - 1], [px, py] = ao(qual === "meio" ? 0.42 : 0.5);
+      cabecaDeHidra(t, Math.round(x - h.olha * 1), Math.round(y - 2), h, 2 + 2 * Math.max(0, f({ esquerda: 0, meio: 2.2, direita: 4 }[qual])), i === { esquerda: 2, meio: 5, direita: 7 }[qual]);
+      placaDeHidra(t, Math.round(px), Math.round(py), h.placa);
+      continue;
+    }
+    // o toco: fica caído, com a ponta em brasa
+    const s = qual === "esquerda" ? -1 : 1, bx = 77 + s * 22, C = rampa(...h.cor), fim = [bx + s * 35, 135 + f(s)];
+    pescocoDeHidra(t, [[bx, 160, 12], [bx + s * 20, 150, 10.4], [...fim, 8.6]], h);
+    esculpe(t, elipse(...fim, 7.4, 5.4, s * 0.7), C, { base: 0.36 });
+    for (let k = 0; k < 9; k++) { const v = (k * 4 + i * 4.5) % 36; for (let u = 0; u < 3 - v / 14; u++) t.px(fim[0] + 5 * Math.sin(v / 5 + k) + u, fim[1] - 7 - v, rgba(tom(C, 0.9 - v / 50), 0.8 - v / 48)); }
+  }
+  // a volta da frente, que segura tudo
+  esculpe(t, membro([14, 186, 9], [44, 180, 14], [84, 182, 15], [124, 184, 12], [146, 189, 6]), ESCAMA, { base: 0.12, textura: (x, y) => 0.1 * noise2(x / 2.4, y / 2.4, 64) - ((Math.round(x + y) % 6 === 0 || Math.round(x - y) % 6 === 0) ? 0.08 : 0) });
+  esculpe(t, membro([18, 191, 5], [46, 189, 8], [86, 191, 8.4], [124, 191, 6]), VENTRE, { base: 0.1, forca: 0.6, textura: (x) => (Math.round(x) % 7 === 0 ? -0.3 : 0) });
+  aro(t, hex("#ffb27a"), 0.34);
+  aro(t, hex("#c86bd0"), 0.26, [[1, 0]]);
+  contorno(t, hex("#05080d"));
+  return t;
+}
+
+salvarChefes({ gargula: [1, gargula], rainha: [1, rainha], rei: [1, recursivo], hidra: [3, hidra] }, process.argv[2]);

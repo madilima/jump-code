@@ -173,5 +173,247 @@
       ],
       "saida": "0 1 2 3 4 5 6 -1"
     }
+  },
+  {
+    "nivel": 4,
+    "pergunta": "Este código tem vinte anos e nunca funcionou. O que aparece na tela?",
+    "codigo": [
+      "String nome = \"hidra\";",
+      "nome.toUpperCase();",
+      "System.out.println(nome);"
+    ],
+    "respostas": ["hidra"],
+    "dica": "Uma String nunca muda. toUpperCase() devolve outra.",
+    "explicacao": "String é imutável: toUpperCase() cria um texto novo, que aqui ninguém guardou. O certo seria nome = nome.toUpperCase().",
+    "prova": {}
+  },
+  {
+    "nivel": 4,
+    "pergunta": "Remover itens dentro de um for-each lança uma exceção. Que método de List faz isso em uma linha?",
+    "codigo": [
+      "List<String> bugs = new ArrayList<>(",
+      "    List.of(\"novo\", \"velho\", \"novo\"));",
+      "bugs.____(b -> b.equals(\"velho\"));",
+      "System.out.println(bugs);  // [novo, novo]"
+    ],
+    "respostas": ["removeIf"],
+    "dica": "Em inglês, 'remova se', tudo junto.",
+    "explicacao": "removeIf tira da lista todo item em que a condição dá true. Mexer na lista dentro do for-each daria ConcurrentModificationException.",
+    "prova": { "saida": "[novo, novo]" }
+  },
+  {
+    "nivel": 4,
+    "pergunta": "O que foi aberto precisa ser fechado, mesmo quando dá erro. Que palavra começa este bloco?",
+    "codigo": [
+      "____ (Scanner s = new Scanner(\"9 vidas\")) {",
+      "    System.out.println(s.nextInt());",
+      "}  // 9"
+    ],
+    "respostas": ["try"],
+    "dica": "É a palavra que costuma vir antes de um catch.",
+    "explicacao": "Com parênteses, é o try-with-resources: o que se abre ali é fechado no fim do bloco, com erro ou sem erro.",
+    "prova": { "saida": "9" }
+  },
+  {
+    "nivel": 5,
+    "pergunta": "O fio já prometeu um número. Que método espera por ele e devolve o valor?",
+    "codigo": [
+      "CompletableFuture<Integer> fio =",
+      "    CompletableFuture.supplyAsync(() -> 6 * 6);",
+      "System.out.println(fio.____());  // 36"
+    ],
+    "respostas": ["join", "get"],
+    "dica": "Em inglês, é 'juntar-se'. Uma Thread tem um método com o mesmo nome.",
+    "explicacao": "supplyAsync faz a conta em outra thread. join() espera ela acabar e devolve o resultado. get() também, mas obriga a tratar exceções.",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "import java.util.concurrent.*;",
+        "import java.util.concurrent.atomic.*;",
+        "import java.util.concurrent.locks.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) throws Exception {",
+        "@@",
+        "    }",
+        "}"
+      ],
+      "saida": "36"
+    }
+  },
+  {
+    "nivel": 5,
+    "pergunta": "Quando o número chegar, faça outro valor com ele. Que método encadeia o próximo passo?",
+    "codigo": [
+      "CompletableFuture<String> teia =",
+      "    CompletableFuture.supplyAsync(() -> 4)",
+      "        .____(n -> n * 2 + \" patas\");",
+      "System.out.println(teia.join());  // 8 patas"
+    ],
+    "respostas": ["thenApply", "thenApplyAsync"],
+    "dica": "'Então aplique', em inglês. É como o map de um stream.",
+    "explicacao": "thenApply recebe o valor quando ele fica pronto e devolve outro. thenAccept só consome o valor, sem devolver nada.",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "import java.util.concurrent.*;",
+        "import java.util.concurrent.atomic.*;",
+        "import java.util.concurrent.locks.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) throws Exception {",
+        "@@",
+        "    }",
+        "}"
+      ],
+      "saida": "8 patas"
+    }
+  },
+  {
+    "nivel": 5,
+    "pergunta": "Uma thread escreve, e a principal também. O que aparece na tela?",
+    "codigo": [
+      "Thread t = new Thread(",
+      "    () -> System.out.print(\"fio \"));",
+      "t.start();",
+      "t.join();",
+      "System.out.print(\"teia\");"
+    ],
+    "respostas": ["fio teia"],
+    "dica": "join() faz a thread principal esperar a outra acabar.",
+    "explicacao": "start() põe a outra thread para rodar, e join() só deixa seguir quando ela termina. Sem o join(), a ordem poderia mudar a cada vez.",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "import java.util.concurrent.*;",
+        "import java.util.concurrent.atomic.*;",
+        "import java.util.concurrent.locks.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) throws Exception {",
+        "@@",
+        "    }",
+        "}"
+      ]
+    }
+  },
+  {
+    "nivel": 6,
+    "pergunta": "Esconda cada número. Que letra, depois da barra, combina com um dígito?",
+    "codigo": [
+      "String s = \"cauda 9, cauda 10\";",
+      "s = s.replaceAll(\"\\\\____\", \"#\");",
+      "System.out.println(s);  // cauda #, cauda ##"
+    ],
+    "respostas": ["d", "p{Digit}"],
+    "dica": "É a inicial da própria palavra.",
+    "explicacao": "\\d combina com um dígito de 0 a 9. Dentro do texto do Java, a barra aparece dobrada, porque uma só já tem outro sentido.",
+    "prova": { "saida": "cauda #, cauda ##" }
+  },
+  {
+    "nivel": 6,
+    "pergunta": "O plural é opcional: o último s pode estar lá ou não. Que símbolo diz isso?",
+    "codigo": [
+      "String p = \"caudas____\";",
+      "System.out.print(\"cauda\".matches(p) + \" \");",
+      "System.out.print(\"caudas\".matches(p) + \" \");",
+      "System.out.print(\"caudass\".matches(p));",
+      "// true true false"
+    ],
+    "respostas": ["?", "{0,1}"],
+    "dica": "A regex fica na dúvida, e é com esse sinal que se escreve uma dúvida.",
+    "explicacao": "s? aceita um s ou nenhum. Com * valeria qualquer quantidade, e caudass passaria também.",
+    "prova": { "saida": "true true false" }
+  },
+  {
+    "nivel": 6,
+    "pergunta": "O que aparece na tela?",
+    "codigo": [
+      "String rastro = \"a1b22c333\";",
+      "rastro = rastro.replaceAll(\"[0-9]+\", \"-\");",
+      "System.out.println(rastro);"
+    ],
+    "respostas": ["a-b-c-"],
+    "dica": "O + junta os dígitos seguidos em um achado só.",
+    "explicacao": "[0-9]+ pega cada sequência inteira: 1, 22 e 333. Cada uma vira um traço. Sem o +, seriam seis traços.",
+    "prova": {}
+  },
+  {
+    "nivel": 7,
+    "pergunta": "Com n++, dois braços ao mesmo tempo perdem uma soma. Que método soma 1 de uma vez e devolve o novo valor?",
+    "codigo": [
+      "AtomicInteger n = new AtomicInteger(7);",
+      "System.out.println(n.____());  // 8"
+    ],
+    "respostas": ["incrementAndGet"],
+    "dica": "Três palavras em inglês, juntas: 'aumente e pegue'.",
+    "explicacao": "incrementAndGet() lê, soma e grava sem ninguém entrar no meio. getAndIncrement() também soma, mas devolve o valor antigo.",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "import java.util.concurrent.*;",
+        "import java.util.concurrent.atomic.*;",
+        "import java.util.concurrent.locks.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) throws Exception {",
+        "@@",
+        "    }",
+        "}"
+      ],
+      "saida": "8"
+    }
+  },
+  {
+    "nivel": 7,
+    "pergunta": "O cadeado precisa ser solto mesmo quando dá erro no meio. Que palavra falta?",
+    "codigo": [
+      "Lock cadeado = new ReentrantLock();",
+      "cadeado.lock();",
+      "try {",
+      "    System.out.println(\"em uso\");",
+      "} ____ {",
+      "    cadeado.unlock();",
+      "}"
+    ],
+    "respostas": ["finally"],
+    "dica": "É o bloco que roda sempre, com erro ou sem erro.",
+    "explicacao": "finally roda de qualquer jeito. Sem ele, uma exceção deixaria o cadeado trancado, e os outros braços esperariam para sempre.",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "import java.util.concurrent.*;",
+        "import java.util.concurrent.atomic.*;",
+        "import java.util.concurrent.locks.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) throws Exception {",
+        "@@",
+        "    }",
+        "}"
+      ],
+      "saida": "em uso"
+    }
+  },
+  {
+    "nivel": 7,
+    "pergunta": "Cada letra é um braço que pegou o recurso. O que aparece na tela?",
+    "codigo": [
+      "var m = new ConcurrentHashMap<String, Integer>();",
+      "for (String braco : \"a b a c a b\".split(\" \"))",
+      "    m.merge(braco, 1, Integer::sum);",
+      "System.out.println(m.get(\"a\"));"
+    ],
+    "respostas": ["3"],
+    "dica": "merge põe 1 na primeira vez e soma 1 nas outras.",
+    "explicacao": "merge lê e soma em uma operação só, sem ninguém no meio. Por isso a conta sai certa mesmo com várias threads.",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "import java.util.concurrent.*;",
+        "import java.util.concurrent.atomic.*;",
+        "import java.util.concurrent.locks.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) throws Exception {",
+        "@@",
+        "    }",
+        "}"
+      ]
+    }
   }
 ]

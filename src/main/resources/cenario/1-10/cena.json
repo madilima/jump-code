@@ -1,0 +1,20 @@
+{
+  "nome": "Ninho da Hidra",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"coroa","soma":true,"pulso":[0.45,1,5]},
+    {"tipo":"quadros","arquivo":"raio","quadros":6,"colunas":6,"porSegundo":12,"em":[[196,96,0]],"voo":{"x":0,"y":0,"dura":0.5,"pausa":6}},
+    {"tipo":"quadros","arquivo":"raio","quadros":6,"colunas":6,"porSegundo":12,"em":[[404,88,2]],"voo":{"x":0,"y":0,"dura":0.5,"pausa":9}},
+    {"tipo":"imagem","arquivo":"longe","corre":-3},
+    {"tipo":"imagem","arquivo":"torres"},
+    {"tipo":"imagem","arquivo":"perto","corre":5},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"runas","soma":true,"pulso":[0.35,1,3]},
+    {"tipo":"luzes","cor":"a463f0","forca":0.32,"treme":0.1,"em":[[306,174,70]]},
+    {"tipo":"imagem","arquivo":"blocos"}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":34,"semente":4,"area":[0,60,480,300],"vx":5,"vy":-14,"balanco":[7,0.5],"tamanho":[1,2],"cores":["ffb070","ff7a5a","d7a8ff"],"pisca":0.8,"halo":5,"forca":0.8,"soma":true},
+    {"tipo":"imagem","arquivo":"frente","corre":9}
+  ]
+}

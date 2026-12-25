@@ -150,5 +150,218 @@
       "modelo": ["CREATE TABLE diario(dia INT, altura INT);", "INSERT INTO diario VALUES (1, 30), (2, 42), (3, 50);", "@@"],
       "saida": "1|\n2|12\n3|8"
     }
+  },
+  {
+    "nivel": 4,
+    "pergunta": "Há bugs sem dono (NULL). Que função troca o vazio por outro valor?",
+    "codigo": [
+      "SELECT bug, ____(dono, 'ninguém')",
+      "FROM bugs;"
+    ],
+    "respostas": ["COALESCE", "IFNULL"],
+    "dica": "Começa com C e devolve o primeiro valor da lista que não é NULL.",
+    "explicacao": "COALESCE devolve o primeiro valor que não é NULL. IFNULL faz o mesmo com dois valores, mas só existe em alguns bancos.",
+    "prova": {
+      "modelo": ["CREATE TABLE bugs(bug TEXT, dono TEXT);", "INSERT INTO bugs VALUES ('login', 'Ana'), ('boleto', NULL);", "@@"],
+      "saida": "login|Ana\nboleto|ninguém"
+    }
+  },
+  {
+    "nivel": 4,
+    "pergunta": "Dê um apelido a cada bug, conforme a idade. Que palavra abre as condições?",
+    "codigo": [
+      "SELECT bug,",
+      "       ____ WHEN anos > 10 THEN 'lenda'",
+      "            ELSE 'novato' END AS tipo",
+      "FROM bugs;"
+    ],
+    "respostas": ["CASE"],
+    "dica": "É a mesma palavra que aparece dentro de um switch.",
+    "explicacao": "CASE testa as condições na ordem e devolve o valor da primeira que for verdadeira. ELSE vale quando nenhuma passa, e END fecha.",
+    "prova": {
+      "modelo": ["CREATE TABLE bugs(bug TEXT, anos INT);", "INSERT INTO bugs VALUES ('login', 20), ('boleto', 1);", "@@"],
+      "saida": "login|lenda\nboleto|novato"
+    }
+  },
+  {
+    "nivel": 4,
+    "pergunta": "O relatório antigo diz que só há este número de bugs. Que número é?",
+    "codigo": [
+      "WITH bugs(id, dono) AS (",
+      "  VALUES (1, 'Ana'), (2, NULL), (3, NULL)",
+      ")",
+      "SELECT COUNT(dono) FROM bugs;"
+    ],
+    "respostas": ["1"],
+    "dica": "COUNT(*) conta linhas. COUNT(coluna) conta outra coisa.",
+    "explicacao": "COUNT(dono) só conta as linhas em que dono tem valor. Para contar todos os bugs, seria COUNT(*), que daria 3.",
+    "prova": {}
+  },
+  {
+    "nivel": 5,
+    "pergunta": "Numere as mensagens de cada fio, da mais nova para a mais velha. O que separa a conta por fio?",
+    "codigo": [
+      "SELECT fio, texto, ROW_NUMBER() OVER (",
+      "         ____ fio ORDER BY hora DESC",
+      "       ) AS n",
+      "FROM mensagens;"
+    ],
+    "respostas": ["PARTITION BY"],
+    "dica": "Duas palavras: 'divida por'. É o GROUP BY das janelas.",
+    "explicacao": "PARTITION BY recomeça a numeração em cada fio, sem juntar as linhas. Quem fica com n = 1 é a mensagem mais nova daquele fio.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE mensagens(fio TEXT, texto TEXT, hora INT);",
+        "INSERT INTO mensagens VALUES ('a', 'oi', 1), ('b', 'olá', 2), ('a', 'oi de novo', 3);",
+        "@@"
+      ],
+      "saida": "a|oi de novo|1\na|oi|2\nb|olá|1"
+    }
+  },
+  {
+    "nivel": 5,
+    "pergunta": "Quais pedidos nunca tiveram resposta?",
+    "codigo": [
+      "SELECT p.id",
+      "FROM pedidos p",
+      "WHERE ____ (",
+      "  SELECT 1 FROM respostas r",
+      "  WHERE r.pedido = p.id",
+      ");"
+    ],
+    "respostas": ["NOT EXISTS"],
+    "dica": "Duas palavras: 'não existe', em inglês.",
+    "explicacao": "NOT EXISTS fica com a linha quando a consulta de dentro não acha nada. Ao contrário do NOT IN, não tropeça quando há um NULL.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE pedidos(id INT);",
+        "CREATE TABLE respostas(pedido INT);",
+        "INSERT INTO pedidos VALUES (1), (2), (3);",
+        "INSERT INTO respostas VALUES (1), (3), (NULL);",
+        "@@"
+      ],
+      "saida": "2"
+    }
+  },
+  {
+    "nivel": 5,
+    "pergunta": "Que números aparecem, de cima para baixo?",
+    "codigo": [
+      "WITH teia(hora, patas) AS (",
+      "  VALUES (1, 2), (2, 3), (3, 3)",
+      ")",
+      "SELECT SUM(patas) OVER (ORDER BY hora)",
+      "FROM teia;"
+    ],
+    "respostas": ["2 5 8"],
+    "dica": "Com ORDER BY dentro do OVER, a soma vai só até a linha atual.",
+    "explicacao": "É a soma acumulada: 2, depois 2 + 3 = 5, depois 5 + 3 = 8. Sem o ORDER BY, as três linhas mostrariam 8.",
+    "prova": {}
+  },
+  {
+    "nivel": 6,
+    "pergunta": "Ache os nomes que começam com R. Que símbolo vale por qualquer resto?",
+    "codigo": [
+      "SELECT nome",
+      "FROM raposas",
+      "WHERE nome LIKE 'R____';"
+    ],
+    "respostas": ["%"],
+    "dica": "No LIKE, ele faz o papel do .* da regex. Costuma ficar na tecla do 5.",
+    "explicacao": "% vale por qualquer sequência de caracteres, até nenhuma. Para um caractere só, seria o sublinhado.",
+    "prova": {
+      "modelo": ["CREATE TABLE raposas(nome TEXT);", "INSERT INTO raposas VALUES ('Ruiva'), ('Aurora'), ('Rex');", "@@"],
+      "saida": "Ruiva\nRex"
+    }
+  },
+  {
+    "nivel": 6,
+    "pergunta": "Os bilhetes vieram com traços no lugar dos espaços. Que função troca um pelo outro?",
+    "codigo": [
+      "SELECT ____(frase, '-', ' ')",
+      "FROM bilhetes;"
+    ],
+    "respostas": ["REPLACE"],
+    "dica": "É 'substituir' em inglês.",
+    "explicacao": "REPLACE(texto, de, para) troca todas as ocorrências do texto exato. Para trocar por padrão, alguns bancos têm REGEXP_REPLACE.",
+    "prova": {
+      "modelo": ["CREATE TABLE bilhetes(frase TEXT);", "INSERT INTO bilhetes VALUES ('siga-a-raposa');", "@@"],
+      "saida": "siga a raposa"
+    }
+  },
+  {
+    "nivel": 6,
+    "pergunta": "Quantos nomes combinam com o padrão?",
+    "codigo": [
+      "WITH rastros(nome) AS (",
+      "  VALUES ('rato'), ('gato'), ('pato'), ('prato')",
+      ")",
+      "SELECT COUNT(*) FROM rastros",
+      "WHERE nome LIKE '_ato';"
+    ],
+    "respostas": ["3"],
+    "dica": "No LIKE, o sublinhado vale por um caractere: nem mais, nem menos.",
+    "explicacao": "O padrão pede um caractere só antes de ato: rato, gato e pato. Em prato há dois. Com '%ato', os quatro passariam.",
+    "prova": {}
+  },
+  {
+    "nivel": 7,
+    "pergunta": "O ouro sai de um cofre e entra no outro, ou nada acontece. Que comando confirma as duas mudanças?",
+    "codigo": [
+      "BEGIN;",
+      "UPDATE cofres SET ouro = ouro - 5",
+      "  WHERE id = 1;",
+      "UPDATE cofres SET ouro = ouro + 5",
+      "  WHERE id = 2;",
+      "____;"
+    ],
+    "respostas": ["COMMIT", "COMMIT TRANSACTION", "END", "END TRANSACTION"],
+    "dica": "O contrário dele é o ROLLBACK, que desfaz tudo.",
+    "explicacao": "Do BEGIN ao COMMIT, tudo é uma transação: os outros só veem o resultado completo. Se algo falha, ROLLBACK volta ao começo.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE cofres(id INT, ouro INT);",
+        "INSERT INTO cofres VALUES (1, 10), (2, 10);",
+        "@@",
+        "BEGIN;",
+        "SELECT id, ouro FROM cofres ORDER BY id;",
+        "ROLLBACK;"
+      ],
+      "saida": "1|5\n2|15"
+    }
+  },
+  {
+    "nivel": 7,
+    "pergunta": "Dois braços gravam o mesmo peixe. Em vez de dar erro, some ao que já havia. Que verbo falta?",
+    "codigo": [
+      "INSERT INTO pesca (peixe, total)",
+      "VALUES ('atum', 3)",
+      "ON CONFLICT (peixe)",
+      "DO ____ SET total = total + 3;"
+    ],
+    "respostas": ["UPDATE"],
+    "dica": "É o verbo que muda uma linha que já existe.",
+    "explicacao": "ON CONFLICT diz o que fazer quando a chave já existe. DO UPDATE muda a linha, e DO NOTHING a deixaria como está.",
+    "prova": {
+      "modelo": ["CREATE TABLE pesca(peixe TEXT PRIMARY KEY, total INT);", "INSERT INTO pesca VALUES ('atum', 7);", "@@", "SELECT peixe, total FROM pesca;"],
+      "saida": "atum|10"
+    }
+  },
+  {
+    "nivel": 7,
+    "pergunta": "Dois braços empatam em primeiro. Que função dá os lugares 1, 1 e 2, sem pular número?",
+    "codigo": [
+      "SELECT braco, ____() OVER (",
+      "         ORDER BY tempo",
+      "       ) AS lugar",
+      "FROM corrida;"
+    ],
+    "respostas": ["DENSE_RANK"],
+    "dica": "RANK() daria 1, 1 e 3. Diga que a numeração é densa, com _ no meio.",
+    "explicacao": "DENSE_RANK não pula lugar depois de um empate. RANK pula, e ROW_NUMBER dá números diferentes até para quem empatou.",
+    "prova": {
+      "modelo": ["CREATE TABLE corrida(braco TEXT, tempo INT);", "INSERT INTO corrida VALUES ('a', 4), ('b', 4), ('c', 9);", "@@"],
+      "saida": "a|1\nb|1\nc|2"
+    }
   }
 ]

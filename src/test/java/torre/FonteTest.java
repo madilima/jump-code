@@ -36,7 +36,7 @@ class FonteTest {
         for (Chefe c : Chefe.values()) {
             BufferedImage folha = imagem("chefes/" + c.imagem + ".png");
             assertEquals(c.quadros * c.largura, folha.getWidth(), c.nome);
-            assertEquals(c.altura, folha.getHeight(), c.nome);
+            assertEquals(c.golpes * c.altura, folha.getHeight(), c.nome);
             assertTrue(c.x >= 0 && c.x + c.largura <= Torre.LARGURA && c.y >= 0 && c.y + c.altura <= Torre.ALTURA_TELA, c.nome);
             List.of(c.nome, c.fala, c.despedida).forEach(FonteTest::conferir);
         }

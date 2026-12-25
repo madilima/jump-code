@@ -113,11 +113,11 @@ final class Painel {
         lote.draw(icones, x, y, icone.ordinal() * Icone.LADO, 0, Icone.LADO, Icone.LADO);
     }
 
-    /** O clarão que chama a atenção para um pergaminho. */
-    void brilho(float x, float y, float relogio) {
-        float raio = 20 + 3 * MathUtils.sin(relogio * 3);
+    /** O clarão que chama a atenção para um pergaminho ou um portal. */
+    void brilho(float x, float y, float tamanho, Color cor, float relogio) {
+        float raio = tamanho * (1 + 0.15f * MathUtils.sin(relogio * 3));
         lote.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
-        lote.setColor(1, 0.85f, 0.45f, 0.55f);
+        lote.setColor(cor);
         lote.draw(halo, x - raio, y - raio, raio * 2, raio * 2);
         lote.setColor(Color.WHITE);
         lote.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);

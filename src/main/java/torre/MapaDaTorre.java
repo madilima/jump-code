@@ -11,63 +11,104 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import java.util.List;
 
 /**
- * O mapa: a torre inteira num papel, com as salas secretas no lugar delas. Cada tela é a própria cena do jogo,
- * reduzida, e se mexe igual. Uma sala secreta fica coberta até ser achada, com uma pista de onde se entra.
+ * O mapa: um papel para cada mundo, com a torre inteira e as salas secretas no lugar delas. Cada tela é a própria cena
+ * do jogo, reduzida, e se mexe igual. Uma sala secreta fica coberta até ser achada, com uma pista de onde se entra.
  */
 final class MapaDaTorre {
     /** Quem sabe desenhar uma tela do jogo, em tamanho normal e no lugar dela na torre. */
     interface Pintor {
-        void desenhar(int tela, int lado);
+        void desenhar(Torre torre, int tela, int lado);
+    }
+
+    /** O papel de um mundo e as cores do que se escreve nele. */
+    private record Folha(Texture papel, Color tinta, Color fraca, Color alerta) {
+        Folha(int mundo, String tinta, String fraca, String alerta) {
+            this(new Texture("interface/papel-" + mundo + ".png"), Color.valueOf(tinta), Color.valueOf(fraca), Color.valueOf(alerta));
+        }
     }
 
     private static final int REDUZ = 3; // uma tela no mapa tem um terço do tamanho
     private static final int LARGA = Torre.LARGURA / REDUZ, ALTA = Torre.ALTURA_TELA / REDUZ;
     private static final int MARGEM = 20, COLUNAS = 22; // onde começa o texto ao lado da torre e quantas letras cabem
     static final int COLUNAS_DA_PISTA = 24; // dentro da sala secreta
-    private static final Color TINTA = Color.valueOf("3a2214"), TINTA_FRACA = Color.valueOf("7d5a38"),
-        VERMELHO = Color.valueOf("a3242f"), COBERTA = Color.valueOf("2b1a14f0"), LONGE = Color.valueOf("9a8f96");
+    private static final Color COBERTA = Color.valueOf("2b1a14f0"), LONGE = Color.valueOf("9a8f96");
+    private static final float RAPIDO = 9, DEVAGAR = 1.5f; // quanto do caminho a rolagem anda por segundo
 
-    private final Torre torre;
-    private final Cenario cenario;
-    private final Texture papel = new Texture("interface/papel.png");
-    private final FrameBuffer[][] fotos;
+    private final List<Torre> mundos;
+    private final List<Cenario> cenarios;
+    private final Folha[] folhas = {
+        new Folha(1, "3a2214", "7d5a38", "a3242f"), new Folha(2, "e6ecff", "93a5d6", "ff9aa2")
+    };
+    private final FrameBuffer[][][] fotos;
     private final OrthographicCamera camera = new OrthographicCamera(Torre.LARGURA, Torre.ALTURA_TELA);
+    private Torre torre;
+    private Cenario cenario;
+    private Folha folha;
     private int escolhida;
     private float rolagem; // a fase que está no meio da tela; no caminho entre duas, um valor quebrado
+    private float pressa;
 
-    MapaDaTorre(Torre torre, Cenario cenario) {
-        this.torre = torre;
-        this.cenario = cenario;
-        fotos = new FrameBuffer[torre.telas()][3];
+    MapaDaTorre(List<Torre> mundos, List<Cenario> cenarios) {
+        this.mundos = mundos;
+        this.cenarios = cenarios;
+        fotos = new FrameBuffer[mundos.size()][][];
+        for (int m = 0; m < fotos.length; m++) fotos[m] = new FrameBuffer[mundos.get(m).telas()][3];
     }
 
-    void abrir(int tela) {
+    void abrir(Torre torre, int tela) {
+        this.torre = torre;
+        cenario = cenarios.get(torre.mundo() - 1);
+        folha = folhas[(torre.mundo() - 1) % folhas.length];
         escolhida = tela;
         rolagem = tela;
+        pressa = RAPIDO;
+    }
+
+    /** Abre o mapa de um mundo novo mostrando tudo o que vem pela frente, do alto até a primeira fase. */
+    void apresentar(Torre torre) {
+        abrir(torre, 0);
+        rolagem = torre.telas() - 1;
+        pressa = DEVAGAR;
     }
 
     void mover(int passo) {
         escolhida = MathUtils.clamp(escolhida + passo, 0, torre.telas() - 1);
+        pressa = RAPIDO;
+    }
+
+    /** Vira a página, se o jogador já esteve no outro mundo. */
+    void virar(int passo, Progresso progresso) {
+        int m = torre.mundo() + passo;
+        if (aberto(m, progresso)) abrir(mundos.get(m - 1), passo > 0 ? 0 : mundos.get(m - 1).telas() - 1);
+    }
+
+    private boolean aberto(int mundo, Progresso progresso) {
+        return mundo >= 1 && mundo <= mundos.size() && progresso.visitou(mundo, 0, 0);
     }
 
     void desenhar(Painel p, Progresso progresso, Jogador jogador, Pintor pintor, float delta, float relogio) {
-        rolagem += (escolhida - rolagem) * Math.min(1, delta * 9);
+        rolagem += (escolhida - rolagem) * Math.min(1, delta * pressa);
         for (int t = 0; t < torre.telas(); t++) {
             if (!aparece(t)) continue;
             for (int lado = -1; lado <= 1; lado++) {
-                if (torre.existe(t, lado) && (lado == 0 || progresso.visitou(t, lado))) fotografar(p.lote, t, lado, pintor);
+                if (torre.existe(t, lado) && (lado == 0 || visitou(progresso, t, lado))) fotografar(p.lote, t, lado, pintor);
             }
         }
 
         p.comecar();
-        p.imagem(papel, 0, 0, Painel.LARGURA, Painel.ALTURA, false, Color.WHITE);
+        p.imagem(folha.papel, 0, 0, Painel.LARGURA, Painel.ALTURA, false, Color.WHITE);
         for (int t = 0; t < torre.telas(); t++) if (aparece(t)) fase(p, t, progresso, jogador);
-        jogador(p, jogador, relogio);
+        if (jogador.mundo() == torre.mundo()) jogador(p, jogador, relogio);
         p.caixa(0, Painel.ALTURA - 18, Painel.LARGURA, 18, Painel.SOMBRA);
-        p.texto("Fase " + (escolhida + 1) + " de " + torre.telas(), 10, Painel.ALTURA - 15, Painel.OURO);
-        String teclas = "↑ ↓ percorrem a torre   M fecha";
+        p.texto("Mundo " + torre.mundo() + ", fase " + (escolhida + 1) + " de " + torre.telas(), 10, Painel.ALTURA - 15, Painel.OURO);
+        boolean vira = aberto(torre.mundo() - 1, progresso) || aberto(torre.mundo() + 1, progresso);
+        String teclas = "↑ ↓ sobe e desce   " + (vira ? "← → outro mundo   " : "") + "M fecha";
         p.texto(teclas, Painel.LARGURA - 10 - Painel.largura(teclas), Painel.ALTURA - 15, Painel.CLARO);
         p.acabar();
+    }
+
+    private boolean visitou(Progresso progresso, int tela, int lado) {
+        return progresso.visitou(torre.mundo(), tela, lado);
     }
 
     /** Onde fica o alto de uma fase no papel. */
@@ -80,19 +121,20 @@ final class MapaDaTorre {
     }
 
     private void fotografar(SpriteBatch lote, int tela, int lado, Pintor pintor) {
-        if (fotos[tela][lado + 1] == null) {
+        FrameBuffer[] andar = fotos[torre.mundo() - 1][tela];
+        if (andar[lado + 1] == null) {
             FrameBuffer nova = new FrameBuffer(Pixmap.Format.RGB888, Torre.LARGURA, Torre.ALTURA_TELA, false);
             nova.getColorBufferTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-            fotos[tela][lado + 1] = nova;
+            andar[lado + 1] = nova;
         }
-        FrameBuffer foto = fotos[tela][lado + 1];
+        FrameBuffer foto = andar[lado + 1];
         foto.begin();
         ScreenUtils.clear(Color.BLACK);
         camera.position.set((lado + 0.5f) * Torre.LARGURA, (tela + 0.5f) * Torre.ALTURA_TELA, 0);
         camera.update();
         lote.setProjectionMatrix(camera.combined);
         lote.begin();
-        pintor.desenhar(tela, lado);
+        pintor.desenhar(torre, tela, lado);
         lote.end();
         foto.end();
     }
@@ -100,9 +142,9 @@ final class MapaDaTorre {
     private void fase(Painel p, int t, Progresso progresso, Jogador jogador) {
         float y = alto(t);
         int sala = torre.existe(t, -1) ? -1 : torre.existe(t, 1) ? 1 : 0;
-        tela(p, t, 0, progresso.visitou(t, 0));
+        tela(p, t, 0, visitou(progresso, t, 0));
         if (sala != 0) sala(p, t, sala, progresso);
-        p.contorno(LARGA - 1, y - 1, LARGA + 2, ALTA + 2, TINTA);
+        p.contorno(LARGA - 1, y - 1, LARGA + 2, ALTA + 2, folha.tinta);
         if (t == escolhida) {
             p.contorno(LARGA, y, LARGA, ALTA, Painel.OURO);
             p.contorno(LARGA + 1, y + 1, LARGA - 2, ALTA - 2, Painel.OURO);
@@ -111,50 +153,49 @@ final class MapaDaTorre {
     }
 
     private void tela(Painel p, int t, int lado, boolean visitada) {
-        p.imagem(fotos[t][lado + 1].getColorBufferTexture(), (lado + 1) * LARGA, alto(t), LARGA, ALTA, true,
-            visitada ? Color.WHITE : LONGE);
+        p.imagem(fotos[torre.mundo() - 1][t][lado + 1].getColorBufferTexture(), (lado + 1) * LARGA, alto(t), LARGA, ALTA,
+            true, visitada ? Color.WHITE : LONGE);
     }
 
     private void sala(Painel p, int t, int lado, Progresso progresso) {
         float x = (lado + 1) * LARGA, y = alto(t);
-        if (progresso.visitou(t, lado)) {
+        if (visitou(progresso, t, lado)) {
             tela(p, t, lado, true);
-            p.caixa(x, y + ALTA - 15, LARGA, 15, Painel.SOMBRA);
-            p.centrado(cenario.nome(t, lado), x, x + LARGA, y + ALTA - 14, Painel.CLARO, 1);
-            p.icone(achouPergaminho(t, lado, progresso) ? Icone.PERGAMINHO : Icone.PERGAMINHO_VAZIO, x + LARGA - 20, y + 4);
+            p.caixa(x, y, LARGA, 15, Painel.SOMBRA);
+            p.centrado(cenario.nome(t, lado), x, x + LARGA, y + 1, Painel.CLARO, 1);
+            pergaminho(p, t, lado, x + LARGA - 20, y + 19, progresso);
         } else {
             p.caixa(x, y, LARGA, ALTA, COBERTA);
             p.centrado("?", x, x + LARGA, y + 6, Painel.OURO, 3);
             List<String> pista = Letras.quebrar(cenario.pista(t, lado), COLUNAS_DA_PISTA);
             for (int i = 0; i < pista.size(); i++) p.centrado(pista.get(i), x, x + LARGA, y + 48 + i * Letras.LINHA, Painel.CLARO, 1);
         }
-        p.contorno(x - 1, y - 1, LARGA + 2, ALTA + 2, TINTA);
+        p.contorno(x - 1, y - 1, LARGA + 2, ALTA + 2, folha.tinta);
     }
 
-    private boolean achouPergaminho(int t, int lado, Progresso progresso) {
-        List<Torre.Ponto> pergaminhos = torre.pergaminhos();
-        for (int i = 0; i < pergaminhos.size(); i++) {
-            Torre.Ponto s = pergaminhos.get(i);
+    /** O ícone do pergaminho de uma tela, cheio depois de achado. Sem pergaminho ali, não desenha nada. */
+    private void pergaminho(Painel p, int t, int lado, float x, float y, Progresso progresso) {
+        for (Torre.Pergaminho s : torre.pergaminhos()) {
             boolean aqui = Math.floor(s.y() / Torre.ALTURA_TELA) == t && Math.floor(s.x() / Torre.LARGURA) == lado;
-            if (aqui && !progresso.temPergaminho(i)) return false;
+            if (aqui) p.icone(progresso.temPergaminho(s.numero()) ? Icone.PERGAMINHO : Icone.PERGAMINHO_VAZIO, x, y);
         }
-        return true;
     }
 
     private void legenda(Painel p, int t, float x, Progresso progresso, Jogador jogador) {
         float y = alto(t) + 22;
-        p.texto("Fase " + (t + 1), x, y, TINTA_FRACA);
-        y = p.paragrafo(cenario.nome(t, 0), x, y + 13, COLUNAS, TINTA) + 5;
-        List<Torre.Covil> covis = torre.covis();
-        for (int i = 0; i < covis.size(); i++) {
-            if (covis.get(i).tela() != t) continue;
-            boolean livre = progresso.venceu(i);
+        p.texto("Fase " + torre.nome(t, 0), x, y, folha.fraca);
+        y = p.paragrafo(cenario.nome(t, 0), x, y + 13, COLUNAS, folha.tinta) + 5;
+        for (Torre.Covil c : torre.covis()) {
+            if (c.tela() != t) continue;
+            boolean livre = progresso.venceu(c.chefe());
             p.icone(livre ? Icone.VENCIDO : Icone.CHEFE, x, y);
-            p.texto(Chefe.da(i).nome, x + 21, y - 2, TINTA);
-            p.texto(livre ? "caminho livre" : "guarda o caminho", x + 21, y + 9, livre ? TINTA_FRACA : VERMELHO);
+            p.texto(Chefe.da(c.chefe()).nome, x + 21, y - 2, folha.tinta);
+            boolean portal = torre.portal() != null && (int) (torre.portal().y() / Torre.ALTURA_TELA) == t;
+            p.texto(livre ? portal ? "portal aberto" : "caminho livre" : portal ? "guarda o portal" : "guarda o caminho",
+                x + 21, y + 9, livre ? folha.fraca : folha.alerta);
             y += 26;
         }
-        if (jogador.tela() == t) p.texto("Você está aqui", x, y, VERMELHO);
+        if (jogador.mundo() == torre.mundo() && jogador.tela() == t) p.texto("Você está aqui", x, y, folha.alerta);
     }
 
     private void jogador(Painel p, Jogador j, float relogio) {
@@ -166,7 +207,7 @@ final class MapaDaTorre {
     }
 
     void dispose() {
-        papel.dispose();
-        for (FrameBuffer[] andar : fotos) for (FrameBuffer f : andar) if (f != null) f.dispose();
+        for (Folha f : folhas) f.papel.dispose();
+        for (FrameBuffer[][] mundo : fotos) for (FrameBuffer[] andar : mundo) for (FrameBuffer f : andar) if (f != null) f.dispose();
     }
 }

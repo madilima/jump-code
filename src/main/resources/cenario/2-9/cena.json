@@ -1,0 +1,20 @@
+{
+  "nome": "Farol da Lua",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"particulas","n":26,"semente":91,"area":[0,0,480,190],"vx":0,"vy":0,"balanco":[0,0],"tamanho":[1,2],"cores":["cfe0f0","ffffff"],"pisca":3},
+    {"tipo":"imagem","arquivo":"nuvens","corre":2},
+    {"tipo":"imagem","arquivo":"longe"},
+    {"tipo":"luzes","cor":"ffb347","forca":0.4,"treme":0.1,"em":[[43,254,11],[55,254,11],[67,260,11],[70,234,11],[43,268,11],[57,270,11]]},
+    {"tipo":"imagem","arquivo":"mar"},
+    {"tipo":"quadros","arquivo":"braco","quadros":12,"colunas":6,"porSegundo":5,"em":[[64,292,1],[446,298,8]],"voo":{"x":0,"y":0,"dura":2.4,"pausa":11}},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"barco","quadros":8,"colunas":8,"porSegundo":4,"em":[[326,304,0]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ffd468","forca":0.55,"treme":0.05,"em":[[162,64,70],[176,162,26],[148,226,26],[176,288,26]]}
+  ],
+  "frente": [
+    {"tipo":"quadros","arquivo":"facho","quadros":20,"colunas":5,"porSegundo":5,"em":[[0,0,0]]},
+    {"tipo":"particulas","n":14,"semente":92,"area":[0,316,480,44],"vx":2,"vy":0,"balanco":[4,1],"tamanho":[1,2],"cores":["cfe0f0","98b4d8"],"pisca":2}
+  ]
+}

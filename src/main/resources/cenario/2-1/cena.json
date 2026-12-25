@@ -1,0 +1,17 @@
+{
+  "nome": "Floresta Rubra",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"corvo","quadros":4,"colunas":4,"porSegundo":7,"em":[[-20,96,0],[-34,108,0.4],[-48,92,0.9],[-10,150,14]],"voo":{"x":530,"y":-46,"dura":21,"pausa":5,"balanco":5}},
+    {"tipo":"imagem","arquivo":"mata"},
+    {"tipo":"luzes","cor":"ff8a3c","forca":0.34,"treme":0.05,"em":[[300,262,130]]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"runas","soma":true,"pulso":[0.1,0.8,4]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"imagem","arquivo":"relva"}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":26,"semente":9,"area":[0,0,480,330],"vx":-11,"vy":9,"balanco":[9,4],"tamanho":[1,2],"cores":["ff9650","d04a55","ffc773"],"pisca":6},
+    {"tipo":"imagem","arquivo":"perto"}
+  ]
+}

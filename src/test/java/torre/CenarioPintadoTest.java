@@ -24,21 +24,32 @@ import org.junit.jupiter.api.Test;
  * Telas sem pintura ficam de fora, porque o jogo as desenha a partir do próprio mapa.
  */
 class CenarioPintadoTest {
-    private static final Torre TORRE = Torre.carregar();
+    private static final List<Torre> MUNDOS = Torre.carregar();
 
-    /** O nome de cada tela da torre, incluindo as salas secretas. */
-    private static List<String> telas() {
+    /** O nome de cada tela de um mundo, incluindo as salas secretas. */
+    private static List<String> telas(Torre torre) {
         List<String> nomes = new ArrayList<>();
-        for (int tela = 0; tela < TORRE.telas(); tela++) {
-            for (int lado = -1; lado <= 1; lado++) if (TORRE.existe(tela, lado)) nomes.add(Torre.nome(tela, lado));
+        for (int tela = 0; tela < torre.telas(); tela++) {
+            for (int lado = -1; lado <= 1; lado++) if (torre.existe(tela, lado)) nomes.add(torre.nome(tela, lado));
         }
         return nomes;
     }
 
+    private static List<String> telas() {
+        return MUNDOS.stream().flatMap(t -> telas(t).stream()).toList();
+    }
+
     @Test
     void asPinturasCombinamComOMapa() throws IOException {
+        List<String> erros = new ArrayList<>();
+        for (Torre torre : MUNDOS) comparar(torre, erros);
+        assertTrue(erros.isEmpty(), "O mapa e a pintura não combinam. Para a fase 1-1, ajuste arte/fase1-1.mjs e rode "
+            + "'node arte/fase1-1.mjs', ou desfaça a mudança no mapa.\n" + String.join("\n", erros));
+    }
+
+    private static void comparar(Torre torre, List<String> erros) throws IOException {
         Map<String, BufferedImage> pinturas = new HashMap<>();
-        for (String tela : telas()) {
+        for (String tela : telas(torre)) {
             URL imagem = recurso(tela, "blocos.png");
             if (imagem == null) continue;
             BufferedImage pintura = ImageIO.read(imagem);
@@ -49,16 +60,15 @@ class CenarioPintadoTest {
 
         Set<List<Integer>> visto = new HashSet<>();
         ArrayDeque<List<Integer>> fila = new ArrayDeque<>();
-        fila.add(List.of((int) TORRE.inicio().x() / Torre.BLOCO, (int) TORRE.inicio().y() / Torre.BLOCO));
-        List<String> erros = new ArrayList<>();
+        fila.add(List.of((int) torre.inicio().x() / Torre.BLOCO, (int) torre.inicio().y() / Torre.BLOCO));
         while (!fila.isEmpty()) {
             List<Integer> lugar = fila.poll();
             int coluna = lugar.get(0), linha = lugar.get(1);
             int lado = Math.floorDiv(coluna, Torre.COLUNAS), tela = Math.floorDiv(linha, Torre.LINHAS);
-            if (!TORRE.existe(tela, Math.abs(lado) > 1 ? 9 : lado) || !visto.add(lugar)) continue;
-            String nome = Torre.nome(tela, lado);
+            if (!torre.existe(tela, Math.abs(lado) > 1 ? 9 : lado) || !visto.add(lugar)) continue;
+            String nome = torre.nome(tela, lado);
             int daEsquerda = coluna - lado * Torre.COLUNAS, doTopo = Torre.LINHAS - 1 - linha % Torre.LINHAS;
-            boolean solido = TORRE.solido(coluna, linha);
+            boolean solido = torre.solido(coluna, linha);
             if (pinturas.containsKey(nome)) {
                 double cheio = pintado(pinturas.get(nome), daEsquerda, doTopo);
                 String onde = nome + ".txt, linha " + (doTopo + 1) + ", coluna " + (daEsquerda + 1) + ": ";
@@ -71,8 +81,6 @@ class CenarioPintadoTest {
             fila.add(List.of(coluna, linha + 1));
             fila.add(List.of(coluna, linha - 1));
         }
-        assertTrue(erros.isEmpty(), "O mapa e a pintura não combinam. Para a telaN, ajuste arte/faseN.mjs e rode "
-            + "'node arte/faseN.mjs', ou desfaça a mudança no mapa.\n" + String.join("\n", erros));
     }
 
     @Test
@@ -104,7 +112,7 @@ class CenarioPintadoTest {
             if (cena == null) continue;
             assertFalse(cena.getString("nome").isBlank(), tela);
             FonteTest.conferir(cena.getString("nome"));
-            if (!tela.contains("-")) continue;
+            if (!tela.endsWith("-esquerda") && !tela.endsWith("-direita")) continue;
             String pista = cena.getString("pista", "");
             assertFalse(pista.isBlank(), tela + "/cena.json: falta a pista");
             assertTrue(Letras.quebrar(pista, MapaDaTorre.COLUNAS_DA_PISTA).size() <= 5, tela + ": pista comprida demais");

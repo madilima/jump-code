@@ -1,10 +1,10 @@
 // Desenha os ícones da interface e do mapa, de 16x16, lado a lado na ordem de Icone.java.
-//   node arte/icones.mjs            grava src/main/resources/interface/icones.png e papel.png
+//   node arte/icones.mjs            grava icones.png, papel-1.png, papel-2.png e portal.png em src/main/resources/interface
 //   node arte/icones.mjs previa.png grava também uma prévia ampliada
 
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { H, Tela, W, clamp, degrau, desenho, fbm, hex, noise, noise2, rampa, rand, smooth, tom } from "./pincel.mjs";
+import { H, TAU, Tela, W, cabo, clamp, degrau, desenho, fbm, folhaDeQuadros, hex, noise, noise2, rampa, rand, smooth, tom } from "./pincel.mjs";
 
 const PASTA = join(dirname(fileURLToPath(import.meta.url)), "../src/main/resources/interface"), LADO = 16;
 const COR = Object.fromEntries(Object.entries({
@@ -32,14 +32,35 @@ const nomes = Object.keys(ICONES), folha = new Tela(LADO * nomes.length, LADO);
 nomes.forEach((n, i) => desenho(folha, ICONES[n], COR, i * LADO, 0));
 folha.salvar(join(PASTA, "icones.png"));
 
-// o papel do mapa: pergaminho manchado, com a beira escura e queimada
-const PAPEL = rampa("#5a3b22", "#7a5530", "#9c7443", "#b98f58", "#cda76e", "#dab985", "#e4c897", "#ecd4a8");
-const papel = new Tela(W, H).cada((x, y) => {
+// o papel do mapa de cada mundo, manchado e com a beira gasta: um pergaminho e uma carta do céu
+const papel = (cores) => new Tela(W, H).cada((x, y) => {
   const beira = Math.min(x + 5 * noise(y / 11, 1), W - 1 - x + 5 * noise(y / 13, 2), y + 5 * noise(x / 12, 3), H - 1 - y + 5 * noise(x / 10, 4));
   const k = 0.84 - 0.62 * smooth(26, 0, beira) - 0.16 * smooth(90, 20, beira) + 0.13 * fbm(x / 52, y / 46, 5) + 0.05 * noise2(x / 2.2, y / 2.2, 6) - (rand(x, y, 7) < 0.012 ? 0.09 : 0);
-  return tom(PAPEL, degrau(clamp(k, 0, 0.999), 16, x, y));
+  return tom(cores, degrau(clamp(k, 0, 0.999), 16, x, y));
 });
-papel.salvar(join(PASTA, "papel.png"));
+papel(rampa("#5a3b22", "#7a5530", "#9c7443", "#b98f58", "#cda76e", "#dab985", "#e4c897", "#ecd4a8")).salvar(join(PASTA, "papel-1.png"));
+
+const ceu = papel(rampa("#0b0a1c", "#11112a", "#171938", "#1d2247", "#232b56", "#293462", "#2f3c6d", "#354577"));
+// o jogo escreve ao lado de cada fase, sempre nas mesmas alturas: ali o céu fica quase limpo
+const escrito = (y) => [20, 140, 260].some((alto) => y > alto && y < alto + 58);
+const risca = (x, y, a) => ceu.tinge(x, y, hex("#8fb4e8"), escrito(y) ? a * 0.3 : a);
+for (const [cx, cy, r] of [[70, 92, 58], [70, 92, 40], [412, 262, 74], [412, 262, 52], [396, 60, 34], [84, 300, 46]])
+  for (let a = 0; a < 720; a++) if (a % 12 < 8) risca(cx + r * Math.cos((a * Math.PI) / 360), cy + r * Math.sin((a * Math.PI) / 360), 0.22);
+for (const pontos of [[[24, 116], [48, 92], [78, 108], [106, 86], [134, 124]], [[342, 226], [374, 208], [402, 246], [436, 216], [460, 250]], [[346, 88], [380, 122], [428, 90], [456, 128]], [[26, 212], [60, 246], [100, 210], [138, 240]]]) {
+  pontos.slice(1).forEach(([x, y], i) => cabo(ceu, ...pontos[i], x, y, () => hex("#46598f")));
+  for (const [x, y] of pontos) for (const [u, v, c] of [[0, 0, "#ffffff"], [1, 0, "#a9c8f5"], [-1, 0, "#a9c8f5"], [0, 1, "#a9c8f5"], [0, -1, "#a9c8f5"]]) ceu.px(x + u, y + v, hex(c));
+}
+for (let i = 0; i < 260; i++) risca(rand(i, 1, 9) * W, rand(i, 2, 9) * H, 0.25 + 0.5 * rand(i, 3, 9));
+ceu.salvar(join(PASTA, "papel-2.png"));
+
+// o portal aberto: uma espiral de luz em oito quadros
+const LUZ = rampa("#1c0f45", "#371c7c", "#5a2fb8", "#8649e6", "#b678ff", "#e0b4ff", "#ffffff");
+folhaDeQuadros(8, 8, [0, 0, 44, 60], (i) => new Tela(44, 60).cada((x, y) => {
+  const u = (x - 21.5) / 20, v = (y - 29.5) / 28, r = Math.hypot(u, v), a = Math.atan2(v, u);
+  if (r > 1 + 0.03 * Math.sin(a * 5 + (TAU * i) / 8)) return 0;
+  const braco = 0.5 + 0.5 * Math.sin(a * 2 + 7.5 * Math.sqrt(r) - (TAU * i) / 8);
+  return tom(LUZ, clamp(degrau(0.2 + 0.5 * braco * (1 - 0.35 * r) + 0.5 * smooth(0.4, 0, r) + 0.42 * smooth(0.86, 1, r), 12, x, y), 0, 0.999));
+})).salvar(join(PASTA, "portal.png"));
 
 if (process.argv[2]) {
   const k = 5, t = new Tela(folha.w * k, LADO * k).cada((x, y) => folha.ler(x / k, y / k) || hex("#6a6584"));

@@ -6,8 +6,8 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Matrix4;
 
 /**
- * O que se vê em volta do jogador. Cada tela tem a sua pintura; uma tela nova, enquanto não tem, aparece com blocos
- * simples desenhados a partir do mapa.
+ * O que se vê em volta do jogador num mundo. Cada tela tem a sua pintura; uma tela nova, enquanto não tem, aparece com
+ * blocos simples desenhados a partir do mapa.
  */
 final class Cenario {
     private static final Color CEU_ALTO = Color.valueOf("2b4a7a"), CEU_BAIXO = Color.valueOf("88b4d0");
@@ -25,7 +25,7 @@ final class Cenario {
         pinturas = new Pintura[torre.telas()][3];
         for (int tela = 0; tela < torre.telas(); tela++) {
             for (int lado = -1; lado <= 1; lado++) {
-                String nome = Torre.nome(tela, lado);
+                String nome = torre.nome(tela, lado);
                 if (torre.existe(tela, lado) && Pintura.existe(nome)) pinturas[tela][lado + 1] = new Pintura(nome, branco);
             }
         }

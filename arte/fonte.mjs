@@ -121,8 +121,8 @@ _ ..... ..... ..... ..... ..... ..... ..... #####
 · ..... ..... ..... ..#.. ..... ..... .....
 `.trim().split("\n").map((l) => l.trim().split(/ +/)).map(([c, ...linhas]) => [c, linhas]));
 
-/** Acentos: duas linhas, desenhadas logo acima da letra. */
-const ACENTO = { "\u0301": ["...#.", "..#.."], "\u0300": [".#...", "..#.."], "\u0302": ["..#..", ".#.#."], "\u0303": [".##.#", "#.##."], "\u0308": [".#.#.", "....."] };
+/** Acentos: duas linhas. Nas minúsculas sobra um pixel entre o acento e a letra; nas maiúsculas não há espaço para isso. */
+const ACENTO = { "\u0301": ["...#.", "..#.."], "\u0300": [".#...", "..#.."], "\u0302": ["..#..", ".#.#."], "\u0303": [".##.#", "#.##."], "\u0308": [".....", ".#.#."] };
 const CEDILHA = ["..#..", ".##.."];
 
 /** As onze linhas de uma letra: duas de acento, sete dela e duas embaixo. */
@@ -133,7 +133,7 @@ function linhas(letra) {
   while (corpo.length < 9) corpo.push(vazia);
   const topo = [vazia, vazia];
   if (marca === "\u0327") corpo.splice(7, 2, ...CEDILHA);
-  else if (minuscula) corpo.splice(0, 2, ...ACENTO[marca]);
+  else if (minuscula) [topo[1], corpo[0], corpo[1]] = [...ACENTO[marca], vazia];
   else if (marca) topo.splice(0, 2, ...ACENTO[marca]);
   return [...topo, ...corpo];
 }

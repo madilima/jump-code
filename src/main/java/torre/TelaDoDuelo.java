@@ -67,7 +67,7 @@ final class TelaDoDuelo {
         float x = (COLUNA - c.largura) / 2f, pes = 208;
         if (d.etapa == Duelo.Etapa.ERRO && d.tempo < 0.6f) pes -= Math.abs(MathUtils.sin(d.tempo * 21)) * 6; // ri
         if (d.etapa == Duelo.Etapa.ACERTO) x += Math.max(0, 0.5f - d.tempo) * 12 * MathUtils.sin(d.tempo * 70); // treme
-        retratos.desenhar(p.lote, c, Math.round(x), Math.round(Painel.ALTURA - pes), relogio);
+        retratos.desenhar(p.lote, c, Math.round(x), Math.round(Painel.ALTURA - pes), c.golpes - d.golpes, relogio);
         p.centrado(c.nome, 0, COLUNA, 214, Color.valueOf(c.cor), 1);
 
         p.caixa(18, 318, 40, 2, Painel.MOLDURA);
@@ -79,19 +79,21 @@ final class TelaDoDuelo {
 
     private void armas(Painel p, Duelo d) {
         p.centrado("Escolha a sua arma", X, X + LARGURA, 22, Painel.OURO, 2);
-        p.paragrafo("Acerte um problema de código para passar. Cada erro custa uma vida.", DENTRO, 52, COLUNAS, Painel.FRACO);
+        p.paragrafo(d.chefe.golpes == 1 ? "Acerte um problema de código para passar. Cada erro custa uma vida."
+            : "São " + d.chefe.golpes + " cabeças, e cada uma só cai com uma arma diferente. Cada erro custa uma vida.",
+            DENTRO, 52, COLUNAS, Painel.FRACO);
         Linguagem[] armas = Linguagem.values();
         for (int i = 0; i < armas.length; i++) {
             Linguagem l = armas[i];
             int y = 88 + 56 * i;
-            boolean escolhida = l == d.arma;
+            boolean escolhida = l == d.arma, serve = d.serve(l);
             p.caixa(DENTRO, y, LARGURA - 16, 48, escolhida ? SELECAO : Painel.FUNDO_ESCURO);
             p.contorno(DENTRO, y, LARGURA - 16, 48, escolhida ? Painel.OURO : Painel.MOLDURA);
             p.texto(String.valueOf(i + 1), DENTRO + 10, y + 18, escolhida ? Painel.OURO : Painel.FRACO);
             p.icone(l.icone, DENTRO + 28, y + 16);
-            p.texto(l.nome, DENTRO + 58, y + 11, Painel.CLARO, 2);
-            p.texto(l.arma, DENTRO + 144, y + 11, escolhida ? Painel.OURO : Painel.FRACO);
-            p.texto(l.assuntos, DENTRO + 144, y + 25, Painel.FRACO);
+            p.texto(l.nome, DENTRO + 58, y + 11, serve ? Painel.CLARO : Painel.MOLDURA, 2);
+            p.texto(l.arma, DENTRO + 144, y + 11, escolhida ? Painel.OURO : serve ? Painel.FRACO : Painel.MOLDURA);
+            p.texto(serve ? l.assuntos : "já derrubou uma", DENTRO + 144, y + 25, serve ? Painel.FRACO : Painel.MOLDURA);
         }
         rodape(p, "1 a 4, ou ↑ ↓ e ENTER");
     }
@@ -127,7 +129,7 @@ final class TelaDoDuelo {
             default -> {
                 p.texto("Certo!", DENTRO, y, Painel.VERDE);
                 p.paragrafo(q.explicacao(), DENTRO, y + 17, COLUNAS, Painel.CLARO);
-                rodape(p, "ENTER →");
+                rodape(p, d.golpes == 0 ? "ENTER →" : d.golpes == 1 ? "Falta uma! ENTER →" : "Faltam " + d.golpes + "! ENTER →");
             }
         }
     }

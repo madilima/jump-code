@@ -1,13 +1,15 @@
 package torre;
 
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * O encontro com um chefe: em vez de luta, um problema de código. Um acerto vence o chefe; cada erro custa uma vida, e
- * sem vidas ele joga o cavaleiro longe. Aqui ficam só as regras; quem desenha é TelaDoDuelo.
+ * O encontro com um chefe: em vez de luta, um problema de código. Um acerto vence o chefe, menos o último de um mundo,
+ * que precisa de um acerto com cada uma de três armas. Cada erro custa uma vida, e sem vidas ele joga o cavaleiro
+ * longe. Aqui ficam só as regras; quem desenha é TelaDoDuelo.
  */
 final class Duelo {
     static final int VIDAS = 3;
@@ -23,21 +25,24 @@ final class Duelo {
     private final Progresso progresso;
     private final Map<Linguagem, Desafio> abertos = new EnumMap<>(Linguagem.class);
     private final Set<Desafio> comDicaPaga = new HashSet<>();
+    private final Set<Linguagem> gastas = EnumSet.noneOf(Linguagem.class);
 
     Etapa etapa = Etapa.CHEGADA;
     float tempo; // desde o começo da etapa
     int vidas = VIDAS;
+    int golpes; // quantos acertos ainda faltam
     Linguagem arma = Linguagem.JAVA;
     Desafio desafio;
     String resposta = "";
     boolean comDica, quase;
 
-    /** qual: 0 para o primeiro chefe da torre, 1 para o segundo... */
+    /** qual: o número do chefe, 0 para o primeiro, 1 para o segundo... */
     Duelo(int qual, Desafios desafios, Progresso progresso) {
         this.qual = qual;
         this.desafios = desafios;
         this.progresso = progresso;
         chefe = Chefe.da(qual);
+        golpes = chefe.golpes;
     }
 
     int nivel() {
@@ -69,7 +74,13 @@ final class Duelo {
                 if (vidas == 0) ir(Etapa.PERDIDO);
                 else perguntar();
             }
-            case ACERTO -> ir(Etapa.DESPEDIDA);
+            case ACERTO -> {
+                if (golpes == 0) ir(Etapa.DESPEDIDA);
+                else {
+                    ir(Etapa.ARMA);
+                    mover(1);
+                }
+            }
             default -> { }
         }
     }
@@ -86,7 +97,11 @@ final class Duelo {
     private void responder() {
         if (resposta.isBlank()) return;
         switch (desafio.corrigir(resposta)) {
-            case CERTO -> ir(Etapa.ACERTO);
+            case CERTO -> {
+                golpes--;
+                gastas.add(arma);
+                ir(Etapa.ACERTO);
+            }
             case QUASE -> quase = true;
             case ERRADO -> {
                 vidas--;
@@ -100,7 +115,7 @@ final class Duelo {
     void digitar(char letra) {
         if (etapa == Etapa.ARMA) {
             int i = letra - '1';
-            if (i < 0 || i >= Linguagem.values().length) return;
+            if (i < 0 || i >= Linguagem.values().length || !serve(Linguagem.values()[i])) return;
             arma = Linguagem.values()[i];
             perguntar();
         } else if (etapa == Etapa.PERGUNTA) {
@@ -113,8 +128,14 @@ final class Duelo {
     /** Setas para cima e para baixo na escolha da arma. */
     void mover(int passo) {
         if (etapa != Etapa.ARMA) return;
-        Linguagem[] armas = Linguagem.values();
-        arma = armas[Math.floorMod(arma.ordinal() + passo, armas.length)];
+        do {
+            arma = Linguagem.values()[Math.floorMod(arma.ordinal() + passo, Linguagem.values().length)];
+        } while (!serve(arma));
+    }
+
+    /** Uma arma que já acertou este chefe não serve de novo. */
+    boolean serve(Linguagem arma) {
+        return !gastas.contains(arma);
     }
 
     /** Gasta um pergaminho para ver a dica do problema. */

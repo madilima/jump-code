@@ -1,0 +1,17 @@
+{
+  "nome": "Oco da Árvore",
+  "pista": "No bosque, a árvore mais velha é oca. Quem mora lá lê muito.",
+  "atras": [
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"luzes","cor":"ffd46c","forca":0.4,"treme":0.12,"em":[[170,128,30],[222,92,30],[318,132,30],[350,172,30],[36,146,30]]},
+    {"tipo":"luzes","cor":"b080d4","forca":0.4,"treme":0.06,"em":[[264,196,54],[226,286,20],[298,274,22],[344,282,22]]},
+    {"tipo":"quadros","arquivo":"chama","quadros":4,"colunas":4,"porSegundo":7,"em":[[182,253,0]]},
+    {"tipo":"luzes","cor":"ffa83c","forca":0.55,"treme":0.18,"em":[[186,260,70]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"quadros","arquivo":"coruja","quadros":8,"colunas":8,"porSegundo":2.2,"em":[[101,72,0]]},
+    {"tipo":"imagem","arquivo":"raios","soma":true,"pulso":[0.6,1,8]}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":26,"semente":21,"area":[30,40,420,270],"vx":1,"vy":-2,"balanco":[14,10],"tamanho":[1,2],"cores":["ffd46c","c2f6dc","dcb4ec"],"pisca":3,"halo":7,"forca":0.8,"soma":true}
+  ]
+}

@@ -356,9 +356,9 @@ export function desenho(t, linhas, cores, x, y, espelho = false) {
 
 // ---------------------------------------------------------------- a tela do jogo
 
-/** O mapa da tela n, como 3 ou "2-direita": a função devolvida diz se o pixel (x, y) da imagem cai num bloco sólido. */
+/** O mapa da tela n, como "1-3" ou "1-2-direita": a função devolvida diz se o pixel (x, y) da imagem cai num bloco sólido. */
 export function mapa(n) {
-  const linhas = readFileSync(join(RECURSOS, `mapas/tela${n}.txt`), "utf8").split("\n").filter((l) => l.trim());
+  const linhas = readFileSync(join(RECURSOS, `mapas/${n}.txt`), "utf8").split("\n").filter((l) => l.trim());
   return (x, y) => linhas[Math.floor(clamp(y, 0, H - 1) / BLOCO)][Math.floor(clamp(x, 0, W - 1) / BLOCO)] === "#";
 }
 
@@ -493,7 +493,7 @@ const halo = () => new Tela(128, 128).cada((x, y) => {
  * grava uma prévia com as imagens paradas, uma sobre a outra.
  */
 export function salvarCena(n, nome, imagens, { pista, atras, frente }) {
-  const pasta = join(RECURSOS, `cenario/tela${n}`), lista = (camadas) => camadas.map((c) => `    ${JSON.stringify(c)}`).join(",\n");
+  const pasta = join(RECURSOS, `cenario/${n}`), lista = (camadas) => camadas.map((c) => `    ${JSON.stringify(c)}`).join(",\n");
   for (const [arquivo, t] of Object.entries(imagens)) t.salvar(join(pasta, `${arquivo}.png`));
   halo().salvar(join(pasta, "../halo.png"));
   writeFileSync(join(pasta, "cena.json"), `{\n  "nome": ${JSON.stringify(nome)},\n${pista ? `  "pista": ${JSON.stringify(pista)},\n` : ""}  "atras": [\n${lista(atras)}\n  ],\n  "frente": [\n${lista(frente)}\n  ]\n}\n`);

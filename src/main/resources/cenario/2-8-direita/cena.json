@@ -1,0 +1,17 @@
+{
+  "nome": "Ninho dos Corvos",
+  "pista": "Na colina, um galho sai da tela. O que brilha acaba lá.",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"fora"},
+    {"tipo":"imagem","arquivo":"parede"},
+    {"tipo":"luzes","cor":"ffb03a","forca":0.3,"treme":0.04,"em":[[222,90,170]]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"quadros","arquivo":"rei","quadros":8,"colunas":8,"porSegundo":2.4,"em":[[408,80,0]]},
+    {"tipo":"quadros","arquivo":"brilho","quadros":8,"colunas":8,"porSegundo":10,"em":[[35,291,0],[95,295,1.37],[143,263,2.74],[191,285,4.11],[295,283,5.48],[325,265,6.8500000000000005],[385,257,8.22],[425,287,9.59],[57,257,10.96],[347,235,12.330000000000002],[181,301,13.700000000000001],[271,301,15.07]],"voo":{"x":0,"y":0,"dura":0.8,"pausa":3.4}}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":26,"semente":83,"area":[40,20,400,300],"vx":2,"vy":4,"balanco":[12,8],"tamanho":[1,1],"cores":["ffe794","fdbd48"],"pisca":4,"halo":5,"forca":0.7,"soma":true}
+  ]
+}

@@ -141,5 +141,183 @@
     "dica": "axis=0 desce pelas linhas: sobra um número para cada coluna.",
     "explicacao": "axis=0 soma cada coluna: 1 + 4, 2 + 5 e 3 + 6. Com axis=1, somaria cada linha e daria [6 15].",
     "prova": {}
+  },
+  {
+    "nivel": 4,
+    "pergunta": "O sistema antigo gravou linhas repetidas. Que método do pandas tira as cópias?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "bugs = pd.DataFrame({\"id\": [1, 1, 2]})",
+      "print(len(bugs.____()))  # 2"
+    ],
+    "respostas": ["drop_duplicates"],
+    "dica": "Duas palavras com _ no meio: 'largar' e 'duplicatas'.",
+    "explicacao": "drop_duplicates() guarda a primeira de cada linha igual. Com subset=\"id\", só essa coluna diz o que é repetido.",
+    "prova": { "saida": "2" }
+  },
+  {
+    "nivel": 4,
+    "pergunta": "Os números vieram como texto, e a soma cola um no outro. Que método muda o tipo da coluna?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "ouro = pd.Series([\"10\", \"20\", \"5\"])",
+      "print(ouro.____(int).sum())  # 35"
+    ],
+    "respostas": ["astype", "map", "apply"],
+    "dica": "Em inglês, 'como tipo', tudo junto.",
+    "explicacao": "astype(int) devolve a coluna convertida em números. Sem ela, sum() juntaria os textos e daria 10205.",
+    "prova": { "saida": "35" }
+  },
+  {
+    "nivel": 4,
+    "pergunta": "É um dos bugs mais antigos do Python. O que aparece na tela?",
+    "codigo": [
+      "def anota(bug, lista=[]):",
+      "    lista.append(bug)",
+      "    return lista",
+      "",
+      "anota(\"a\")",
+      "print(anota(\"b\"))"
+    ],
+    "respostas": ["['a', 'b']"],
+    "dica": "A lista padrão é criada uma vez só, junto com a função.",
+    "explicacao": "As duas chamadas usam a mesma lista, que fica guardada na função. O certo é lista=None e criar uma lista nova lá dentro.",
+    "prova": {}
+  },
+  {
+    "nivel": 5,
+    "pergunta": "Os dados chegam de hora em hora. Que método junta tudo por dia?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "horas = pd.date_range(\"2026-01-01\",",
+      "                      periods=48, freq=\"h\")",
+      "s = pd.Series(1, index=horas)",
+      "print(s.____(\"D\").sum().tolist())  # [24, 24]"
+    ],
+    "respostas": ["resample"],
+    "dica": "É 'amostrar de novo', em inglês, em uma palavra.",
+    "explicacao": "resample(\"D\") agrupa pelo dia do índice, como um groupby de tempo. Depois, sum() resume cada dia.",
+    "prova": { "saida": "[24, 24]" }
+  },
+  {
+    "nivel": 5,
+    "pergunta": "Faça a média móvel de três dias. Que método abre a janela?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "s = pd.Series([3, 6, 9, 12])",
+      "print(s.____(3).mean().tolist())",
+      "# [nan, nan, 6.0, 9.0]"
+    ],
+    "respostas": ["rolling"],
+    "dica": "Em inglês, é 'rolando': a janela rola pela coluna.",
+    "explicacao": "rolling(3) olha a linha atual e as duas de trás. As duas primeiras dão nan porque ainda não há três valores.",
+    "prova": { "saida": "[nan, nan, 6.0, 9.0]" }
+  },
+  {
+    "nivel": 5,
+    "pergunta": "Quanto a teia mudou de um dia para o outro? O que aparece na tela?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "s = pd.Series([10, 12, 9])",
+      "print((s - s.shift(1)).tolist())"
+    ],
+    "respostas": ["[nan, 2.0, -3.0]"],
+    "dica": "shift(1) empurra tudo uma linha para baixo, e a primeira fica vazia (nan).",
+    "explicacao": "É cada linha menos a anterior: vazio, 12 - 10 e 9 - 12. Um nan obriga a coluna a ter decimais. s.diff() faz a mesma conta.",
+    "prova": {}
+  },
+  {
+    "nivel": 6,
+    "pergunta": "Fique só com os textos que têm número. Que método procura o padrão em cada um?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "s = pd.Series([\"fogo 1\", \"gelo\", \"fogo 22\"])",
+      "print(s[s.str.____(r\"\\d+\")].tolist())",
+      "# ['fogo 1', 'fogo 22']"
+    ],
+    "respostas": ["contains"],
+    "dica": "É 'contém' em inglês.",
+    "explicacao": "str.contains() dá True onde o padrão aparece em qualquer parte do texto. str.match() só olharia o começo.",
+    "prova": { "saida": "['fogo 1', 'fogo 22']" }
+  },
+  {
+    "nivel": 6,
+    "pergunta": "Pegue todos os números do texto. Que função do módulo re devolve a lista?",
+    "codigo": [
+      "import re",
+      "",
+      "texto = \"cauda 7 e cauda 19\"",
+      "print(re.____(r\"\\d+\", texto))  # ['7', '19']"
+    ],
+    "respostas": ["findall"],
+    "dica": "Em inglês, 'ache todos', tudo junto.",
+    "explicacao": "findall() devolve uma lista com todos os achados. search() pararia no primeiro, e match() só olharia o começo do texto.",
+    "prova": { "saida": "['7', '19']" }
+  },
+  {
+    "nivel": 6,
+    "pergunta": "O que aparece na tela?",
+    "codigo": [
+      "import re",
+      "",
+      "frase = \"<b>raposa</b> viva\"",
+      "print(re.sub(r\"<.+?>\", \"\", frase))"
+    ],
+    "respostas": ["raposa viva"],
+    "dica": "O ? depois do + faz a regex pegar o mínimo possível.",
+    "explicacao": "<.+?> pega cada marca separada, e sobra o texto. Sem o ?, ela iria do primeiro < ao último > e levaria a raposa junto.",
+    "prova": {}
+  },
+  {
+    "nivel": 7,
+    "pergunta": "Vários braços pesaram o mesmo peixe. Guarde só a última pesagem de cada um.",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "df = pd.DataFrame({\"peixe\": [\"a\", \"b\", \"a\"],",
+      "                   \"peso\": [3, 5, 4]})",
+      "df = df.drop_duplicates(\"peixe\", keep=\"____\")",
+      "print(df[\"peso\"].tolist())  # [5, 4]"
+    ],
+    "respostas": ["last"],
+    "dica": "É 'última' em inglês.",
+    "explicacao": "keep=\"last\" guarda a última linha de cada peixe. O padrão é \"first\", que daria [3, 5].",
+    "prova": { "saida": "[5, 4]" }
+  },
+  {
+    "nivel": 7,
+    "pergunta": "Ponha a força média do time ao lado de cada braço, sem perder nenhuma linha.",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "df = pd.DataFrame({\"time\": [\"x\", \"x\", \"y\"],",
+      "                   \"forca\": [2, 4, 9]})",
+      "m = df.groupby(\"time\")[\"forca\"].____(\"mean\")",
+      "print(m.tolist())  # [3.0, 3.0, 9.0]"
+    ],
+    "respostas": ["transform"],
+    "dica": "É 'transformar' em inglês. agg() devolveria uma linha por time.",
+    "explicacao": "transform() repete o resultado do grupo em cada linha dele. É o OVER (PARTITION BY time) do SQL.",
+    "prova": { "saida": "[3.0, 3.0, 9.0]" }
+  },
+  {
+    "nivel": 7,
+    "pergunta": "Quem chegou primeiro, segundo e terceiro? O que aparece na tela?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "tempo = pd.Series({\"b1\": 9, \"b2\": 4, \"b3\": 7})",
+      "print(tempo.sort_values().index.tolist())"
+    ],
+    "respostas": ["['b2', 'b3', 'b1']"],
+    "dica": "sort_values() põe do menor para o maior e leva os nomes junto.",
+    "explicacao": "Em ordem, os tempos são 4, 7 e 9, e cada um leva o seu nome. Só o mais rápido seria tempo.idxmin().",
+    "prova": {}
   }
 ]

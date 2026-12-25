@@ -15,9 +15,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * O cenário pintado de uma tela. O arquivo cenario/telaN/cena.json dá o nome do lugar, lista as camadas, de trás para
- * a frente, e diz como cada uma se mexe. Ele e as imagens são gravados pelos scripts da pasta arte. As medidas são em
- * pixels da tela e, como num programa de desenho, y cresce para baixo.
+ * O cenário pintado de uma tela. O arquivo cena.json, na pasta dela em cenario, dá o nome do lugar, lista as camadas,
+ * de trás para a frente, e diz como cada uma se mexe. Ele e as imagens são gravados pelos scripts da pasta arte. As
+ * medidas são em pixels da tela e, como num programa de desenho, y cresce para baixo.
  */
 final class Pintura {
     private static final int ALTURA = Torre.ALTURA_TELA, LARGURA = Torre.LARGURA;

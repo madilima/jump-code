@@ -19,8 +19,8 @@ import java.util.Random;
  * arquivo e rode "node desafios/confere.mjs", que testa as respostas na linguagem de verdade.
  */
 final class Desafios {
-    /** Os níveis vão de 1 a NIVEIS; cada chefe usa um, e do terceiro em diante é sempre o mais difícil. */
-    static final int NIVEIS = 3;
+    /** Os níveis vão de 1 a NIVEIS, um para cada chefe. Se houver mais chefes que níveis, os últimos usam o mais difícil. */
+    static final int NIVEIS = 7;
 
     private record Tipo(Linguagem linguagem, int nivel) { }
 

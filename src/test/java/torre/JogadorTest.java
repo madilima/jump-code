@@ -21,6 +21,33 @@ class JogadorTest {
         return new Jogador(new Torre(List.of(tela)));
     }
 
+    /** Um cavaleiro parado no ar, prestes a cair, num mundo de telas vazias com os blocos dados: {coluna, linha a partir do chão}. */
+    private static Jogador caindo(int telas, double x, double y, int[]... blocos) {
+        List<StringBuilder> linhas = new ArrayList<>();
+        for (int i = 0; i < telas * Torre.LINHAS; i++) linhas.add(new StringBuilder(".".repeat(Torre.COLUNAS)));
+        linhas.set(linhas.size() - 1, new StringBuilder("#".repeat(Torre.COLUNAS)));
+        linhas.get(linhas.size() - 2).setCharAt(0, 'P');
+        linhas.get(0).setCharAt(0, 'B');
+        for (int[] b : blocos) linhas.get(linhas.size() - 1 - b[1]).setCharAt(b[0], '#');
+        List<List<String>> fases = new ArrayList<>();
+        for (int t = telas - 1; t >= 0; t--) {
+            fases.add(linhas.subList(t * Torre.LINHAS, (t + 1) * Torre.LINHAS).stream().map(StringBuilder::toString).toList());
+        }
+        Jogador j = new Jogador(new Torre(fases));
+        j.x = x;
+        j.y = y;
+        j.noChao = false;
+        return j;
+    }
+
+    private static Jogador ateParar(Jogador j) {
+        for (int i = 0; !j.noChao; i++) {
+            assertTrue(i < 2000, "nunca parou de cair");
+            j.passo(NADA);
+        }
+        return j;
+    }
+
     private static double alturaDoPulo(int passosSegurando) {
         Jogador j = emSalaVazia(20);
         double chao = j.y, pico = j.y;
@@ -47,11 +74,61 @@ class JogadorTest {
 
     @Test
     void soTrocaDeTelaQuandoSaiInteiroPorCima() {
-        Jogador j = new Jogador(Torre.carregar());
+        Jogador j = new Jogador(Torre.carregar().get(0));
         j.y = Torre.ALTURA_TELA - 1;
         assertEquals(0, j.tela());
         j.y = Torre.ALTURA_TELA;
         assertEquals(1, j.tela());
+    }
+
+    @Test
+    void caiDeFaseEmFaseAteBaterEmAlgo() {
+        assertEquals(Torre.BLOCO, ateParar(caindo(4, 200, 3.5 * Torre.ALTURA_TELA)).y, "só o chão da primeira fase segura");
+        // Um bloco bem embaixo, três fases abaixo, é a primeira coisa em que ele bate.
+        int[] bloco = {17, Torre.LINHAS / 2};
+        assertEquals((bloco[1] + 1) * Torre.BLOCO, ateParar(caindo(4, 200, 3.5 * Torre.ALTURA_TELA, bloco)).y);
+    }
+
+    @Test
+    void naoFicaPresoNaQuinaDeUmBloco() {
+        int[] bloco = {20, 15};
+        double esquerda = 20 * Torre.BLOCO, direita = 21 * Torre.BLOCO, emCima = 16 * Torre.BLOCO;
+        for (int encostado = 1; encostado < Jogador.LARGURA + Torre.BLOCO; encostado++) {
+            Jogador j = ateParar(caindo(1, esquerda - Jogador.LARGURA + encostado, 300, bloco));
+            boolean segura = encostado > Jogador.APOIO && encostado < Jogador.LARGURA + Torre.BLOCO - Jogador.APOIO;
+            assertEquals(segura ? emCima : Torre.BLOCO, j.y, encostado + " pixels depois da beirada");
+            if (!segura) assertTrue(j.x + Jogador.LARGURA <= esquerda || j.x >= direita, "atravessou o bloco");
+        }
+    }
+
+    @Test
+    void numVaoEstreitoOsDoisLadosSeguram() {
+        // O vão tem um bloco de largura e o cavaleiro, um e meio: ele não cabe, então para em cima.
+        int[][] blocos = {{19, 15}, {21, 15}};
+        for (double x = 19 * Torre.BLOCO; x < 21 * Torre.BLOCO; x++) {
+            assertEquals(16 * Torre.BLOCO, ateParar(caindo(1, x, 300, blocos)).y, "x=" + x);
+        }
+    }
+
+    @Test
+    void andandoPelaBeiradaCaiQuandoOMeioDoCorpoFicaSemApoio() {
+        Jogador j = ateParar(caindo(1, 20 * Torre.BLOCO, 300, new int[][] {{20, 15}, {21, 15}}));
+        double beirada = 22 * Torre.BLOCO;
+        while (j.noChao) j.passo(DIREITA);
+        assertTrue(j.x + Jogador.APOIO >= beirada && j.x + Jogador.APOIO < beirada + 3, "caiu cedo ou tarde demais: " + j.x);
+        assertEquals(Torre.BLOCO, ateParar(j).y);
+    }
+
+    @Test
+    void quemEArremessadoEntreDuasParedesNaoQuicaParaSempre() {
+        List<int[]> paredes = new ArrayList<>();
+        for (int linha = 1; linha < 20; linha++) {
+            paredes.add(new int[] {10, linha});
+            paredes.add(new int[] {18, linha});
+        }
+        Jogador j = caindo(1, 14 * Torre.BLOCO, Torre.BLOCO, paredes.toArray(new int[0][]));
+        j.arremessar(new Torre.Covil(0, 0, 11 * Torre.BLOCO, 18 * Torre.BLOCO, Torre.BLOCO));
+        assertEquals(Torre.BLOCO, ateParar(j).y);
     }
 
     @Test
