@@ -194,6 +194,12 @@ final class Inimigo {
 
     // ---- o que fazem com ela
 
+    /** O jogo parou: entre um quadro e outro ela não anda mais. */
+    void parar() {
+        antesX = x;
+        antesY = y;
+    }
+
     boolean viva() { return sumido == 0; }
     boolean congelada() { return gelo > 0; }
     /** Acabou de levar um golpe: não machuca ninguém e pisca. */

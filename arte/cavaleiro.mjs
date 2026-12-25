@@ -7,6 +7,7 @@
 
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { Quadro, entre, soma, vezes } from "./boneco.mjs";
 import { TAU, Tela, clamp, hex, lerp, smooth } from "./pincel.mjs";
 import { skeleton } from "./pixelfx/src/core/rig.js";
 
@@ -16,7 +17,6 @@ const E = 0.7; // o esqueleto tem 38 px de altura; o cavaleiro, 31 com o elmo
 
 // ------------------------------------------------------------ cores, da luz para a sombra
 const cores = (...c) => c.map(hex);
-const TINTA = hex("#0a1318");
 const ACO = cores("#e6f1e8", "#a7bdbc", "#6f8a91", "#445c67", "#283b46");
 const MALHA = cores("#5f737b", "#44555e", "#303f48", "#212d35", "#162027");
 const COURO = cores("#c48a4e", "#935f36", "#643f25", "#412918", "#2b1b12");
@@ -24,71 +24,6 @@ const PANO = cores("#ec6a55", "#c93b42", "#982539", "#661830", "#3f1026");
 const OURO = cores("#ffe9a0", "#efb945", "#b87a2b", "#744a20", "#4a2f18");
 const LAMINA = cores("#ffffff", "#e2f1f4", "#a9c3cb", "#6f8a91", "#445c67");
 
-const LUZ = [-0.53, -0.7, 0.48];
-const soma = (a, b) => a.map((v, i) => v + b[i]), vezes = (a, k) => a.map((v) => v * k), entre = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
-
-// ------------------------------------------------------------ volumes com profundidade, virados em poucos tons chapados
-class Quadro {
-  constructor() {
-    const n = LADO * LADO;
-    this.z = new Float32Array(n).fill(-1e9);
-    this.parte = new Uint8Array(n);
-    this.tom = new Uint8Array(n);
-    this.rampa = new Array(n);
-    this.fixa = new Uint32Array(n);
-  }
-  ponto(x, y, z, parte, rampa, tom, fixa = 0) {
-    x = Math.round(x + MEIO);
-    y = Math.round(y + PE);
-    if (x < 1 || y < 1 || x >= LADO - 1 || y >= LADO - 1) return;
-    const i = y * LADO + x;
-    if (z <= this.z[i]) return;
-    this.z[i] = z;
-    this.parte[i] = parte;
-    this.rampa[i] = rampa;
-    this.tom[i] = clamp(tom, 0, 4);
-    this.fixa[i] = fixa;
-  }
-  bola([cx, cy, cz], r, parte, rampa, escurece = 0) {
-    for (let y = Math.round(cy - r); y <= Math.round(cy + r); y++)
-      for (let x = Math.round(cx - r); x <= Math.round(cx + r); x++) {
-        const dx = x - cx, dy = y - cy, d = dx * dx + dy * dy;
-        if (d > r * r) continue;
-        const dz = Math.sqrt(r * r - d), l = (dx * LUZ[0] + dy * LUZ[1] + dz * LUZ[2]) / r;
-        this.ponto(x, y, cz + dz, parte, rampa, (l > 0.88 ? 0 : l > 0.5 ? 1 : l > 0.05 ? 2 : 3) + escurece);
-      }
-  }
-  osso(a, b, ra, rb, parte, rampa, escurece) {
-    const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 0.35));
-    for (let k = 0; k <= n; k++) this.bola(entre(a, b, k / n), lerp(ra, rb, k / n), parte, rampa, escurece);
-  }
-  /** Junta tudo num desenho: tira pixels soltos, separa as partes e passa o contorno. */
-  pronto() {
-    const t = new Tela(LADO, LADO), { parte, tom, rampa, z, fixa } = this, vizinhos = [-1, 1, -LADO, LADO];
-    const limpo = tom.slice();
-    for (let i = 0; i < parte.length; i++) {
-      if (!parte[i] || fixa[i]) continue;
-      const iguais = vizinhos.filter((d) => parte[i + d] === parte[i] && !fixa[i + d]).map((d) => tom[i + d]);
-      if (iguais.length && !iguais.includes(tom[i])) limpo[i] = iguais.sort()[iguais.length >> 1];
-    }
-    for (let i = 0; i < parte.length; i++) if (parte[i]) t.d[i] = fixa[i] || rampa[i][limpo[i]];
-    for (let i = 0; i < parte.length; i++) {
-      if (!parte[i]) {
-        if (vizinhos.some((d) => parte[i + d])) t.d[i] = TINTA;
-        continue;
-      }
-      for (const d of [1, LADO]) {
-        const j = i + d;
-        if (!parte[j] || parte[j] === parte[i]) continue;
-        const longe = z[i] < z[j] ? i : j, salto = Math.abs(z[i] - z[j]);
-        if (fixa[longe]) continue;
-        if (salto > 1.9) t.d[longe] = TINTA;
-        else if (salto > 0.5) t.d[longe] = rampa[longe][Math.min(4, limpo[longe] + 1)];
-      }
-    }
-    return t;
-  }
-}
 const P = { capa: 1, pernaL: 2, peL: 3, bracoL: 4, maoL: 5, quadril: 6, cintura: 7, peito: 8, gola: 9, pernaP: 10, joelhoP: 11, peP: 12, bracoP: 13, ombroP: 14, maoP: 15, elmo: 16, ombroL: 17, joelhoL: 18, saia: 19, penacho: 20, espada: 21, punho: 22 };
 
 // ------------------------------------------------------------ o elmo, à mão: é ele que dá a cara do personagem
@@ -114,7 +49,7 @@ const OLHOS = { frente: [[6, 5], [8, 5]], fechados: [], cima: [[6, 4], [8, 4]], 
  * aponta na mão, em radianos, com 0 para a frente e os negativos para cima. Sem ela, a espada fica na bainha.
  */
 function cavaleiro(pose, { capa, giro = 0, anda = 0, sobe = 0, olhos = "frente", espada }) {
-  const q = new Quadro(), { joints } = skeleton(pose), c = Math.cos(giro), s = Math.sin(giro);
+  const q = new Quadro(LADO, MEIO, PE), { joints } = skeleton(pose), c = Math.cos(giro), s = Math.sin(giro);
   const J = Object.fromEntries(Object.entries(joints).map(([n, [x, y, z]]) => [n, [(x * c - y * s) * E + anda, (x * s + y * c) * E - sobe, z * E]]));
   const cima = vezes(soma(J.crown, vezes(J.neck, -1)), 1 / Math.hypot(...soma(J.crown, vezes(J.neck, -1))));
 

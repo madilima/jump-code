@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import java.util.ArrayDeque;
@@ -33,9 +34,11 @@ public class Jogo extends ApplicationAdapter {
     private Painel painel;
     private Cavaleiro cavaleiro;
     private Criaturas criaturas;
+    private Bichos bichos;
     private Retratos retratos;
     private final List<Cenario> cenarios = new ArrayList<>(); // um para cada mundo
     private TelaDoDuelo telaDoDuelo;
+    private TelaDaEscolha telaDaEscolha;
     private MapaDaTorre mapa;
 
     private final String comeco; // a fase em que o jogo começa, como "1-1"
@@ -44,6 +47,8 @@ public class Jogo extends ApplicationAdapter {
     protected Jogador jogador;
     protected Progresso progresso;
     protected Combate combate;
+    protected Companheiro companheiro; // null até o mundo 2
+    protected Bicho escolha; // o que está para ser escolhido, ou null com a janela fechada
     protected Desafios desafios;
     protected Duelo duelo; // null fora dos encontros com chefes
     private Duelo ultimo; // o que acabou de jogar o cavaleiro longe; o chefe ainda está sumindo
@@ -83,11 +88,13 @@ public class Jogo extends ApplicationAdapter {
         painel = new Painel(lote, branco);
         cavaleiro = new Cavaleiro();
         criaturas = new Criaturas();
+        bichos = new Bichos();
         retratos = new Retratos();
         espiral = new Texture("interface/portal.png");
         mundos = Torre.carregar();
         for (Torre t : mundos) cenarios.add(new Cenario(t, branco));
-        telaDoDuelo = new TelaDoDuelo(retratos, cavaleiro);
+        telaDoDuelo = new TelaDoDuelo(retratos, cavaleiro, bichos);
+        telaDaEscolha = new TelaDaEscolha(bichos);
         mapa = new MapaDaTorre(mundos, cenarios);
         desafios = new Desafios(new Random());
         Gdx.input.setInputProcessor(teclas);
@@ -97,6 +104,8 @@ public class Jogo extends ApplicationAdapter {
     private void reiniciar() {
         progresso = new Progresso(mundos);
         combate = new Combate(progresso);
+        companheiro = null;
+        escolha = null;
         depois.clear();
         duelo = null;
         ultimo = null;
@@ -122,6 +131,7 @@ public class Jogo extends ApplicationAdapter {
         jogador.y = yAnterior = t.chao(tela).y();
     }
 
+    /** Leva o jogador, e quem estiver com ele, para o começo de um mundo. */
     private void entrar(Torre t, Jogador novo) {
         torre = t;
         jogador = novo;
@@ -129,6 +139,7 @@ public class Jogo extends ApplicationAdapter {
         yAnterior = novo.y;
         passosAoChegar = passos;
         combate.entrar(t);
+        if (companheiro != null) companheiro.entrar(t, novo);
     }
 
     /** As teclas de andar e pular são lidas a cada passo da física; as outras chegam por aqui. */
@@ -145,6 +156,8 @@ public class Jogo extends ApplicationAdapter {
                     case Keys.ESCAPE -> duelo.voltar();
                     default -> { }
                 }
+            } else if (escolha != null) {
+                escolher(tecla);
             } else if (mapaAberto) {
                 switch (tecla) {
                     case Keys.UP, Keys.W -> mapa.mover(1);
@@ -159,6 +172,9 @@ public class Jogo extends ApplicationAdapter {
                     case Keys.M, Keys.TAB -> {
                         mapa.abrir(torre, jogador.tela());
                         mapaAberto = true;
+                    }
+                    case Keys.T -> {
+                        if (companheiro != null) escolha = companheiro.bicho;
                     }
                     case Keys.R -> {
                         if (venceu || confirmou(tecla, "R de novo recomeça do zero")) reiniciar();
@@ -191,6 +207,27 @@ public class Jogo extends ApplicationAdapter {
         }
     }
 
+    /** As teclas da janela em que se escolhe o companheiro. */
+    private void escolher(int tecla) {
+        switch (tecla) {
+            case Keys.LEFT, Keys.A -> escolha = Bicho.BIT;
+            case Keys.RIGHT, Keys.D -> escolha = Bicho.BYTE;
+            case Keys.ESCAPE, Keys.T -> {
+                if (companheiro != null) escolha = null;
+            }
+            case Keys.ENTER, Keys.NUMPAD_ENTER -> {
+                if (companheiro == null) {
+                    companheiro = new Companheiro(escolha, torre, jogador);
+                    avisar(escolha.nome + " vai com você", "T troca de companheiro");
+                } else {
+                    companheiro.trocar(escolha);
+                }
+                escolha = null;
+            }
+            default -> { }
+        }
+    }
+
     /** Como perder a subida inteira por um toque sem querer seria cruel, sair e recomeçar pedem a tecla duas vezes. */
     private boolean confirmou(int tecla, String pergunta) {
         boolean confirmada = tecla == teclaAConfirmar && relogio - avisoEm < AVISO_DURA;
@@ -217,17 +254,18 @@ public class Jogo extends ApplicationAdapter {
     public void render() {
         float delta = Gdx.graphics.getDeltaTime();
         relogio += delta;
-        if (travessia >= 0) {
-            atravessar(delta);
-        } else if (duelo != null) {
-            passarDuelo(delta);
-        } else if (!mapaAberto) {
+        if (travessia >= 0) atravessar(delta);
+        else if (duelo != null) passarDuelo(delta);
+        else if (!mapaAberto && companheiro == null && escolha == null && torre.mundo() > 1) escolha = Bicho.BIT;
+        if (!mapaAberto && escolha == null) {
             // Física em passo fixo: o pulo é igual em qualquer taxa de quadros.
             // O limite evita que uma travada longa vire uma avalanche de passos.
             sobra += Math.min(delta, 0.1f);
             while (sobra >= Jogador.PASSO) {
                 sobra -= Jogador.PASSO;
                 if (!venceu && duelo == null && travessia < 0) avancar();
+                // Num duelo, no portal e depois da bandeira só o companheiro ainda se mexe, até chegar perto.
+                else if (companheiro != null) companheiro.passo(jogador);
             }
         }
         desenhar();
@@ -238,6 +276,7 @@ public class Jogo extends ApplicationAdapter {
         yAnterior = jogador.y;
         jogador.passo(combate.segurar(lerEntrada(), jogador));
         combate.passo(jogador);
+        if (companheiro != null) companheiro.passo(jogador);
         passos++;
         observar();
         int chefe = progresso.chefeNoCaminho(jogador);
@@ -248,6 +287,8 @@ public class Jogo extends ApplicationAdapter {
             xAnterior = jogador.x;
             yAnterior = jogador.y;
             combate.parar();
+            if (companheiro != null && venceu) companheiro.alegrar();
+            if (companheiro != null && duelo != null) companheiro.assustar();
         }
     }
 
@@ -257,7 +298,10 @@ public class Jogo extends ApplicationAdapter {
         if (progresso.visitar(torre.mundo(), tela, lado)) {
             avisar(lado == 0 ? "Fase " + torre.nome(tela, 0) : "Sala secreta", cenario().nome(tela, lado));
         }
-        if (progresso.recolher(jogador)) avisar("Você achou um pergaminho", "Vale uma dica contra um chefe");
+        if (progresso.recolher(jogador)) {
+            avisar("Você achou um pergaminho", "Vale uma dica contra um chefe");
+            if (companheiro != null) companheiro.alegrar();
+        }
     }
 
     /** O covil de um chefe, ou null se ele é de outro mundo. */
@@ -297,6 +341,7 @@ public class Jogo extends ApplicationAdapter {
                 avisar("Caminho livre", duelo.chefe.nome + " saiu da frente");
             }
             premiar(duelo.qual);
+            if (companheiro != null) companheiro.alegrar();
         } else {
             jogador.arremessar(covil(duelo.qual));
             ultimo = duelo;
@@ -346,13 +391,16 @@ public class Jogo extends ApplicationAdapter {
             criaturas.inimigos(lote, combate, torre.mundo(), tela, t, relogio);
             desenharChefe(tela);
         }
+        if (companheiro != null) bichos.desenhar(lote, companheiro, t);
         desenharJogador(x, y);
         criaturas.efeitos(lote, combate, jogador, x, y, t, relogio);
         cenario().desenharNaFrente(lote, tela, lado, relogio);
         lote.end();
 
         painel.comecar();
-        if (duelo != null) telaDoDuelo.desenhar(painel, duelo, progresso, jogador, relogio);
+        Bicho junto = companheiro == null ? null : companheiro.bicho;
+        if (duelo != null) telaDoDuelo.desenhar(painel, duelo, progresso, jogador, junto, relogio);
+        else if (escolha != null) telaDaEscolha.desenhar(painel, escolha, companheiro == null, relogio);
         else desenharTexto();
         painel.acabar();
     }
@@ -362,6 +410,7 @@ public class Jogo extends ApplicationAdapter {
         Cenario c = cenarios.get(t.mundo() - 1);
         c.desenharAtras(lote, tela, lado, relogio);
         desenharObjetos(t);
+        if (t == torre && companheiro != null) bichos.desenhar(lote, companheiro, 1);
         if (t == torre && jogador.tela() == tela && jogador.lado() == lado) desenharJogador((float) jogador.x, (float) jogador.y);
         for (Torre.Covil covil : t.covis()) {
             if (lado == 0 && covil.tela() == tela && !progresso.venceu(covil.chefe())) {
@@ -438,7 +487,21 @@ public class Jogo extends ApplicationAdapter {
         lote.setColor(Color.WHITE);
     }
 
+    /** O "z" que sobe de quem pegou no sono. */
+    private void desenharSono() {
+        float x = (float) companheiro.x - jogador.lado() * Torre.LARGURA + companheiro.olhando * 6;
+        float y = Torre.ALTURA_TELA - (float) (companheiro.y - jogador.tela() * Torre.ALTURA_TELA) - 26;
+        for (int i = 0; i < 2; i++) {
+            float sobe = (relogio * 0.45f + i * 0.5f) % 1;
+            painel.opacidade(Math.min(1, Math.min(sobe * 5, (1 - sobe) * 3)));
+            float balanco = companheiro.olhando * 9 * sobe + MathUtils.sin(sobe * 9) * 2;
+            painel.texto("z", Math.round(x + balanco), Math.round(y - 20 * sobe), Painel.CLARO);
+        }
+        painel.opacidade(1);
+    }
+
     private void desenharTexto() {
+        if (companheiro != null && companheiro.dormindo()) desenharSono();
         if (venceu) {
             painel.caixa(0, 122, Painel.LARGURA, 116, Painel.SOMBRA);
             painel.centrado("Você chegou ao topo!", 0, Painel.LARGURA, 134, Painel.OURO, 3);
@@ -531,6 +594,7 @@ public class Jogo extends ApplicationAdapter {
         painel.dispose();
         cavaleiro.dispose();
         criaturas.dispose();
+        bichos.dispose();
         retratos.dispose();
         cenarios.forEach(Cenario::dispose);
         mapa.dispose();

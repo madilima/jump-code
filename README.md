@@ -2,6 +2,7 @@
 
 Plataforma vertical com pulo carregado, em Java 17 e libGDX. São três mundos de dez fases, uma por tela, de baixo
 para cima. Inimigos rondam as plataformas, e chefes guardam o caminho: quem quer passar resolve um problema de código.
+A partir do mundo 2, um gatinho ou um cachorro sobe junto.
 
 ## Mundo 1
 
@@ -47,6 +48,7 @@ Precisa do Java 17 ou mais novo. No Windows, use `gradlew.bat` no lugar de `./gr
 | J ou X | usa a espada |
 | K ou C | solta o poder que está na mão |
 | L ou V | troca de poder; os números de 1 a 4 escolhem um |
+| T | troca de companheiro, a partir do mundo 2 |
 | M ou TAB | abre e fecha o mapa |
 | R, duas vezes | recomeça do zero |
 | ESC, duas vezes | fecha o jogo |
@@ -86,6 +88,17 @@ cada chefe seguinte dá mais 1. Vencer um inimigo devolve 1, e vencer um chefe e
 | Gelo | Rainha Deadlock | 1 | uma lança que atravessa os inimigos, tira 1 e os congela; congelado, um golpe vale por dois |
 | Raio | Rei Recursivo | 2 | cai nos três inimigos mais próximos da tela e tira 2 de cada um |
 | Escudo | Hidra do Legado | 2 | por 6 segundos não há tranco, e quem encosta em você se machuca |
+
+## Companheiro
+
+| ![](arte/escolha.png) | ![](arte/companheiro.png) |
+|---|---|
+
+Na chegada ao mundo 2, escolha quem vai com você: Bit, o gatinho, ou Byte, o cachorro. Ele anda ao seu lado, corre até o
+lugar de onde você saltou e repete o seu pulo. Quem cai, cai junto. Ele se assusta com os chefes, comemora os acertos e
+dorme quando você fica parado.
+
+É só companhia: nenhum inimigo o acerta, e ele não muda nada na subida.
 
 ## Chefes, mapa e salas secretas
 
@@ -133,6 +146,8 @@ dá uma pista da entrada. Cada sala guarda um pergaminho, que vale uma dica cont
   um pergaminho. As letras minúsculas são os inimigos da tabela acima.
 - `src/main/java/torre/Combate.java`: a espada, os poderes, o tranco e a energia. O alcance e as durações ficam no topo.
 - `src/main/java/torre/Inimigo.java`: como cada inimigo se mexe e até onde vai. A letra e a vida ficam em `Especie.java`.
+- `src/main/java/torre/Companheiro.java`: como o companheiro segue o jogador. As distâncias e os tempos ficam no topo. Os
+  nomes ficam em `Bicho.java`.
 - `src/main/java/torre/Duelo.java`: as regras do encontro com um chefe, como o número de vidas.
 - `src/main/java/torre/Chefe.java`: nome, falas, lugar e quantos acertos derrubam cada chefe.
 - `src/main/java/torre/Cavaleiro.java`: qual desenho do personagem aparece em cada momento.
@@ -144,6 +159,9 @@ simples. Os testes cobram um chefe a cada três fases e que não dê para passar
 **Mais um inimigo:** escreva a letra dele no mapa da fase, em cima de uma plataforma se ele anda, ou no meio do caminho se
 ele voa. Os testes levam trancos em todo lugar que ele alcança e avisam se alguém pode ficar preso, se um tranco faz
 pular um chefe ou se ele chega perto demais do começo e do fim do mundo.
+
+**Mais um companheiro:** desenhe-o em `arte/companheiros.mjs`, acrescente-o em `Bicho.java` e abra espaço para ele em
+`TelaDaEscolha.java`, que hoje mostra dois lado a lado.
 
 **Mais uma sala secreta:** crie `2-4-direita.txt` ou `2-4-esquerda.txt`, por exemplo. A passagem fica onde a coluna da
 sala que encosta na fase não tem bloco. A pista do mapa é o campo `pista` do `cena.json` da sala.
@@ -178,6 +196,7 @@ Tudo é desenhado por scripts em `arte`, que precisam do Node, sem instalar mais
 |---|---|
 | `fase1-3.mjs`, `fase2-5-direita.mjs` e os outros `fase` | o cenário da fase ou da sala, em `cenario/1-3`, por exemplo |
 | `cavaleiro.mjs` | o personagem, com uma linha de quadros para cada ação |
+| `companheiros.mjs` | o gatinho e o cachorro, também com uma linha para cada ação |
 | `inimigos.mjs` | os inimigos, com uma cor para cada mundo, e onde cada quadro tem corpo |
 | `efeitos.mjs` | o corte da espada, os poderes, as faíscas e a fumaça |
 | `chefes.mjs`, `chefes-mundo2.mjs` e `chefes-mundo3.mjs` | os chefes de cada mundo |
@@ -187,15 +206,17 @@ Tudo é desenhado por scripts em `arte`, que precisam do Node, sem instalar mais
 Rodar `node arte/fase1-3.mjs`, por exemplo, pinta a fase 1-3 e grava as imagens e o `cena.json`, que lista as camadas de
 trás para a frente e diz o que se mexe. As cores ficam no topo de cada script. Os pincéis que todos usam ficam em
 `pincel.mjs`; os das árvores do mundo 2, em `mata.mjs`; os dos cristais, cogumelos e lanternas do mundo 3, em
-`encanto.mjs`; os do céu a pinceladas, em `ventania.mjs`; e os dos chefes, em `escultura.mjs`.
+`encanto.mjs`; os do céu a pinceladas, em `ventania.mjs`; os dos chefes, em `escultura.mjs`; e os do cavaleiro e dos
+companheiros, em `boneco.mjs`.
 
 Também dá para editar os PNGs e o `cena.json` à mão, mas aí não rode mais o script correspondente: ele grava por cima.
 
 Os scripts leem o mapa, mas a pintura não muda sozinha. Quem mexer no `.txt` de uma fase precisa rodar o script dela, e
 mover os objetos que ficaram fora do lugar. O teste avisa quando o mapa e a pintura deixam de combinar.
 
-No script do cavaleiro, o elmo é desenhado com letras em `ELMO` e as poses ficam na tabela `ACOES`. Uma ação nova, ou
-com outro número de quadros, precisa entrar também na lista `Acao` de `Cavaleiro.java`.
+No script do cavaleiro, o elmo é desenhado com letras em `ELMO` e as poses ficam na tabela `ACOES`. No dos companheiros, a
+cara é desenhada com letras em `cara`. Uma ação nova, ou com outro número de quadros, precisa entrar também na lista
+`Acao` de `Cavaleiro.java` ou de `Companheiro.java`.
 
 ## O que vem do pixelfx
 

@@ -184,6 +184,7 @@ final class Combate {
         golpe = -1;
         tiros.clear();
         figuras.clear();
+        inimigos.forEach(Inimigo::parar);
     }
 
     // ---- o que o jogador pede

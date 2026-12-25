@@ -15,10 +15,12 @@ final class TelaDoDuelo {
 
     private final Retratos retratos;
     private final Cavaleiro cavaleiro;
+    private final Bichos bichos;
 
-    TelaDoDuelo(Retratos retratos, Cavaleiro cavaleiro) {
+    TelaDoDuelo(Retratos retratos, Cavaleiro cavaleiro, Bichos bichos) {
         this.retratos = retratos;
         this.cavaleiro = cavaleiro;
+        this.bichos = bichos;
     }
 
     /** Quanto do chefe já se juntou, ou ainda não se espalhou, na cena. */
@@ -38,13 +40,14 @@ final class TelaDoDuelo {
         };
     }
 
-    void desenhar(Painel p, Duelo d, Progresso progresso, Jogador jogador, float relogio) {
+    /** companheiro: quem está com o jogador, ou null. */
+    void desenhar(Painel p, Duelo d, Progresso progresso, Jogador jogador, Bicho companheiro, float relogio) {
         switch (d.etapa) {
             case FALA -> fala(p, d.chefe, d.chefe.fala, d.tempo, true);
             case DESPEDIDA -> fala(p, d.chefe, d.chefe.despedida, d.tempo, false);
             case ARMA, PERGUNTA, ERRO, ACERTO -> {
                 p.caixa(0, 0, Painel.LARGURA, Painel.ALTURA, ESCURO);
-                lutadores(p, d, progresso, jogador, relogio);
+                lutadores(p, d, progresso, jogador, companheiro, relogio);
                 p.janela(X, Y, LARGURA, ALTURA);
                 if (d.etapa == Duelo.Etapa.ARMA) armas(p, d);
                 else problema(p, d, progresso);
@@ -62,7 +65,7 @@ final class TelaDoDuelo {
         if (espera && letras == texto.length() && tempo % 1 < 0.7f) p.texto("ENTER →", 398, y + 44, Painel.OURO);
     }
 
-    private void lutadores(Painel p, Duelo d, Progresso progresso, Jogador jogador, float relogio) {
+    private void lutadores(Painel p, Duelo d, Progresso progresso, Jogador jogador, Bicho companheiro, float relogio) {
         Chefe c = d.chefe;
         float x = (COLUNA - c.largura) / 2f, pes = 208;
         if (d.etapa == Duelo.Etapa.ERRO && d.tempo < 0.6f) pes -= Math.abs(MathUtils.sin(d.tempo * 21)) * 6; // ri
@@ -70,8 +73,14 @@ final class TelaDoDuelo {
         retratos.desenhar(p.lote, c, Math.round(x), Math.round(Painel.ALTURA - pes), c.golpes - d.golpes, relogio);
         p.centrado(c.nome, 0, COLUNA, 214, Color.valueOf(c.cor), 1);
 
-        p.caixa(18, 318, 40, 2, Painel.MOLDURA);
-        cavaleiro.desenhar(p.lote, jogador, 29, Painel.ALTURA - 318, relogio, -1);
+        p.caixa(companheiro == null ? 18 : 4, 318, companheiro == null ? 40 : 58, 2, Painel.MOLDURA);
+        cavaleiro.desenhar(p.lote, jogador, companheiro == null ? 29 : 37, Painel.ALTURA - 318, relogio, -1);
+        if (companheiro != null) {
+            Companheiro.Acao acao = d.etapa == Duelo.Etapa.ACERTO ? Companheiro.Acao.FELIZ
+                : d.etapa == Duelo.Etapa.ERRO && d.tempo < 1.5f ? Companheiro.Acao.SUSTO
+                : relogio % 3.4f < 0.15f ? Companheiro.Acao.PISCANDO : Companheiro.Acao.SENTADO;
+            bichos.posar(p.lote, companheiro, acao, relogio, 20, Painel.ALTURA - 318, 1);
+        }
         for (int i = 0; i < Duelo.VIDAS; i++) p.icone(i < d.vidas ? Icone.VIDA : Icone.VIDA_PERDIDA, 72 + 18 * i, 280);
         p.icone(progresso.dicas() > 0 ? Icone.PERGAMINHO : Icone.PERGAMINHO_VAZIO, 72, 302);
         p.texto(progresso.dicas() == 1 ? "1 dica" : progresso.dicas() + " dicas", 93, 304, Painel.FRACO);
