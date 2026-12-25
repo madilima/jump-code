@@ -253,7 +253,7 @@ const raios = new Tela(W, H).cada((x, y) => {
 
 const po = (n, semente) => ({ tipo: "particulas", soma: true, n, semente, area: [10, 40, 460, 310], vx: -2, vy: 3, balanco: [12, 5], tamanho: [1, 1], cores: ["ffd08a", "ffb060", "fff0c8"], pisca: 7, halo: 4, forca: 0.6 });
 const rodas = RODAS.map(({ nome, cx, cy, folha: [, q, meio] }) => ({ tipo: "quadros", arquivo: nome, quadros: q, colunas: Math.min(q, 8), porSegundo: 6, em: [[cx - meio, cy - meio, 0]] }));
-salvarCena(4, { ceu, nuvens, fundo, raios, blocos, pendulo, flamula, minutos: ponteiro(60, 60, 1.4), horas: ponteiro(48, 40, 2.2), ...Object.fromEntries(RODAS.map((r) => [r.nome, r.folha[0]])) }, {
+salvarCena(4, "Torre do Relógio", { ceu, nuvens, fundo, raios, blocos, pendulo, flamula, minutos: ponteiro(60, 60, 1.4), horas: ponteiro(48, 40, 2.2), ...Object.fromEntries(RODAS.map((r) => [r.nome, r.folha[0]])) }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "imagem", arquivo: "nuvens", corre: -4 },

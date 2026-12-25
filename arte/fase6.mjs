@@ -4,7 +4,7 @@
 
 import {
   H, Rng, TAU, Tela, W, alvenaria, clamp, degrau, fbm, folhaDeQuadros, hex, iluminar, lerp, mapa, massa, mix, noise, noise2, nuvem,
-  poligono, rampa, rand, relevo, rgba, rochas, salvarCena, smooth, tom,
+  pinheiro, poligono, rampa, rand, relevo, rgba, rochas, salvarCena, smooth, tom,
 } from "./pincel.mjs";
 
 const CEU = rampa("#5f55a8", "#6f60b2", "#816cbb", "#947ac3", "#a988ca", "#be96cd", "#d2a5cc", "#e4b5c9", "#f1c5c6", "#f9d5c8");
@@ -56,23 +56,12 @@ function serra(r, base, alto, larg, s, abre) {
 serra(LONGE, 214, 62, 50, 71, () => 0);
 serra(MEIO, 262, 96, 64, 81, (x) => 70 * Math.exp(-(((x - 250) / 110) ** 2)));
 // pinheirinhos na encosta
-/** Pinheiro de n saias, cada uma com neve em cima e sombra embaixo; lado diz de onde vem o luar. */
-function pinheiro(t, x, y, alto, larg, s, { lado = -1, neve = 0.5, bruma = 0 } = {}) {
-  const n = Math.max(3, Math.round(alto / 9)), pinta = (X, Y, c) => t.px(X, Y, bruma ? mix(c, hex("#c9a9d2"), bruma) : c);
-  for (let v = 0; v < 4 + alto / 16; v++) for (let u = -1; u <= 1; u++) pinta(x + u, y - 1 - v, tom(PINHO, 0.3));
-  for (let v = 0; v < alto; v++) {
-    const p = (v / alto) * n, i = Math.floor(p), f = p - i, w = (larg / 2) * ((i + 0.3 + 0.9 * f) / n) + 0.8 * noise(v / 1.3, s), Y = y - alto + v - Math.round(alto * 0.06);
-    for (let u = Math.ceil(-w); u <= w; u++) {
-      const q = u / (w + 0.5), farpa = rand(u, i, s) * 0.5, luar = 0.22 * q * lado;
-      if (f > 0.75 && farpa > 0.32) continue;
-      const branco = f + farpa * 0.7 - 0.3 * q * lado < neve * (0.7 + 0.5 * rand(i, s));
-      pinta(x + u, Y, branco ? tom(NEVE, 0.62 + luar + 0.24 * (0.4 - f)) : tom(PINHO, 0.62 - 0.42 * f + luar + 0.16 * (rand(u, v, s) - 0.5)));
-    }
-  }
-}
+/** Um pinheiro com neve, apagado pela bruma se estiver longe. */
+const nevado = (t, x, y, alto, larg, s, { lado = -1, bruma = 0 } = {}) =>
+  pinheiro((X, Y, k, neve) => t.px(X, Y, mix(tom(neve ? NEVE : PINHO, k), hex("#c9a9d2"), bruma)), x, y, alto, larg, s, { lado, neve: 0.5 });
 for (let i = 0; i < 90; i++) {
   const x = Math.round(rand(i, 91) * W), y = Math.round(246 + 0.62 * i), p = 0.4 + 0.6 * smooth(246, 300, y);
-  if (Math.abs(x - 236) > 170) pinheiro(serras, x, y, (18 + 14 * rand(i, 93)) * p, (11 + 5 * rand(i, 94)) * p, i, { bruma: 0.34 + 0.6 * smooth(256, 304, y), lado: x < 270 ? 1 : -1 });
+  if (Math.abs(x - 236) > 170) nevado(serras, x, y, (18 + 14 * rand(i, 93)) * p, (11 + 5 * rand(i, 94)) * p, i, { bruma: 0.34 + 0.6 * smooth(256, 304, y), lado: x < 270 ? 1 : -1 });
 }
 
 // ------------------------------------------------------------ 2. o castelo
@@ -143,8 +132,8 @@ for (const p of [[[236, 326], [304, 326], [292, 344], [284, 360], [252, 360], [2
 const pedras = new Tela(W, H);
 rochas(pedras, [0, 0, W, H], (x, y) => raiz.ler(x + 2 * noise(y / 5, 111), y), { semente: 112, pedra: ROCHA, tam: [14, 12], base: 0.34 });
 cola(pedras, 0.06);
-pinheiro(fundo, 466, 158, 74, 32, 121);
-pinheiro(fundo, 444, 158, 40, 20, 122);
+nevado(fundo, 466, 158, 74, 32, 121);
+nevado(fundo, 444, 158, 40, 20, 122);
 for (const [x, y, r] of LUZES) iluminar(fundo, x, y, r * 1.5, hex("#ff9a48"), 0.5, { base: 0.16 });
 // a névoa do vale apaga a base de tudo
 fundo.cada((x, y, c) => (c ? rgba(c, 1 - degrau(smooth(236, 340, y), 10, x, y)) : 0));
@@ -214,7 +203,7 @@ while (estrelas.length < 15) {
 }
 
 const flocos = (n, semente, tamanho, vy, vx) => ({ tipo: "particulas", n, semente, area: [0, -6, 480, 372], vx, vy, balanco: [9, 0], tamanho, cores: ["ffffff", "e6eaff", "cfd6f8"] });
-salvarCena(6, { ceu, ponto, estrela, cadente, nuvens, serras, mar, fundo, blocos }, {
+salvarCena(6, "Castelo na Neve", { ceu, ponto, estrela, cadente, nuvens, serras, mar, fundo, blocos }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "quadros", arquivo: "ponto", quadros: 6, porSegundo: 1.6, em: pontos },

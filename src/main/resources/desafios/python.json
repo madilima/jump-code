@@ -1,0 +1,145 @@
+[
+  {
+    "nivel": 1,
+    "pergunta": "Qual método calcula a média dos saltos?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "saltos = pd.Series([2, 4, 9])",
+      "print(saltos.____())  # 5.0"
+    ],
+    "respostas": ["mean"],
+    "dica": "É 'média' em inglês, com quatro letras.",
+    "explicacao": "mean() soma tudo e divide pela quantidade: 15 / 3 = 5.0. Já median() pegaria o valor do meio, 4.0.",
+    "prova": { "saida": "5.0" }
+  },
+  {
+    "nivel": 1,
+    "pergunta": "Duas alturas não foram anotadas. Jogue fora os valores vazios.",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "alturas = pd.Series([30, None, 12, None])",
+      "print(alturas.____().tolist())",
+      "# [30.0, 12.0]"
+    ],
+    "respostas": ["dropna"],
+    "dica": "Em inglês, 'largar' é drop. O pandas chama o vazio de NA.",
+    "explicacao": "dropna() devolve só o que tem valor. Se a ideia fosse trocar o vazio por um número, seria fillna().",
+    "prova": { "saida": "[30.0, 12.0]" }
+  },
+  {
+    "nivel": 1,
+    "pergunta": "O que aparece na tela?",
+    "codigo": [
+      "notas = [7, 8, 9, 10]",
+      "print(notas[1:3])"
+    ],
+    "respostas": ["[8, 9]"],
+    "dica": "A contagem começa no 0, e o fim da fatia fica de fora.",
+    "explicacao": "A fatia 1:3 pega as posições 1 e 2, porque a posição 3 fica de fora. O resultado é [8, 9].",
+    "prova": {}
+  },
+  {
+    "nivel": 2,
+    "pergunta": "Some o ouro de cada reino. Que método separa a tabela em grupos?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "df = pd.DataFrame({",
+      "    \"reino\": [\"gelo\", \"gelo\", \"sol\"],",
+      "    \"ouro\": [10, 20, 5],",
+      "})",
+      "print(df.____(\"reino\")[\"ouro\"].sum())",
+      "# gelo 30, sol 5"
+    ],
+    "respostas": ["groupby"],
+    "dica": "É o GROUP BY do SQL, tudo junto e em minúsculas.",
+    "explicacao": "groupby(\"reino\") separa as linhas por reino, [\"ouro\"] escolhe a coluna e sum() soma dentro de cada grupo.",
+    "prova": { "saida": "reino\ngelo    30\nsol      5\nName: ouro, dtype: int64" }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "Junte as tabelas sem perder nenhum cavaleiro, mesmo quem não tem escudo. Escudo sem dono fica de fora.",
+    "codigo": [
+      "# colunas: cavaleiros(id, nome)",
+      "#          escudos(id, cor)",
+      "tudo = cavaleiros.merge(",
+      "    escudos, on=\"id\", how=\"____\"",
+      ")"
+    ],
+    "respostas": ["left"],
+    "dica": "cavaleiros é a tabela da esquerda. Diga 'esquerda' em inglês.",
+    "explicacao": "how=\"left\" guarda todas as linhas da tabela da esquerda e põe NaN onde falta o escudo. O padrão é \"inner\", que só deixa quem tem par.",
+    "prova": {
+      "modelo": [
+        "import pandas as pd",
+        "cavaleiros = pd.DataFrame({'id': [1, 2, 3], 'nome': ['Ana', 'Rui', 'Lia']})",
+        "escudos = pd.DataFrame({'id': [1, 3, 9], 'cor': ['azul', 'ouro', 'cinza']})",
+        "@@",
+        "print(tudo.fillna('-').values.tolist())"
+      ],
+      "saida": "[[1, 'Ana', 'azul'], [2, 'Rui', '-'], [3, 'Lia', 'ouro']]"
+    }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "Qual reino aparece mais? Falta o método que conta quantas vezes cada valor aparece.",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "reinos = pd.Series([\"gelo\", \"sol\", \"gelo\"])",
+      "print(reinos.____().index[0])  # gelo"
+    ],
+    "respostas": ["value_counts"],
+    "dica": "Duas palavras em inglês com _ no meio: 'valor' e 'contagens'.",
+    "explicacao": "value_counts() conta cada valor e já põe o mais comum primeiro. Por isso index[0] é o campeão.",
+    "prova": { "saida": "gelo" }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "A tabela diz quanto o cavaleiro subiu por dia. Falta o total acumulado até cada dia.",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "df = pd.DataFrame({\"subiu\": [3, 4, 5]})",
+      "df[\"total\"] = df[\"subiu\"].____()",
+      "print(df[\"total\"].tolist())  # [3, 7, 12]"
+    ],
+    "respostas": ["cumsum"],
+    "dica": "Seis letras: o começo de 'cumulative' com 'sum'.",
+    "explicacao": "cumsum() é a soma acumulada: 3, depois 3 + 4 = 7, depois 7 + 5 = 12.",
+    "prova": { "saida": "[3, 7, 12]" }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "Os dados vieram em listas dentro de listas. Complete a função que soma tudo.",
+    "codigo": [
+      "def soma(x):",
+      "    if not isinstance(x, list):",
+      "        return x",
+      "    return sum(____ for i in x)",
+      "",
+      "print(soma([1, [2, [3, 4]]]))  # 10"
+    ],
+    "respostas": ["soma(i)"],
+    "dica": "Cada i pode ser um número ou outra lista. Quem sabe somar os dois casos?",
+    "explicacao": "A função chama a si mesma para cada item. Quando o item é um número, ela só o devolve: é o caso base.",
+    "prova": { "saida": "10" }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "O que aparece na tela?",
+    "codigo": [
+      "import numpy as np",
+      "",
+      "m = np.array([[1, 2, 3],",
+      "              [4, 5, 6]])",
+      "print(m.sum(axis=0))"
+    ],
+    "respostas": ["[5 7 9]"],
+    "dica": "axis=0 desce pelas linhas: sobra um número para cada coluna.",
+    "explicacao": "axis=0 soma cada coluna: 1 + 4, 2 + 5 e 3 + 6. Com axis=1, somaria cada linha e daria [6 15].",
+    "prova": {}
+  }
+]

@@ -133,6 +133,24 @@ export function lamina(pinta, x, y, ang, comp, larg, curva, t) {
   }
 }
 
+/**
+ * Pinheiro de pé em (x, y), em saias sobrepostas, claras em cima. lado diz de onde vem a luz (-1 da esquerda, 1 da
+ * direita) e neve, de 0 a 1, quanto de cada saia está coberto. pinta(x, y, tom, nevado).
+ */
+export function pinheiro(pinta, x, y, alto, larg, s, { lado = -1, neve = 0 } = {}) {
+  const n = Math.max(3, Math.round(alto / 9));
+  for (let v = 0; v < 4 + alto / 16; v++) for (let u = -1; u <= 1; u++) pinta(x + u, y - 1 - v, 0.3, false);
+  for (let v = 0; v < alto; v++) {
+    const p = (v / alto) * n, i = Math.floor(p), f = p - i, w = (larg / 2) * ((i + 0.3 + 0.9 * f) / n) + 0.8 * noise(v / 1.3, s), Y = y - alto + v - Math.round(alto * 0.06);
+    for (let u = Math.ceil(-w); u <= w; u++) {
+      const q = u / (w + 0.5), farpa = rand(u, i, s) * 0.5, luz = 0.22 * q * lado;
+      if (f > 0.75 && farpa > 0.32) continue;
+      const nevado = f + farpa * 0.7 - 0.3 * q * lado < neve * (0.7 + 0.5 * rand(i, s));
+      pinta(x + u, Y, nevado ? 0.62 + luz + 0.24 * (0.4 - f) : 0.62 - 0.42 * f + luz + 0.16 * (rand(u, v, s) - 0.5), nevado);
+    }
+  }
+}
+
 // ---------------------------------------------------------------- pedra
 
 /**
@@ -338,7 +356,7 @@ export function desenho(t, linhas, cores, x, y, espelho = false) {
 
 // ---------------------------------------------------------------- a tela do jogo
 
-/** O mapa da tela n: a função devolvida diz se o pixel (x, y) da imagem cai num bloco sólido. */
+/** O mapa da tela n, como 3 ou "2-direita": a função devolvida diz se o pixel (x, y) da imagem cai num bloco sólido. */
 export function mapa(n) {
   const linhas = readFileSync(join(RECURSOS, `mapas/tela${n}.txt`), "utf8").split("\n").filter((l) => l.trim());
   return (x, y) => linhas[Math.floor(clamp(y, 0, H - 1) / BLOCO)][Math.floor(clamp(x, 0, W - 1) / BLOCO)] === "#";
@@ -470,14 +488,15 @@ const halo = () => new Tela(128, 128).cada((x, y) => {
 });
 
 /**
- * Grava as imagens da tela n e a lista de camadas que o jogo lê (ver Pintura.java). Com um nome de arquivo na linha
- * de comando, grava também uma prévia com as imagens paradas, uma sobre a outra.
+ * Grava as imagens da tela n, o nome do lugar e a lista de camadas que o jogo lê (ver Pintura.java). Uma sala secreta
+ * leva também uma pista, que o mapa mostra enquanto ninguém a encontra. Com um nome de arquivo na linha de comando,
+ * grava uma prévia com as imagens paradas, uma sobre a outra.
  */
-export function salvarCena(n, imagens, { atras, frente }) {
+export function salvarCena(n, nome, imagens, { pista, atras, frente }) {
   const pasta = join(RECURSOS, `cenario/tela${n}`), lista = (camadas) => camadas.map((c) => `    ${JSON.stringify(c)}`).join(",\n");
-  for (const [nome, t] of Object.entries(imagens)) t.salvar(join(pasta, `${nome}.png`));
+  for (const [arquivo, t] of Object.entries(imagens)) t.salvar(join(pasta, `${arquivo}.png`));
   halo().salvar(join(pasta, "../halo.png"));
-  writeFileSync(join(pasta, "cena.json"), `{\n  "atras": [\n${lista(atras)}\n  ],\n  "frente": [\n${lista(frente)}\n  ]\n}\n`);
+  writeFileSync(join(pasta, "cena.json"), `{\n  "nome": ${JSON.stringify(nome)},\n${pista ? `  "pista": ${JSON.stringify(pista)},\n` : ""}  "atras": [\n${lista(atras)}\n  ],\n  "frente": [\n${lista(frente)}\n  ]\n}\n`);
   if (!process.argv[2]) return;
   const previa = new Tela(W, H);
   for (const c of [...atras, ...frente]) if (c.tipo === "imagem" && !c.soma) previa.colar(imagens[c.arquivo], c.x ?? 0, c.y ?? 0);

@@ -15,9 +15,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * O cenário pintado de uma tela. O arquivo cenario/telaN/cena.json lista as camadas, de trás para a frente, e diz
- * como cada uma se mexe. Ele e as imagens são gravados pelos scripts da pasta arte. As medidas são em pixels da
- * tela e, como num programa de desenho, y cresce para baixo.
+ * O cenário pintado de uma tela. O arquivo cenario/telaN/cena.json dá o nome do lugar, lista as camadas, de trás para
+ * a frente, e diz como cada uma se mexe. Ele e as imagens são gravados pelos scripts da pasta arte. As medidas são em
+ * pixels da tela e, como num programa de desenho, y cresce para baixo.
  */
 final class Pintura {
     private static final int ALTURA = Torre.ALTURA_TELA, LARGURA = Torre.LARGURA;
@@ -29,19 +29,23 @@ final class Pintura {
     private final Texture branco;
     private final Map<String, Texture> imagens = new HashMap<>();
     private final List<Camada> atras, frente;
+    /** Como o lugar se chama no mapa e, nas salas secretas, uma pista de onde fica a entrada. */
+    final String nome, pista;
 
-    static boolean existe(int tela) {
+    static boolean existe(String tela) {
         return cena(tela).exists();
     }
 
-    private static FileHandle cena(int tela) {
-        return Gdx.files.internal("cenario/tela" + (tela + 1) + "/cena.json");
+    private static FileHandle cena(String tela) {
+        return Gdx.files.internal("cenario/" + tela + "/cena.json");
     }
 
-    Pintura(int tela, Texture branco) {
+    Pintura(String tela, Texture branco) {
         this.branco = branco;
         JsonValue cena = new JsonReader().parse(cena(tela));
-        String pasta = "cenario/tela" + (tela + 1) + "/";
+        String pasta = "cenario/" + tela + "/";
+        nome = cena.getString("nome");
+        pista = cena.getString("pista", "");
         atras = camadas(cena.get("atras"), pasta);
         frente = camadas(cena.get("frente"), pasta);
     }

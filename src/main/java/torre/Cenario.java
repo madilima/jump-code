@@ -16,46 +16,64 @@ final class Cenario {
 
     private final Torre torre;
     private final Texture branco;
-    private final Pintura[] pinturas; // null onde ainda não há pintura
+    private final Pintura[][] pinturas; // [fase][lado + 1]; null onde ainda não há pintura
     private final Matrix4 lugar = new Matrix4();
 
     Cenario(Torre torre, Texture branco) {
         this.torre = torre;
         this.branco = branco;
-        pinturas = new Pintura[torre.telas()];
-        for (int i = 0; i < pinturas.length; i++) if (Pintura.existe(i)) pinturas[i] = new Pintura(i, branco);
+        pinturas = new Pintura[torre.telas()][3];
+        for (int tela = 0; tela < torre.telas(); tela++) {
+            for (int lado = -1; lado <= 1; lado++) {
+                String nome = Torre.nome(tela, lado);
+                if (torre.existe(tela, lado) && Pintura.existe(nome)) pinturas[tela][lado + 1] = new Pintura(nome, branco);
+            }
+        }
     }
 
-    void desenharAtras(SpriteBatch lote, int tela, float tempo) {
-        if (pinturas[tela] == null) {
-            desenharSimples(lote, tela);
+    void desenharAtras(SpriteBatch lote, int tela, int lado, float tempo) {
+        Pintura pintura = pinturas[tela][lado + 1];
+        if (pintura == null) {
+            desenharSimples(lote, tela, lado);
             return;
         }
-        irPara(lote, tela);
-        pinturas[tela].desenharAtras(lote, tempo);
-        irPara(lote, 0);
+        irPara(lote, tela, lado);
+        pintura.desenharAtras(lote, tempo);
+        irPara(lote, 0, 0);
     }
 
-    void desenharNaFrente(SpriteBatch lote, int tela, float tempo) {
-        if (pinturas[tela] == null) return;
-        irPara(lote, tela);
-        pinturas[tela].desenharNaFrente(lote, tempo);
-        irPara(lote, 0);
+    void desenharNaFrente(SpriteBatch lote, int tela, int lado, float tempo) {
+        Pintura pintura = pinturas[tela][lado + 1];
+        if (pintura == null) return;
+        irPara(lote, tela, lado);
+        pintura.desenharNaFrente(lote, tempo);
+        irPara(lote, 0, 0);
     }
 
-    /** Cada pintura desenha como se fosse a primeira tela; aqui ela é levada para a altura certa. */
-    private void irPara(SpriteBatch lote, int tela) {
-        lote.setTransformMatrix(lugar.setToTranslation(0, tela * Torre.ALTURA_TELA, 0));
+    String nome(int tela, int lado) {
+        Pintura pintura = pinturas[tela][lado + 1];
+        return pintura != null ? pintura.nome : "Ainda sem pintura";
     }
 
-    private void desenharSimples(SpriteBatch lote, int tela) {
-        int altura = Torre.ALTURA_TELA / FAIXAS;
+    /** Uma pista de onde fica a entrada de uma sala secreta. */
+    String pista(int tela, int lado) {
+        Pintura pintura = pinturas[tela][lado + 1];
+        return pintura != null ? pintura.pista : "";
+    }
+
+    /** Cada pintura desenha como se fosse a primeira fase; aqui ela é levada para o lugar certo. */
+    private void irPara(SpriteBatch lote, int tela, int lado) {
+        lote.setTransformMatrix(lugar.setToTranslation(lado * Torre.LARGURA, tela * Torre.ALTURA_TELA, 0));
+    }
+
+    private void desenharSimples(SpriteBatch lote, int tela, int lado) {
+        int altura = Torre.ALTURA_TELA / FAIXAS, c0 = lado * Torre.COLUNAS;
         for (int i = 0; i < FAIXAS; i++) {
             lote.setColor(CEU_BAIXO.cpy().lerp(CEU_ALTO, i / (FAIXAS - 1f)));
-            lote.draw(branco, 0, tela * Torre.ALTURA_TELA + i * altura, Torre.LARGURA, altura);
+            lote.draw(branco, lado * Torre.LARGURA, tela * Torre.ALTURA_TELA + i * altura, Torre.LARGURA, altura);
         }
         for (int l = tela * Torre.LINHAS; l < (tela + 1) * Torre.LINHAS; l++) {
-            for (int c = 0; c < Torre.COLUNAS; c++) if (torre.solido(c, l)) bloco(lote, c, l);
+            for (int c = c0; c < c0 + Torre.COLUNAS; c++) if (torre.solido(c, l)) bloco(lote, c, l);
         }
         lote.setColor(Color.WHITE);
     }
@@ -81,6 +99,6 @@ final class Cenario {
     }
 
     void dispose() {
-        for (Pintura p : pinturas) if (p != null) p.dispose();
+        for (Pintura[] andar : pinturas) for (Pintura p : andar) if (p != null) p.dispose();
     }
 }

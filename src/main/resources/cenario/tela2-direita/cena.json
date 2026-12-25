@@ -1,0 +1,16 @@
+{
+  "nome": "Clareira da Espada",
+  "pista": "Na estufa, a janela quebrada da direita não dá para o lado de fora.",
+  "atras": [
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"raios","soma":true,"pulso":[0.6,1,9]},
+    {"tipo":"quadros","arquivo":"brilho","quadros":12,"porSegundo":7,"em":[[232,160,0],[226,150,0.9]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"quadros","arquivo":"borboleta","quadros":4,"porSegundo":9,"em":[[150,250,0],[330,232,1.4]],"voo":{"x":60,"y":-40,"dura":11,"pausa":0.01,"balanco":13}},
+    {"tipo":"particulas","soma":true,"n":34,"semente":3,"area":[90,20,300,280],"vx":2,"vy":4,"balanco":[12,6],"tamanho":[1,2],"cores":["f9ffb8","e8ff8c","fff6c0"],"pisca":5,"halo":5,"forca":0.8}
+  ],
+  "frente": [
+    {"tipo":"imagem","arquivo":"frente"},
+    {"tipo":"particulas","n":7,"semente":60,"area":[0,-10,480,320],"vx":7,"vy":16,"balanco":[16,0],"tamanho":[2,2],"cores":["8cc255","b9d96c","5f9a48"]}
+  ]
+}

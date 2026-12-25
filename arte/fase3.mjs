@@ -262,7 +262,7 @@ const raios = new Tela(W, H).cada((x, y) => {
 });
 
 const cinza = (n, semente) => ({ tipo: "particulas", soma: true, n, semente, area: [0, 30, 480, 320], vx: -3, vy: -7, balanco: [10, 5], tamanho: [1, 2], cores: ["ffc65a", "ff9c3a", "ffe6a8"], pisca: 5, halo: 5, forca: 0.75 });
-salvarCena(3, { ceu, nuvens, dragao, fundo, raios, blocos, chama }, {
+salvarCena(3, "Catedral do Dragão", { ceu, nuvens, dragao, fundo, raios, blocos, chama }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "imagem", arquivo: "nuvens", corre: -3 },

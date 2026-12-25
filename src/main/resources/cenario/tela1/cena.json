@@ -1,4 +1,5 @@
 {
+  "nome": "Floresta em Ruínas",
   "atras": [
     {"tipo":"imagem","arquivo":"fundo"},
     {"tipo":"imagem","arquivo":"raios","soma":true,"pulso":[0.6,1,12]},

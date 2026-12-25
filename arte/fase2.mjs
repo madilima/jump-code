@@ -15,7 +15,7 @@ const LAJE = rampa("#0b2c1d", "#14452a", "#275f39", "#437a49", "#6a9a5a", "#93b8
 const FOLHA = rampa("#021f19", "#043329", "#074a3a", "#0a6150", "#0f7864", "#189076", "#2fae84", "#62cf93", "#a5eda4");
 const MUSGO = rampa("#0a2c16", "#14451c", "#236326", "#3a8430", "#5ca83c", "#86cb4b", "#b4ea66", "#dcfb95");
 
-const solido = mapa(2), chao = massa(solido, { semente: 21, desce: 5, come: 3 });
+const solido = mapa(2), chao = massa(solido, { semente: 21, desce: 3, come: 3 });
 
 // ------------------------------------------------------------ 1. a mata do lado de fora
 // Troncos chapados, um atrás do outro: quanto mais perto, mais escuros.
@@ -45,7 +45,8 @@ for (let y = 0; y < H; y++)
     else if (naJanela(x - 3, y) || naJanela(x + 3, y) || naJanela(x, y + 3)) fundo.px(x, y, tom(PAREDE, 0.72 + 0.1 * noise2(x / 3, y / 3, 43) - (naJanela(x + 1, y) || naJanela(x - 1, y) || naJanela(x, y + 1) ? 0.4 : 0)));
     else if (naJanela(x, y - 3)) fundo.px(x, y, tom(PAREDE, 0.66));
   }
-// a grade enferrujada, com pedaços faltando
+// a grade enferrujada, com pedaços faltando; na janela da direita, alguém abriu passagem
+const rombo = (x, y) => x > 454 + 5 * noise(y / 4, 46) && y > 184 + 4 * noise(x / 3, 47) && y < 230;
 JANELAS.forEach(([cx, cy, rx, ry, yb], j) => {
   const passo = 11, x0 = Math.round(cx - rx), y0 = Math.round(cy - ry);
   for (let y = y0; y < yb; y++)
@@ -54,9 +55,12 @@ JANELAS.forEach(([cx, cy, rx, ry, yb], j) => {
       const u = x - x0, v = y - y0, gx = Math.floor(u / passo), gy = Math.floor(v / passo), meio = Math.abs((x - cx) / rx);
       const some = 0.4 + 0.42 * meio + 0.14 * smooth(0.45, 1, (y - y0) / (yb - y0));
       const barra = (u % passo === passo - 1 && rand(gx, Math.floor((v + 5) / passo), 50 + j) < some) || (v % passo === passo - 1 && rand(Math.floor((u + 5) / passo), gy, 60 + j) < some);
-      if (barra) fundo.px(x, y, tom(PAREDE, 0.3 + 0.12 * noise2(x / 4, y / 4, 45)));
+      if (barra && !rombo(x, y)) fundo.px(x, y, tom(PAREDE, 0.3 + 0.12 * noise2(x / 4, y / 4, 45)));
     }
 });
+for (const [x, y, dx, dy, n] of [[458, 182, 0.5, 1, 9], [469, 180, -0.35, 1, 12], [477, 182, 0.3, 1, 7], [450, 194, 1, 0.45, 8], [449, 206, 1, -0.3, 10], [451, 218, 1, 0.6, 7]])
+  for (let k = 0; k < n; k++) fundo.px(x + dx * k + (k > n * 0.6 ? dx * 0.8 : 0), y + dy * k, tom(PAREDE, 0.34));
+for (let y = 184; y < 229; y++) for (let x = 452; x < W; x++) if (naJanela(x, y)) fundo.tinge(x, y, hex("#f4ffb0"), degrau(0.75 * Math.exp(-(((x - 484) / 20) ** 2) - ((y - 208) / 20) ** 2), 6, x, y));
 // o clarão que vaza pelas janelas
 for (const [cx, cy, rx, , yb] of JANELAS) iluminar(fundo, cx, (cy + yb) / 2, rx * 2.5, hex("#6fe04e"), 0.4, { base: 0.18, pode: (x, y) => !naJanela(x, y) });
 
@@ -190,13 +194,14 @@ const raios = new Tela(W, H).cada((x, y) => {
 });
 
 const poeira = (n, semente) => ({ tipo: "particulas", soma: true, n, semente, area: [10, 20, 460, 330], vx: 2, vy: -5, balanco: [14, 6], tamanho: [1, 2], cores: ["c8ff8a", "8df06a", "e8ffc0"], pisca: 6, halo: 6, forca: 0.8 });
-salvarCena(2, { fundo, raios, blocos, vasos, frente }, {
+salvarCena(2, "Estufa Abandonada", { fundo, raios, blocos, vasos, frente }, {
   atras: [
     { tipo: "imagem", arquivo: "fundo" },
     { tipo: "imagem", arquivo: "raios", soma: true, pulso: [0.55, 1, 11] },
     { tipo: "quadros", arquivo: "vasos", quadros: FASES, porSegundo: 5, em: [[348, 58, 0], [372, 58, 1.1], [410, 82, 2.3]] },
     { tipo: "imagem", arquivo: "blocos" },
     poeira(26, 0),
+    { tipo: "particulas", soma: true, n: 5, semente: 80, area: [436, 184, 44, 42], vx: -5, vy: -2, balanco: [5, 5], tamanho: [1, 2], cores: ["fff6b0", "e8ffc0"], pisca: 3, halo: 6, forca: 0.9 },
   ],
   frente: [
     { tipo: "imagem", arquivo: "frente" },

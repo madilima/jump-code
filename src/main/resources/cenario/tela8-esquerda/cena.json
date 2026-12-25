@@ -1,0 +1,17 @@
+{
+  "nome": "Cabine do Capitão",
+  "pista": "Quem embarca no navio pode bater à porta do capitão.",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"nuvens","corre":-9},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"luzes","cor":"ffab52","forca":0.3,"treme":0.2,"em":[[212,83,62],[412,57,62],[350,181,62],[243,308,26]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"quadros","arquivo":"gato","quadros":6,"porSegundo":2.4,"em":[[96,227,0]]},
+    {"tipo":"quadros","arquivo":"zzz","quadros":12,"porSegundo":4,"em":[[118,212,0]]},
+    {"tipo":"particulas","soma":true,"n":24,"semente":5,"area":[40,40,300,270],"vx":2,"vy":2,"balanco":[9,6],"tamanho":[1,1],"cores":["ffd9a6","ffb98a"],"pisca":6,"forca":0.6}
+  ],
+  "frente": [
+
+  ]
+}

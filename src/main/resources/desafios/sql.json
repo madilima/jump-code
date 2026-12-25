@@ -1,0 +1,154 @@
+[
+  {
+    "nivel": 1,
+    "pergunta": "Mostre só os baús com mais de 10 moedas. Que palavra falta?",
+    "codigo": [
+      "SELECT sala, moedas",
+      "FROM baus",
+      "____ moedas > 10;"
+    ],
+    "respostas": ["WHERE"],
+    "dica": "Em inglês, quer dizer 'onde'.",
+    "explicacao": "WHERE filtra as linhas: só ficam aquelas em que a condição é verdadeira.",
+    "prova": {
+      "modelo": ["CREATE TABLE baus(sala TEXT, moedas INT);", "INSERT INTO baus VALUES ('cripta', 4), ('torre', 25), ('forja', 12);", "@@"],
+      "saida": "torre|25\nforja|12"
+    }
+  },
+  {
+    "nivel": 1,
+    "pergunta": "Liste as torres da mais alta para a mais baixa.",
+    "codigo": [
+      "SELECT nome, altura",
+      "FROM torres",
+      "ORDER BY altura ____;"
+    ],
+    "respostas": ["DESC"],
+    "dica": "É a abreviação de 'descendente', em inglês.",
+    "explicacao": "ORDER BY coloca do menor para o maior (ASC). DESC inverte a ordem.",
+    "prova": {
+      "modelo": ["CREATE TABLE torres(nome TEXT, altura INT);", "INSERT INTO torres VALUES ('sul', 40), ('norte', 90), ('leste', 65);", "@@"],
+      "saida": "norte|90\nleste|65\nsul|40"
+    }
+  },
+  {
+    "nivel": 1,
+    "pergunta": "Encontre quem está sem espada. NULL quer dizer 'sem valor'.",
+    "codigo": [
+      "SELECT nome",
+      "FROM cavaleiros",
+      "WHERE espada ____ NULL;"
+    ],
+    "respostas": ["IS", "IS NOT DISTINCT FROM"],
+    "dica": "Com NULL, o sinal de igual não funciona. Use o verbo 'ser' em inglês.",
+    "explicacao": "Nada é igual a NULL, nem outro NULL, e por isso = NULL nunca encontra ninguém. O teste certo é IS NULL.",
+    "prova": {
+      "modelo": ["CREATE TABLE cavaleiros(nome TEXT, espada TEXT);", "INSERT INTO cavaleiros VALUES ('Ana', 'longa'), ('Rui', NULL), ('Lia', NULL);", "@@"],
+      "saida": "Rui\nLia"
+    }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "Quantos castelos há em cada reino?",
+    "codigo": [
+      "SELECT reino, COUNT(*) AS castelos",
+      "FROM mapa",
+      "____ reino;"
+    ],
+    "respostas": ["GROUP BY"],
+    "dica": "São duas palavras: junte as linhas em grupos, um por reino.",
+    "explicacao": "GROUP BY junta as linhas do mesmo reino, e COUNT(*) conta quantas há em cada grupo.",
+    "prova": {
+      "modelo": ["CREATE TABLE mapa(castelo TEXT, reino TEXT);", "INSERT INTO mapa VALUES ('a', 'gelo'), ('b', 'sol'), ('c', 'gelo'), ('d', 'gelo');", "@@"],
+      "saida": "gelo|3\nsol|1"
+    }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "Agora fique só com os reinos que têm mais de 2 castelos.",
+    "codigo": [
+      "SELECT reino, COUNT(*) AS castelos",
+      "FROM mapa",
+      "GROUP BY reino",
+      "____ COUNT(*) > 2;"
+    ],
+    "respostas": ["HAVING"],
+    "dica": "Não é WHERE: ele filtra as linhas antes de os grupos existirem.",
+    "explicacao": "HAVING filtra os grupos já contados. WHERE vem antes do GROUP BY e só enxerga linhas soltas.",
+    "prova": {
+      "modelo": ["CREATE TABLE mapa(castelo TEXT, reino TEXT);", "INSERT INTO mapa VALUES ('a', 'gelo'), ('b', 'sol'), ('c', 'gelo'), ('d', 'gelo');", "@@"],
+      "saida": "gelo|3"
+    }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "Liste todos os cavaleiros, mesmo quem não tem cavalo. Cavalo sem dono fica de fora.",
+    "codigo": [
+      "SELECT c.nome, h.nome",
+      "FROM cavaleiros c",
+      "____ cavalos h ON h.dono = c.id;"
+    ],
+    "respostas": ["LEFT JOIN", "LEFT OUTER JOIN"],
+    "dica": "É um JOIN que guarda tudo o que está na tabela da esquerda.",
+    "explicacao": "LEFT JOIN mantém todas as linhas da primeira tabela e põe NULL onde não há par. Um JOIN comum esconderia quem não tem cavalo.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE cavaleiros(id INT, nome TEXT);",
+        "CREATE TABLE cavalos(nome TEXT, dono INT);",
+        "INSERT INTO cavaleiros VALUES (1, 'Ana'), (2, 'Rui'), (3, 'Lia');",
+        "INSERT INTO cavalos VALUES ('Trovão', 1), ('Brisa', 3), ('Fumaça', NULL);",
+        "@@"
+      ],
+      "saida": "Ana|Trovão\nRui|\nLia|Brisa"
+    }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "Esta consulta lê a si mesma para contar os degraus. Que palavra avisa isso ao banco?",
+    "codigo": [
+      "WITH ____ degraus(n) AS (",
+      "  SELECT 1",
+      "  UNION ALL",
+      "  SELECT n + 1 FROM degraus WHERE n < 5",
+      ")",
+      "SELECT SUM(n) FROM degraus;  -- 15"
+    ],
+    "respostas": ["RECURSIVE"],
+    "dica": "Olhe o nome do rei e passe para o inglês.",
+    "explicacao": "WITH RECURSIVE começa pelo primeiro SELECT e repete o segundo até não vir linha nova. O WHERE é o caso base.",
+    "prova": { "saida": "15" }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "Que número esta consulta devolve?",
+    "codigo": [
+      "WITH RECURSIVE d(n) AS (",
+      "  SELECT 1",
+      "  UNION ALL",
+      "  SELECT n * 2 FROM d WHERE n < 10",
+      ")",
+      "SELECT MAX(n) FROM d;"
+    ],
+    "respostas": ["16"],
+    "dica": "Escreva as linhas: 1, 2, 4... e veja qual é a última que passa no WHERE.",
+    "explicacao": "As linhas são 1, 2, 4, 8 e 16. O 8 ainda é menor que 10 e gera o 16. O 16 já não passa no WHERE, e tudo para.",
+    "prova": {}
+  },
+  {
+    "nivel": 3,
+    "pergunta": "Quanto o cavaleiro subiu desde o dia anterior? Falta a função que lê a linha de trás.",
+    "codigo": [
+      "SELECT dia,",
+      "       altura - ____(altura)",
+      "         OVER (ORDER BY dia) AS subiu",
+      "FROM diario;"
+    ],
+    "respostas": ["LAG"],
+    "dica": "Três letras. O contrário dela é LEAD, que lê a linha da frente.",
+    "explicacao": "LAG(altura) traz a altura da linha anterior, na ordem do OVER. No primeiro dia não há linha antes, e o resultado é NULL.",
+    "prova": {
+      "modelo": ["CREATE TABLE diario(dia INT, altura INT);", "INSERT INTO diario VALUES (1, 30), (2, 42), (3, 50);", "@@"],
+      "saida": "1|\n2|12\n3|8"
+    }
+  }
+]

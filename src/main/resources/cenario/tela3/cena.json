@@ -1,4 +1,5 @@
 {
+  "nome": "Catedral do Dragão",
   "atras": [
     {"tipo":"imagem","arquivo":"ceu"},
     {"tipo":"imagem","arquivo":"nuvens","corre":-3},

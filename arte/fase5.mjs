@@ -67,6 +67,14 @@ for (const p of [
   [[232, 94], [272, 94], [264, 118], [257, 130], [251, 142], [246, 126], [240, 116]],
 ]) poligono(sombra, p, 1);
 rochas(fundo, [0, 0, W, H], (x, y) => sombra.ler(x + 2 * noise(y / 5, 101), y), { semente: 102, pedra: VAO, tam: [15, 12], base: 0.56, luz: (x, y) => -0.1 * noise2(x / 40, y / 40, 103) });
+// a boca de uma gruta atrás da cachoeira, com uma luz rosada no fim
+const GRUTA = rampa("#140f26", "#231737", "#3d2148", "#6a3560", "#a85a80", "#e08fa6", "#ffc9cc");
+for (let y = 284; y < 325; y++)
+  for (let x = 446; x < W; x++) {
+    const d = Math.hypot((x - 486) / (31 + 3 * noise(y / 5, 104)), (y - 326) / (37 + 3 * noise(x / 4, 105)));
+    if (d < 1) fundo.px(x, y, tom(GRUTA, degrau(clamp(0.96 - 0.98 * Math.hypot((x - 484) / 27, (y - 312) / 30)), 9, x, y)));
+    else if (d < 1.12) fundo.px(x, y, tom(VAO, y < 300 ? 0.9 : 0.1));
+  }
 // raízes penduradas
 const RR = new Rng(111);
 for (let i = 0; i < 90; i++) {
@@ -197,7 +205,7 @@ const ave = folhaDeQuadros(4, 4, [0, 0, 9, 6], (i) => {
   return t;
 });
 
-salvarCena(5, { ceu, nuvensAltas, montes, nuvensBaixas, mar, fundo, cascata, fios, pas, blocos, ave, frente }, {
+salvarCena(5, "Penhascos no Céu", { ceu, nuvensAltas, montes, nuvensBaixas, mar, fundo, cascata, fios, pas, blocos, ave, frente }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "imagem", arquivo: "nuvensAltas", corre: -4 },
@@ -210,6 +218,7 @@ salvarCena(5, { ceu, nuvensAltas, montes, nuvensBaixas, mar, fundo, cascata, fio
     { tipo: "particulas", n: 7, semente: 9, area: [390, 52, 8, 32], vx: 1.5, vy: -7, balanco: [3, 0], tamanho: [2, 3], cores: ["eef6fb", "d6e8f4"] },
     { tipo: "quadros", arquivo: "cascata", quadros: 30, colunas: 10, porSegundo: 15, em: [[QUEDA[0] - 16, QUEDA[1], 0]] },
     { tipo: "imagem", arquivo: "blocos" },
+    { tipo: "particulas", n: 7, semente: 15, area: [396, 286, 84, 40], vx: -15, vy: 5, balanco: [5, 5], tamanho: [1, 2], cores: ["f9c6c6", "eda2b0", "ffe6de"] },
     { tipo: "imagem", arquivo: "mar", corre: -11 },
   ],
   frente: [

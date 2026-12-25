@@ -1,0 +1,177 @@
+[
+  {
+    "nivel": 1,
+    "pergunta": "O laço precisa passar por todas as alturas. O que falta?",
+    "codigo": [
+      "int[] alturas = {3, 5, 7};",
+      "int total = 0;",
+      "for (int a : ____) {",
+      "    total += a;",
+      "}",
+      "System.out.println(total);  // 15"
+    ],
+    "respostas": ["alturas"],
+    "dica": "Depois dos dois-pontos vem a coleção que o laço percorre.",
+    "explicacao": "for (int a : alturas) quer dizer 'para cada a em alturas'. O laço entrega um valor do vetor por vez.",
+    "prova": { "saida": "15" }
+  },
+  {
+    "nivel": 1,
+    "pergunta": "O que aparece na tela? Repare que os dois números são inteiros.",
+    "codigo": [
+      "int pulos = 7;",
+      "int fases = 2;",
+      "System.out.println(pulos / fases);"
+    ],
+    "respostas": ["3"],
+    "dica": "Uma conta entre dois int sempre devolve um int.",
+    "explicacao": "A divisão entre dois int descarta a parte decimal, então 7 / 2 dá 3. Para dar 3.5, um dos dois precisa ser double.",
+    "prova": {}
+  },
+  {
+    "nivel": 1,
+    "pergunta": "O cavaleiro pode estar sem espada. Que comparação evita a NullPointerException?",
+    "codigo": [
+      "String espada = null;",
+      "if (espada ____ null) {",
+      "    System.out.println(espada.length());",
+      "} else {",
+      "    System.out.println(\"sem espada\");",
+      "}"
+    ],
+    "respostas": ["!="],
+    "dica": "Só dá para medir a espada quando ela é diferente de null.",
+    "explicacao": "Chamar um método em null derruba o programa. O teste espada != null só deixa passar quando existe um objeto.",
+    "prova": { "saida": "sem espada" }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "O que aparece na tela?",
+    "codigo": [
+      "String a = \"chave\";",
+      "String b = new String(\"chave\");",
+      "System.out.println(a == b);"
+    ],
+    "respostas": ["false"],
+    "dica": "Entre objetos, == não olha o conteúdo.",
+    "explicacao": "== pergunta se é o mesmo objeto, e new criou outro. Para comparar os textos, use a.equals(b), que daria true.",
+    "prova": {}
+  },
+  {
+    "nivel": 2,
+    "pergunta": "Duas threads giram o mesmo cadeado. Que palavra deixa entrar só uma por vez?",
+    "codigo": [
+      "class Cadeado {",
+      "    int voltas = 0;",
+      "",
+      "    ____ void girar() {",
+      "        voltas++;",
+      "    }",
+      "}"
+    ],
+    "respostas": ["synchronized", "public synchronized", "synchronized public", "protected synchronized", "final synchronized"],
+    "dica": "É a palavra de Java para acesso sincronizado.",
+    "explicacao": "voltas++ são três passos: ler, somar e gravar. Com synchronized, uma thread termina os três antes de a outra começar, e nenhuma volta se perde.",
+    "prova": {
+      "modelo": [
+        "public class Prova {",
+        "    static @@",
+        "    public static void main(String[] args) throws Exception {",
+        "        Cadeado c = new Cadeado();",
+        "        Runnable gira = () -> { for (int i = 0; i < 300000; i++) c.girar(); };",
+        "        Thread a = new Thread(gira), b = new Thread(gira);",
+        "        a.start(); b.start(); a.join(); b.join();",
+        "        System.out.println(c.voltas);",
+        "    }",
+        "}"
+      ],
+      "saida": "600000"
+    }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "Some só os números ímpares de 1 a 5. Que método do stream falta?",
+    "codigo": [
+      "int soma = IntStream.rangeClosed(1, 5)",
+      "    .____(n -> n % 2 == 1)",
+      "    .sum();",
+      "System.out.println(soma);  // 9"
+    ],
+    "respostas": ["filter"],
+    "dica": "Em inglês, é o verbo de quem só deixa passar o que interessa.",
+    "explicacao": "filter mantém só os elementos em que a condição dá true: 1, 3 e 5. Depois, sum() soma o que sobrou.",
+    "prova": { "saida": "9" }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "O fatorial de n é n vezes o fatorial do número anterior. Complete a chamada.",
+    "codigo": [
+      "static int fatorial(int n) {",
+      "    if (n <= 1) return 1;",
+      "    return n * ____;",
+      "}",
+      "// fatorial(5) devolve 120"
+    ],
+    "respostas": ["fatorial(n - 1)", "fatorial(--n)"],
+    "dica": "A função chama a si mesma com um número menor.",
+    "explicacao": "fatorial(n - 1) resolve o problema menor, e o if é o caso base, que faz a recursão parar. Sem ele, ela nunca terminaria.",
+    "prova": {
+      "modelo": ["public class Prova {", "@@", "    public static void main(String[] a) { System.out.println(fatorial(5)); }", "}"],
+      "saida": "120"
+    }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "O que aparece na tela?",
+    "codigo": [
+      "static int f(int n) {",
+      "    if (n < 2) return n;",
+      "    return f(n - 1) + f(n - 2);",
+      "}",
+      "",
+      "System.out.println(f(7));"
+    ],
+    "respostas": ["13"],
+    "dica": "Comece de baixo: f(0) é 0, f(1) é 1, f(2) é 1, f(3) é 2...",
+    "explicacao": "É a sequência de Fibonacci, em que cada número é a soma dos dois anteriores: 0, 1, 1, 2, 3, 5, 8, 13.",
+    "prova": {
+      "modelo": [
+        "public class Prova {",
+        "    static int f(int n) { if (n < 2) return n; return f(n - 1) + f(n - 2); }",
+        "    public static void main(String[] a) { System.out.println(f(7)); }",
+        "}"
+      ]
+    }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "A busca binária descarta metade do vetor a cada chamada. Onde ela recomeça quando x está à direita do meio?",
+    "codigo": [
+      "static int busca(int[] v, int x, int i, int f) {",
+      "    if (i > f) return -1;",
+      "    int meio = (i + f) / 2;",
+      "    if (v[meio] == x) return meio;",
+      "    if (v[meio] > x)",
+      "        return busca(v, x, i, meio - 1);",
+      "    return busca(v, x, ____, f);",
+      "}"
+    ],
+    "respostas": ["meio + 1", "1 + meio", "++meio"],
+    "dica": "Compare com a linha de cima, que vai para a esquerda. O próprio meio já foi testado.",
+    "explicacao": "Se x é maior que v[meio], ele só pode estar depois do meio, e a parte que falta olhar começa em meio + 1.",
+    "prova": {
+      "modelo": [
+        "public class Prova {",
+        "@@",
+        "    public static void main(String[] a) {",
+        "        int[] v = {2, 5, 8, 12, 16, 23, 38};",
+        "        String s = \"\";",
+        "        for (int x : new int[] {2, 5, 8, 12, 16, 23, 38, 40}) s += busca(v, x, 0, 6) + \" \";",
+        "        System.out.println(s.trim());",
+        "    }",
+        "}"
+      ],
+      "saida": "0 1 2 3 4 5 6 -1"
+    }
+  }
+]

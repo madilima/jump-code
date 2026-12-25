@@ -1,4 +1,5 @@
 {
+  "nome": "Torre do Relógio",
   "atras": [
     {"tipo":"imagem","arquivo":"ceu"},
     {"tipo":"imagem","arquivo":"nuvens","corre":-4},

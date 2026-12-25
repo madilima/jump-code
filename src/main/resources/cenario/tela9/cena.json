@@ -1,0 +1,19 @@
+{
+  "nome": "Castelo do Rei Recursivo",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"brasas","corre":4},
+    {"tipo":"imagem","arquivo":"vale","corre":6},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"morcego","quadros":4,"porSegundo":11,"em":[[500,104,0],[515,111,0.31],[484,109,0.62],[528,100,0.93],[473,118,1.24],[508,122,1.55]],"voo":{"x":-620,"y":-40,"dura":14,"pausa":6,"balanco":12}},
+    {"tipo":"imagem","arquivo":"fumaca","corre":10},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"quadros","arquivo":"chama","quadros":6,"porSegundo":9,"em":[[91,265,0.67],[357,265,0.83],[185,65,0.93],[459,161,0.81]]},
+    {"tipo":"luzes","cor":"ff8c3a","forca":0.34,"treme":0.28,"em":[[410,183,24],[329,143,24],[335,157,24],[372,175,24],[330,146,24],[339,159,24],[354,173,24],[94,269,50],[360,269,50],[188,69,50],[462,165,50],[450,248,34]]},
+    {"tipo":"imagem","arquivo":"mar","corre":-9},
+    {"tipo":"particulas","soma":true,"n":46,"semente":9,"area":[150,0,330,300],"vx":-9,"vy":-16,"balanco":[12,5],"tamanho":[1,2],"cores":["ffb35a","ff8a3c","ffd99a"],"pisca":4,"halo":5,"forca":0.85}
+  ],
+  "frente": [
+    {"tipo":"particulas","soma":true,"n":9,"semente":70,"area":[0,0,480,360],"vx":-14,"vy":-22,"balanco":[14,6],"tamanho":[1,2],"cores":["ffb35a","ffd99a"],"pisca":3,"halo":6,"forca":0.8}
+  ]
+}

@@ -1,10 +1,12 @@
 {
+  "nome": "Estufa Abandonada",
   "atras": [
     {"tipo":"imagem","arquivo":"fundo"},
     {"tipo":"imagem","arquivo":"raios","soma":true,"pulso":[0.55,1,11]},
     {"tipo":"quadros","arquivo":"vasos","quadros":16,"porSegundo":5,"em":[[348,58,0],[372,58,1.1],[410,82,2.3]]},
     {"tipo":"imagem","arquivo":"blocos"},
-    {"tipo":"particulas","soma":true,"n":26,"semente":0,"area":[10,20,460,330],"vx":2,"vy":-5,"balanco":[14,6],"tamanho":[1,2],"cores":["c8ff8a","8df06a","e8ffc0"],"pisca":6,"halo":6,"forca":0.8}
+    {"tipo":"particulas","soma":true,"n":26,"semente":0,"area":[10,20,460,330],"vx":2,"vy":-5,"balanco":[14,6],"tamanho":[1,2],"cores":["c8ff8a","8df06a","e8ffc0"],"pisca":6,"halo":6,"forca":0.8},
+    {"tipo":"particulas","soma":true,"n":5,"semente":80,"area":[436,184,44,42],"vx":-5,"vy":-2,"balanco":[5,5],"tamanho":[1,2],"cores":["fff6b0","e8ffc0"],"pisca":3,"halo":6,"forca":0.9}
   ],
   "frente": [
     {"tipo":"imagem","arquivo":"frente"},

@@ -17,6 +17,7 @@ public final class Jogador {
     public static final int CARGA_MAX = 36; // passos, ou seja, 0,6 s
     public static final double QUIQUE = 0.5; // fração da velocidade mantida na parede
     public static final double QUEDA_FEIA = 200; // pixels de queda para se esborrachar
+    public static final double ARREMESSO_X = 300, ARREMESSO_Y = 270; // o empurrão de um chefe
 
     public static final int LARGURA = 18;
     public static final int ALTURA = 30;
@@ -36,8 +37,8 @@ public final class Jogador {
 
     public Jogador(Torre torre) {
         this.torre = torre;
-        x = torre.inicioX();
-        y = torre.inicioY();
+        x = torre.inicio().x();
+        y = torre.inicio().y();
         picoY = y;
     }
 
@@ -140,8 +141,16 @@ public final class Jogador {
         if (tela() < telaDoPulo) quedas++;
     }
 
+    /** Joga o jogador para longe, sem defesa: é o que um chefe faz com quem erra demais. */
+    public void arremessar(int direcao) {
+        vx = direcao * ARREMESSO_X;
+        vy = ARREMESSO_Y;
+        carga = 0;
+        sairDoChao();
+    }
+
     /**
-     * Tela em que o jogador está, contando de baixo a partir de 0. Só sobe quando ele sai inteiro por cima,
+     * Fase em que o jogador está, contando de baixo a partir de 0. Só sobe quando ele sai inteiro por cima,
      * para um pulo que raspa a divisa não piscar a tela de cima.
      */
     public int tela() {
@@ -149,9 +158,26 @@ public final class Jogador {
         return Math.max(0, Math.min(t, torre.telas() - 1));
     }
 
+    /** 0 dentro da torre; -1 e 1 nas salas secretas da esquerda e da direita. */
+    public int lado() {
+        return Math.floorDiv((int) Math.floor(x + LARGURA / 2.0), Torre.LARGURA);
+    }
+
     public boolean chegou() {
-        return noChao
-            && x < torre.bandeiraX() + Torre.BLOCO && x + LARGURA > torre.bandeiraX()
-            && Math.abs(y - torre.bandeiraY()) < 1;
+        return pisa(torre.bandeira().x(), torre.bandeira().x() + Torre.BLOCO, torre.bandeira().y());
+    }
+
+    /** Se está de pé na plataforma que um chefe guarda. */
+    public boolean noCovil(Torre.Covil covil) {
+        return pisa(covil.x0(), covil.x1(), covil.y());
+    }
+
+    private boolean pisa(double x0, double x1, double altura) {
+        return noChao && x < x1 && x + LARGURA > x0 && Math.abs(y - altura) < 1;
+    }
+
+    /** Se encosta no pergaminho, que ocupa um bloco. */
+    public boolean alcanca(Torre.Ponto p) {
+        return x < p.x() + Torre.BLOCO && x + LARGURA > p.x() && y < p.y() + Torre.BLOCO && y + ALTURA > p.y();
     }
 }

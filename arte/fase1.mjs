@@ -415,7 +415,7 @@ const raios = new Tela(W, H).cada((x, y) => {
 });
 
 const vagalumes = (n, semente) => ({ tipo: "particulas", soma: true, n, semente, area: [30, 60, 420, 250], balanco: [22, 15], tamanho: [1, 2], cores: ["c9f25a", "e6ff9a"], pisca: 4.5, halo: 9 });
-salvarCena(1, { fundo, raios, lago, cascata, blocos, frente }, {
+salvarCena(1, "Floresta em Ruínas", { fundo, raios, lago, cascata, blocos, frente }, {
   atras: [
     { tipo: "imagem", arquivo: "fundo" },
     { tipo: "imagem", arquivo: "raios", soma: true, pulso: [0.6, 1, 12] },

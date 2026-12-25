@@ -1,0 +1,133 @@
+[
+  {
+    "nivel": 1,
+    "pergunta": "Que função calcula a média das alturas?",
+    "codigo": [
+      "alturas <- c(3, 5, 10)",
+      "____(alturas)",
+      "# [1] 6"
+    ],
+    "respostas": ["mean", "mean.default", "weighted.mean"],
+    "dica": "É 'média' em inglês, com quatro letras.",
+    "explicacao": "mean() soma e divide pela quantidade: 18 / 3 = 6. O [1] é só o R numerando a resposta.",
+    "prova": { "saida": "[1] 6" }
+  },
+  {
+    "nivel": 1,
+    "pergunta": "O que aparece na tela? Em R, a contagem não começa no zero.",
+    "codigo": [
+      "fases <- c(\"floresta\", \"estufa\", \"catedral\")",
+      "fases[1]"
+    ],
+    "respostas": ["\"floresta\""],
+    "dica": "Em Python e em Java seria a segunda. Em R, não.",
+    "explicacao": "Os índices do R começam em 1, e fases[1] é o primeiro item. fases[0] devolveria um vetor vazio.",
+    "prova": {}
+  },
+  {
+    "nivel": 1,
+    "pergunta": "Um salto não foi medido (NA). Que argumento manda a média ignorar o vazio?",
+    "codigo": [
+      "saltos <- c(2, NA, 4)",
+      "mean(saltos, ____ = TRUE)",
+      "# [1] 3"
+    ],
+    "respostas": ["na.rm", "na"],
+    "dica": "É a sigla do vazio, um ponto e o começo de 'remove'.",
+    "explicacao": "Um NA contamina a conta toda, e a média daria NA. Com na.rm = TRUE, o R tira os vazios antes de calcular.",
+    "prova": { "saida": "[1] 3" }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "Fique só com os cavaleiros de força maior que 7. Que função do dplyr falta?",
+    "codigo": [
+      "library(dplyr)",
+      "",
+      "cavaleiros |>",
+      "  ____(forca > 7)"
+    ],
+    "respostas": ["filter", "dplyr::filter", "subset"],
+    "dica": "Em inglês, é o verbo de quem só deixa passar o que interessa.",
+    "explicacao": "filter() escolhe linhas por uma condição. Para escolher colunas, seria select().",
+    "prova": {
+      "modelo": ["cavaleiros <- data.frame(nome = c('Ana', 'Rui', 'Lia'), forca = c(9, 5, 8))", "resposta <- {", "@@", "}", "cat(resposta$nome)"],
+      "saida": "Ana Lia"
+    }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "Some o ouro de cada reino. Que função resume cada grupo em uma linha?",
+    "codigo": [
+      "library(dplyr)",
+      "",
+      "castelos |>",
+      "  group_by(reino) |>",
+      "  ____(total = sum(ouro))"
+    ],
+    "respostas": ["summarise", "summarize", "dplyr::summarise", "dplyr::summarize", "reframe"],
+    "dica": "É 'resumir' em inglês. Vale com s ou com z.",
+    "explicacao": "summarise() troca cada grupo por uma linha com o resultado. mutate() criaria a coluna sem juntar as linhas.",
+    "prova": {
+      "modelo": ["castelos <- data.frame(reino = c('gelo', 'gelo', 'sol'), ouro = c(10, 20, 5))", "resposta <- {", "@@", "}", "cat(paste(resposta$reino, resposta$total))"],
+      "saida": "gelo 30 sol 5"
+    }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "Desenhe a altura ao longo dos dias com uma linha. Que camada falta?",
+    "codigo": [
+      "library(ggplot2)",
+      "",
+      "ggplot(diario, aes(x = dia, y = altura)) +",
+      "  ____()"
+    ],
+    "respostas": ["geom_line", "geom_path"],
+    "dica": "As camadas começam com geom_. Os pontos seriam geom_point.",
+    "explicacao": "ggplot() prepara os eixos, e cada geom_ acrescenta um desenho. geom_line() liga os dias em ordem.",
+    "prova": {
+      "modelo": ["diario <- data.frame(dia = 1:3, altura = c(30, 42, 50))", "resposta <- {", "@@", "}", "cat(inherits(resposta$layers[[1]]$geom, 'GeomPath'))"],
+      "saida": "TRUE"
+    }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "Aplique a função a cada número e receba um vetor de volta.",
+    "codigo": [
+      "quadrado <- function(n) n^2",
+      "",
+      "____(1:4, quadrado)",
+      "# [1]  1  4  9 16"
+    ],
+    "respostas": ["sapply"],
+    "dica": "É da família do lapply(), que devolve lista. Esta começa com s, de simplificar.",
+    "explicacao": "sapply() chama a função para cada item e simplifica o resultado em um vetor. lapply() devolveria uma lista.",
+    "prova": { "saida": "[1]  1  4  9 16" }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "Uma potência é a base vezes a potência anterior. Complete a recursão.",
+    "codigo": [
+      "potencia <- function(base, n) {",
+      "  if (n == 0) return(1)",
+      "  base * potencia(base, ____)",
+      "}",
+      "potencia(2, 10)",
+      "# [1] 1024"
+    ],
+    "respostas": ["n - 1", "n = n - 1"],
+    "dica": "A cada chamada falta um passo a menos para chegar em n == 0.",
+    "explicacao": "Cada chamada diminui n em 1 até o caso base, n == 0, que devolve 1. No caminho de volta, o 2 é multiplicado dez vezes.",
+    "prova": { "saida": "[1] 1024" }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "Que números aparecem na tela?",
+    "codigo": [
+      "Reduce(`+`, 1:4, accumulate = TRUE)"
+    ],
+    "respostas": ["1 3 6 10"],
+    "dica": "Ele soma um número de cada vez e guarda todos os resultados do caminho.",
+    "explicacao": "Reduce() junta os itens dois a dois: 1, 1 + 2 = 3, 3 + 3 = 6 e 6 + 4 = 10. accumulate = TRUE guarda cada etapa.",
+    "prova": {}
+  }
+]
