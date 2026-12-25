@@ -22,6 +22,7 @@ import java.util.List;
  *   C  chefe: aparece para quem pousa na plataforma embaixo deste bloco
  *   S  pergaminho
  *   .  vazio
+ * As letras minúsculas são ninhos de inimigos, uma para cada Especie, e também contam como vazio.
  */
 public final class Torre {
     public static final int BLOCO = 12;
@@ -49,6 +50,9 @@ public final class Torre {
         }
     }
 
+    /** Onde um inimigo mora. A linha é contada a partir da base do mundo. */
+    public record Ninho(Especie especie, int tela, int coluna, int linha) { }
+
     /** Dá as linhas de texto de uma tela, ou null se ela não existe. */
     private interface Leitor {
         List<String> tela(int tela, int lado);
@@ -59,6 +63,7 @@ public final class Torre {
     private Ponto inicio, bandeira, portal;
     private final List<Covil> covis = new ArrayList<>();
     private final List<Pergaminho> pergaminhos = new ArrayList<>();
+    private final List<Ninho> ninhos = new ArrayList<>();
 
     /** Uma torre só com as fases, sem salas secretas. */
     public Torre(List<List<String>> fases) {
@@ -107,8 +112,15 @@ public final class Torre {
                     case 'S' -> pergaminhos.add(
                         new Pergaminho(rolos + pergaminhos.size(), coluna * BLOCO, linha * BLOCO));
                     case '.' -> { }
-                    default -> throw new IllegalArgumentException(nome + ", linha " + (i + 1)
-                        + ": símbolo desconhecido '" + texto.charAt(c) + "'");
+                    default -> {
+                        Especie especie = Especie.daLetra(texto.charAt(c));
+                        if (especie == null || lado != 0) {
+                            throw new IllegalArgumentException(nome + ", linha " + (i + 1) + ": "
+                                + (especie == null ? "símbolo desconhecido" : "as salas secretas não têm inimigos, mas veio")
+                                + " '" + texto.charAt(c) + "'");
+                        }
+                        ninhos.add(new Ninho(especie, t, c, linha));
+                    }
                 }
             }
         }
@@ -216,4 +228,6 @@ public final class Torre {
     public List<Covil> covis() { return List.copyOf(covis); }
     /** Os pergaminhos escondidos, de baixo para cima. */
     public List<Pergaminho> pergaminhos() { return List.copyOf(pergaminhos); }
+    /** Onde os inimigos moram, de baixo para cima. */
+    public List<Ninho> ninhos() { return List.copyOf(ninhos); }
 }

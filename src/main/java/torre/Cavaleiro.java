@@ -17,7 +17,7 @@ final class Cavaleiro {
     /** As linhas da imagem, na ordem em que o script as grava, e quantos quadros cada uma tem. */
     enum Acao {
         PARADO(6), PISCANDO(6), CORRENDO(8), CARREGANDO(4), SUBINDO(2), AUGE(1), CAINDO(3), RICOCHETE(2),
-        POUSO(2), ESBORRACHADO(1);
+        POUSO(2), ESBORRACHADO(1), GOLPE(5), GOLPE_NO_AR(5);
 
         final int quadros;
 
@@ -30,18 +30,20 @@ final class Cavaleiro {
     private boolean estavaNoAr;
     private float pousouEm = -1;
 
-    /** Desenha com os pés em (x, y), o canto inferior esquerdo do jogador. */
-    void desenhar(SpriteBatch lote, Jogador j, float x, float y, float relogio) {
+    /** Desenha com os pés em (x, y), o canto inferior esquerdo do jogador. golpe: há quantos passos ele tirou a espada, ou -1. */
+    void desenhar(SpriteBatch lote, Jogador j, float x, float y, float relogio, int golpe) {
         if (j.noChao && estavaNoAr) pousouEm = relogio;
         estavaNoAr = !j.noChao;
 
-        Acao acao = acao(j, relogio);
+        Acao acao = golpe < 0 ? acao(j, relogio) : j.noChao ? Acao.GOLPE : Acao.GOLPE_NO_AR;
         float quadro = switch (acao) {
             // A corrida segue a distância, e não o relógio, para o pé não escorregar no chão.
             case CORRENDO -> x * j.olhando / PASSADA * acao.quadros;
             case CARREGANDO -> (j.carga - 1f) / Jogador.CARGA_MAX * acao.quadros;
             case POUSO -> (relogio - pousouEm) / DURACAO_DO_POUSO * acao.quadros;
             case PARADO, PISCANDO -> relogio * 5;
+            // A espada sobe e desce num instante, e demora a se recolher.
+            case GOLPE, GOLPE_NO_AR -> golpe < 3 ? 0 : golpe < 6 ? 1 : golpe < 10 ? 2 : golpe < 16 ? 3 : 4;
             default -> relogio * 12;
         };
         int coluna = Math.floorMod((int) Math.floor(quadro), acao.quadros);

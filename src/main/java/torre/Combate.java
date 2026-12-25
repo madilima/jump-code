@@ -1,0 +1,285 @@
+package torre;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * A luta de uma subida: os inimigos do mundo, a espada, os poderes e a energia que eles gastam. Anda em passos, junto
+ * com a física, e não depende do libGDX, então pode ser simulada nos testes.
+ */
+final class Combate {
+    // Em passos de 1/60 s.
+    static final int GOLPE = 22; // a espada vai e volta
+    private static final int CORTA_DE = 3, CORTA_ATE = 12; // quando a lâmina acerta alguém
+    private static final int PROTEGIDO = 80; // depois de um tranco ninguém mais o acerta por um tempo
+    private static final int ESCUDO = 360, ENTRE_PODERES = 22, SEM_ENERGIA = 40;
+
+    // Em pixels, a partir do meio do cavaleiro e do chão em que ele pisa.
+    private static final double ALCANCE = 38, ATRAS = 6, ALTO = 44, BAIXO = 4, MAO = 12;
+    private static final int RAIOS = 3;
+    private static final int ENERGIA = 3; // o máximo com o primeiro poder; cada chefe depois do quarto dá mais 1
+
+    /** Um desenho que toca uma vez e some, como a fumaça de quem foi vencido. */
+    static final class Figura {
+        final Efeito efeito;
+        final double x, y;
+        final int lado;
+        int passos;
+
+        private Figura(Efeito efeito, double x, double y, int lado) {
+            this.efeito = efeito;
+            this.x = x;
+            this.y = y;
+            this.lado = lado;
+        }
+    }
+
+    /** Uma bola de fogo ou uma lança de gelo no ar. */
+    static final class Tiro {
+        private static final double RAIO = 4, ALCANCE = 330;
+
+        final Poder poder;
+        final int lado;
+        final double y;
+        double x, antesX;
+        int passos;
+        private final Set<Inimigo> atingidos = new HashSet<>();
+
+        private Tiro(Poder poder, double x, double y, int lado) {
+            this.poder = poder;
+            this.x = antesX = x;
+            this.y = y;
+            this.lado = lado;
+        }
+
+        private double velocidade() {
+            return poder == Poder.FOGO ? 4.2 : 5.4;
+        }
+    }
+
+    private final Progresso progresso;
+    private Torre torre;
+    private List<Inimigo> inimigos = List.of();
+    private final List<Tiro> tiros = new ArrayList<>();
+    private final List<Figura> figuras = new ArrayList<>();
+    private final Set<Inimigo> cortados = new HashSet<>(); // cada golpe acerta cada um uma vez só
+
+    private int golpe = -1; // há quantos passos a espada saiu da bainha, ou -1
+    private int protegido, escudo, espera, semEnergia;
+    private Poder poder; // o que está na mão, ou null
+    private int energia, vencidos;
+
+    Combate(Progresso progresso) {
+        this.progresso = progresso;
+    }
+
+    /** Leva a luta para um mundo, com todos os inimigos dele no lugar. */
+    void entrar(Torre mundo) {
+        torre = mundo;
+        inimigos = mundo.ninhos().stream().map(n -> new Inimigo(mundo, n)).toList();
+        parar();
+    }
+
+    // ---- a cada passo da física
+
+    /** O que chega ao jogador do que está sendo apertado: ele não anda nem se vira no meio de um golpe. */
+    Entrada segurar(Entrada entrada, Jogador j) {
+        return golpe < 0 || !j.noChao || entrada.pulo() || j.carga > 0 ? entrada : new Entrada(false, false, false);
+    }
+
+    /** Vem logo depois do passo do jogador. */
+    void passo(Jogador j) {
+        if (protegido > 0) protegido--;
+        if (escudo > 0) escudo--;
+        if (espera > 0) espera--;
+        if (semEnergia > 0) semEnergia--;
+        figuras.removeIf(f -> ++f.passos * Jogador.PASSO >= f.efeito.quadros.segundos());
+        for (Inimigo i : inimigos) {
+            boolean presa = i.congelada();
+            i.passo(j);
+            if (presa && !i.congelada()) figura(Efeito.ESTILHACO, i.meioX(), i.corpo()[1], 1);
+        }
+        cortar(j);
+        tiros.removeIf(t -> acabou(t, j));
+        encostar(j);
+    }
+
+    private void cortar(Jogador j) {
+        if (golpe < 0) return;
+        // Carregar um pulo ou ser arremessado interrompe o golpe.
+        if (++golpe >= GOLPE || j.carga > 0 || j.arremessado()) {
+            golpe = -1;
+            return;
+        }
+        if (golpe < CORTA_DE || golpe > CORTA_ATE) return;
+        double meio = meio(j), esquerda = j.olhando > 0 ? meio - ATRAS : meio - ALCANCE;
+        for (Inimigo i : inimigos) {
+            if (!i.toca(esquerda, j.y - BAIXO, ALCANCE + ATRAS, BAIXO + ALTO) || !cortados.add(i)) continue;
+            figura(Efeito.FAISCA, i.meioX() - j.olhando * 6, i.meioY(), j.olhando);
+            ferir(i, 1, j.olhando);
+        }
+    }
+
+    /** Leva um tiro adiante. Devolve true quando ele se desfaz. */
+    private boolean acabou(Tiro t, Jogador j) {
+        t.passos++;
+        t.antesX = t.x;
+        t.x += t.lado * t.velocidade();
+        boolean fogo = t.poder == Poder.FOGO;
+        for (Inimigo i : inimigos) {
+            if (!i.toca(t.x - Tiro.RAIO, t.y - Tiro.RAIO, 2 * Tiro.RAIO, 2 * Tiro.RAIO) || !t.atingidos.add(i)) continue;
+            if (!ferir(i, fogo ? 2 : 1, t.lado) && !fogo) i.congelar();
+            if (fogo) {
+                figura(Efeito.EXPLOSAO, t.x, t.y - 8, t.lado);
+                return true;
+            }
+        }
+        boolean parede = torre.colide(t.x - Tiro.RAIO, t.y - Tiro.RAIO, 2 * Tiro.RAIO, 2 * Tiro.RAIO);
+        if (parede) figura(fogo ? Efeito.EXPLOSAO : Efeito.FAISCA, t.x, t.y - 8, -t.lado);
+        return parede || t.passos * t.velocidade() > Tiro.ALCANCE;
+    }
+
+    private void encostar(Jogador j) {
+        if (j.arremessado()) return;
+        for (Inimigo i : inimigos) {
+            if (!i.machuca(j)) continue;
+            int lado = meio(j) == i.meioX() ? -j.olhando : meio(j) < i.meioX() ? -1 : 1;
+            if (escudo > 0) {
+                figura(Efeito.FAISCA, i.meioX() + lado * 6, i.meioY(), -lado);
+                ferir(i, 1, -lado);
+            } else if (protegido == 0) {
+                figura(Efeito.FAISCA, (meio(j) + i.meioX()) / 2, j.y + 16, lado);
+                j.empurrar(lado);
+                protegido = PROTEGIDO;
+                golpe = -1;
+            }
+        }
+    }
+
+    private boolean ferir(Inimigo i, int dano, int lado) {
+        boolean congelada = i.congelada();
+        double x = i.meioX(), pes = i.corpo()[1];
+        boolean fim = i.ferir(dano, lado);
+        if (congelada) figura(Efeito.ESTILHACO, x, pes, lado);
+        if (!fim) return false;
+        figura(Efeito.FUMACA, x, pes, 1);
+        vencidos++;
+        energia = Math.min(energiaMaxima(), energia + 1);
+        return true;
+    }
+
+    private void figura(Efeito efeito, double x, double y, int lado) {
+        figuras.add(new Figura(efeito, x, y, lado));
+    }
+
+    private static double meio(Jogador j) {
+        return j.x + Jogador.LARGURA / 2.0;
+    }
+
+    /** Interrompe a luta, quando um chefe ou o portal aparece no meio dela. */
+    void parar() {
+        golpe = -1;
+        tiros.clear();
+        figuras.clear();
+    }
+
+    // ---- o que o jogador pede
+
+    /** Tira a espada da bainha. Não dá no meio de outro golpe, nem carregando um pulo. */
+    void golpear(Jogador j) {
+        if (golpe >= 0 || j.carga > 0 || j.arremessado()) return;
+        golpe = 0;
+        cortados.clear();
+        j.levantar();
+    }
+
+    /** Solta o poder que está na mão, se houver energia para ele. */
+    void usarPoder(Jogador j) {
+        if (poder == null || espera > 0 || j.arremessado()) return;
+        List<Inimigo> perto = poder == Poder.RAIO ? naTela(j) : List.of();
+        if (energia < poder.custo || poder == Poder.RAIO && perto.isEmpty() || poder == Poder.ESCUDO && escudo > 0) {
+            semEnergia = SEM_ENERGIA;
+            return;
+        }
+        energia -= poder.custo;
+        espera = ENTRE_PODERES;
+        j.levantar();
+        switch (poder) {
+            case FOGO, GELO -> tiros.add(new Tiro(poder, meio(j) + j.olhando * 8, j.y + MAO, j.olhando));
+            case RAIO -> {
+                for (Inimigo i : perto.subList(0, Math.min(RAIOS, perto.size()))) {
+                    figura(Efeito.RAIO, i.meioX(), i.corpo()[1], 1);
+                    ferir(i, 2, meio(j) < i.meioX() ? 1 : -1);
+                }
+            }
+            case ESCUDO -> escudo = ESCUDO;
+        }
+    }
+
+    /** Os inimigos da tela do jogador, do mais perto para o mais longe. */
+    private List<Inimigo> naTela(Jogador j) {
+        if (j.lado() != 0) return List.of();
+        return inimigos.stream().filter(i -> i.viva() && i.ninho.tela() == j.tela())
+            .sorted(Comparator.comparingDouble(i -> Math.hypot(i.meioX() - meio(j), i.meioY() - j.y))).toList();
+    }
+
+    /** Passa para o próximo poder, entre os que já foram ganhos. */
+    void trocarPoder() {
+        for (int n = 1; poder != null && n <= Poder.values().length; n++) {
+            Poder p = Poder.values()[(poder.ordinal() + n) % Poder.values().length];
+            if (tem(p)) {
+                poder = p;
+                return;
+            }
+        }
+    }
+
+    /** Põe um poder na mão, a partir de 0, se ele já foi ganho. */
+    void escolherPoder(int numero) {
+        if (numero < Poder.values().length && tem(Poder.values()[numero])) poder = Poder.values()[numero];
+    }
+
+    // ---- os chefes vencidos
+
+    /** O poder que um chefe guarda, ou null: só os quatro primeiros têm um. */
+    static Poder poderDo(int chefe) {
+        return chefe < Poder.values().length ? Poder.values()[chefe] : null;
+    }
+
+    boolean tem(Poder p) {
+        return progresso.venceu(p.ordinal());
+    }
+
+    /** Vencer um chefe enche a energia e põe na mão o poder que ele guardava. */
+    void venceuChefe(int chefe) {
+        if (poderDo(chefe) != null) poder = poderDo(chefe);
+        energia = energiaMaxima();
+    }
+
+    int energiaMaxima() {
+        int maxima = poder == null ? 0 : ENERGIA;
+        for (int chefe = Poder.values().length; chefe < progresso.chefes(); chefe++) if (progresso.venceu(chefe)) maxima++;
+        return maxima;
+    }
+
+    // ---- para o desenho e o placar
+
+    List<Inimigo> inimigos() { return inimigos; }
+    List<Tiro> tiros() { return tiros; }
+    List<Figura> figuras() { return figuras; }
+    int energia() { return energia; }
+    /** null antes do primeiro chefe. */
+    Poder poder() { return poder; }
+    /** Quantos inimigos o jogador já venceu nesta subida. */
+    int vencidos() { return vencidos; }
+    /** Há quantos passos a espada saiu da bainha, ou -1. */
+    int golpe() { return golpe; }
+    boolean protegido() { return protegido > 0; }
+    /** Quantos passos de escudo ainda restam. */
+    int escudo() { return escudo; }
+    /** Se ele acabou de pedir um poder que não podia usar. */
+    boolean semEnergia() { return semEnergia > 0; }
+}

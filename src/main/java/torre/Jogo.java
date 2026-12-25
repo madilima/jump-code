@@ -10,7 +10,9 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
@@ -30,6 +32,7 @@ public class Jogo extends ApplicationAdapter {
     private Texture branco, espiral;
     private Painel painel;
     private Cavaleiro cavaleiro;
+    private Criaturas criaturas;
     private Retratos retratos;
     private final List<Cenario> cenarios = new ArrayList<>(); // um para cada mundo
     private TelaDoDuelo telaDoDuelo;
@@ -40,6 +43,7 @@ public class Jogo extends ApplicationAdapter {
     private Torre torre; // o mundo em que o cavaleiro está
     protected Jogador jogador;
     protected Progresso progresso;
+    protected Combate combate;
     protected Desafios desafios;
     protected Duelo duelo; // null fora dos encontros com chefes
     private Duelo ultimo; // o que acabou de jogar o cavaleiro longe; o chefe ainda está sumindo
@@ -56,6 +60,7 @@ public class Jogo extends ApplicationAdapter {
 
     private String aviso = "", avisoEmCima = "";
     private float avisoEm = -AVISO_DURA;
+    private final Deque<String[]> depois = new ArrayDeque<>(); // os avisos que esperam o de agora sumir
     private int teclaAConfirmar;
 
     public Jogo() {
@@ -77,6 +82,7 @@ public class Jogo extends ApplicationAdapter {
         lote = new SpriteBatch();
         painel = new Painel(lote, branco);
         cavaleiro = new Cavaleiro();
+        criaturas = new Criaturas();
         retratos = new Retratos();
         espiral = new Texture("interface/portal.png");
         mundos = Torre.carregar();
@@ -90,6 +96,8 @@ public class Jogo extends ApplicationAdapter {
 
     private void reiniciar() {
         progresso = new Progresso(mundos);
+        combate = new Combate(progresso);
+        depois.clear();
         duelo = null;
         ultimo = null;
         sobra = 0;
@@ -108,6 +116,7 @@ public class Jogo extends ApplicationAdapter {
     private void comecar(Torre t, int tela) {
         entrar(t, new Jogador(t));
         progresso.adiantar(t, tela);
+        for (int chefe = 0; chefe < progresso.chefes(); chefe++) if (progresso.venceu(chefe)) combate.venceuChefe(chefe);
         if (tela == 0) return;
         jogador.x = xAnterior = t.chao(tela).x();
         jogador.y = yAnterior = t.chao(tela).y();
@@ -119,6 +128,7 @@ public class Jogo extends ApplicationAdapter {
         xAnterior = novo.x;
         yAnterior = novo.y;
         passosAoChegar = passos;
+        combate.entrar(t);
     }
 
     /** As teclas de andar e pular são lidas a cada passo da física; as outras chegam por aqui. */
@@ -156,7 +166,7 @@ public class Jogo extends ApplicationAdapter {
                     case Keys.ESCAPE -> {
                         if (venceu || confirmou(tecla, "ESC de novo fecha o jogo")) Gdx.app.exit();
                     }
-                    default -> { }
+                    default -> lutar(tecla);
                 }
             }
             return true;
@@ -168,6 +178,18 @@ public class Jogo extends ApplicationAdapter {
             return true;
         }
     };
+
+    /** As teclas da espada e dos poderes. Depois da bandeira não há mais com quem lutar. */
+    private void lutar(int tecla) {
+        if (venceu) return;
+        switch (tecla) {
+            case Keys.J, Keys.X -> combate.golpear(jogador);
+            case Keys.K, Keys.C -> combate.usarPoder(jogador);
+            case Keys.L, Keys.V -> combate.trocarPoder();
+            case Keys.NUM_1, Keys.NUM_2, Keys.NUM_3, Keys.NUM_4 -> combate.escolherPoder(tecla - Keys.NUM_1);
+            default -> { }
+        }
+    }
 
     /** Como perder a subida inteira por um toque sem querer seria cruel, sair e recomeçar pedem a tecla duas vezes. */
     private boolean confirmou(int tecla, String pergunta) {
@@ -214,7 +236,8 @@ public class Jogo extends ApplicationAdapter {
     private void avancar() {
         xAnterior = jogador.x;
         yAnterior = jogador.y;
-        jogador.passo(lerEntrada());
+        jogador.passo(combate.segurar(lerEntrada(), jogador));
+        combate.passo(jogador);
         passos++;
         observar();
         int chefe = progresso.chefeNoCaminho(jogador);
@@ -224,6 +247,7 @@ public class Jogo extends ApplicationAdapter {
         if (venceu || duelo != null || travessia >= 0) {
             xAnterior = jogador.x;
             yAnterior = jogador.y;
+            combate.parar();
         }
     }
 
@@ -265,12 +289,14 @@ public class Jogo extends ApplicationAdapter {
         if (!duelo.acabou()) return;
         if (duelo.etapa == Duelo.Etapa.VENCIDO) {
             progresso.vencer(duelo.qual);
+            combate.venceuChefe(duelo.qual);
             if (progresso.portalAberto(torre)) {
                 portalEm = relogio;
                 avisar("O portal se abriu", "Entre para chegar ao mundo " + (torre.mundo() + 1));
             } else {
                 avisar("Caminho livre", duelo.chefe.nome + " saiu da frente");
             }
+            premiar(duelo.qual);
         } else {
             jogador.arremessar(covil(duelo.qual));
             ultimo = duelo;
@@ -278,6 +304,17 @@ public class Jogo extends ApplicationAdapter {
             avisar("Você foi arremessado", "Suba para tentar de novo");
         }
         duelo = null;
+    }
+
+    /** Conta o que o chefe deixou: um poder, ou mais energia para os que o jogador já tem. */
+    private void premiar(int chefe) {
+        Poder poder = Combate.poderDo(chefe);
+        if (poder == null) {
+            depois.add(new String[] {"Vencer este chefe deixou você mais forte", "Energia máxima: " + combate.energiaMaxima()});
+            return;
+        }
+        depois.add(new String[] {"Novo poder: " + poder.efeito, poder.nome + ": aperte K ou C"});
+        if (poder == Poder.GELO) depois.add(new String[] {"Agora você tem mais de um poder", "L ou V troca de poder"});
     }
 
     private void desenhar() {
@@ -302,8 +339,15 @@ public class Jogo extends ApplicationAdapter {
         lote.begin();
         cenario().desenharAtras(lote, tela, lado, relogio);
         desenharObjetos(torre);
-        if (lado == 0) desenharChefe(tela);
-        desenharJogador();
+        // A física anda em passos; entre um e outro, tudo é desenhado no meio do caminho.
+        float t = (float) (sobra / Jogador.PASSO);
+        float x = (float) (xAnterior + (jogador.x - xAnterior) * t), y = (float) (yAnterior + (jogador.y - yAnterior) * t);
+        if (lado == 0) {
+            criaturas.inimigos(lote, combate, torre.mundo(), tela, t, relogio);
+            desenharChefe(tela);
+        }
+        desenharJogador(x, y);
+        criaturas.efeitos(lote, combate, jogador, x, y, t, relogio);
         cenario().desenharNaFrente(lote, tela, lado, relogio);
         lote.end();
 
@@ -318,7 +362,7 @@ public class Jogo extends ApplicationAdapter {
         Cenario c = cenarios.get(t.mundo() - 1);
         c.desenharAtras(lote, tela, lado, relogio);
         desenharObjetos(t);
-        if (t == torre && jogador.tela() == tela && jogador.lado() == lado) desenharJogador();
+        if (t == torre && jogador.tela() == tela && jogador.lado() == lado) desenharJogador((float) jogador.x, (float) jogador.y);
         for (Torre.Covil covil : t.covis()) {
             if (lado == 0 && covil.tela() == tela && !progresso.venceu(covil.chefe())) {
                 retratos.vulto(lote, Chefe.da(covil.chefe()), tela, relogio);
@@ -374,11 +418,11 @@ public class Jogo extends ApplicationAdapter {
         retangulo("e4483c", x + 11, y + 36 - balanco, 8, 9);
     }
 
-    private void desenharJogador() {
-        float t = (float) (sobra / Jogador.PASSO);
-        float x = (float) (xAnterior + (jogador.x - xAnterior) * t);
-        float y = (float) (yAnterior + (jogador.y - yAnterior) * t);
-        cavaleiro.desenhar(lote, jogador, x, y, relogio);
+    private void desenharJogador(float x, float y) {
+        // Pisca enquanto ninguém pode acertá-lo de novo.
+        if (combate.protegido() && passos / 5 % 2 == 0) lote.setColor(1, 1, 1, 0.45f);
+        cavaleiro.desenhar(lote, jogador, x, y, relogio, combate.golpe());
+        lote.setColor(Color.WHITE);
 
         if (jogador.carga > 0) {
             float carga = jogador.carga / (float) Jogador.CARGA_MAX;
@@ -398,15 +442,18 @@ public class Jogo extends ApplicationAdapter {
         if (venceu) {
             painel.caixa(0, 122, Painel.LARGURA, 116, Painel.SOMBRA);
             painel.centrado("Você chegou ao topo!", 0, Painel.LARGURA, 134, Painel.OURO, 3);
-            painel.centrado(String.format(Locale.ROOT, "Tempo %s    Pulos %d    Quedas %d    Pergaminhos %d/%d", tempo(),
-                jogador.pulos, jogador.quedas, progresso.achados(), progresso.pergaminhos()), 0, Painel.LARGURA, 184, Painel.CLARO, 1);
+            painel.centrado(String.format(Locale.ROOT, "Tempo %s   Pulos %d   Quedas %d   Inimigos %d   Pergaminhos %d/%d",
+                tempo(), jogador.pulos, jogador.quedas, combate.vencidos(), progresso.achados(), progresso.pergaminhos()),
+                0, Painel.LARGURA, 184, Painel.CLARO, 1);
             painel.centrado("R joga de novo   M abre o mapa", 0, Painel.LARGURA, 208, Painel.FRACO, 1);
             return;
         }
         if (jogador.pulos == 0) {
-            painel.caixa(0, 0, Painel.LARGURA, 38, Painel.SOMBRA);
+            boolean comPoder = combate.poder() != null;
+            painel.caixa(0, 0, Painel.LARGURA, comPoder ? 52 : 38, Painel.SOMBRA);
             painel.centrado("← → ou A e D andam. Segure ESPAÇO para carregar o pulo", 0, Painel.LARGURA, 6, Painel.CLARO, 1);
-            painel.centrado("e solte com a direção apertada. M abre o mapa.", 0, Painel.LARGURA, 20, Painel.CLARO, 1);
+            painel.centrado("e solte com a direção apertada. J ou X usa a espada. M abre o mapa.", 0, Painel.LARGURA, 20, Painel.CLARO, 1);
+            if (comPoder) painel.centrado("K ou C solta o poder. L ou V troca de poder.", 0, Painel.LARGURA, 34, Painel.CLARO, 1);
         } else if (!sobOPlacar()) {
             int x = inicioDoPlacar();
             painel.caixa(x, 0, larguraDoPlacar(), PLACAR_ALTO, Painel.SOMBRA);
@@ -416,6 +463,15 @@ public class Jogo extends ApplicationAdapter {
                 painel.icone(achado ? Icone.PERGAMINHO : Icone.PERGAMINHO_VAZIO,
                     x + 16 + Painel.largura(placar()) + 17 * i, 1);
             }
+            if (combate.poder() != null) {
+                int fim = x + larguraDoPlacar() - 8 - Painel.largura(energia());
+                painel.icone(combate.poder().icone, fim - 18, 1);
+                painel.texto(energia(), fim, 3, combate.semEnergia() ? Painel.VERMELHO : Painel.OURO);
+            }
+        }
+        if (relogio - avisoEm >= AVISO_DURA && !depois.isEmpty()) {
+            String[] proximo = depois.poll();
+            avisar(proximo[0], proximo[1]);
         }
         float idade = relogio - avisoEm;
         if (idade >= AVISO_DURA) return;
@@ -440,7 +496,13 @@ public class Jogo extends ApplicationAdapter {
     }
 
     private int larguraDoPlacar() {
-        return 20 + Painel.largura(placar()) + 17 * torre.pergaminhos().size();
+        int poder = combate.poder() == null ? 0 : 26 + Painel.largura(energia());
+        return 20 + Painel.largura(placar()) + 17 * torre.pergaminhos().size() + poder;
+    }
+
+    /** Quanta energia há para os poderes, e o máximo que cabe. */
+    private String energia() {
+        return combate.energia() + "/" + combate.energiaMaxima();
     }
 
     /** O placar some quando o jogador, ou a barra de carga dele, passa por trás. */
@@ -468,6 +530,7 @@ public class Jogo extends ApplicationAdapter {
         espiral.dispose();
         painel.dispose();
         cavaleiro.dispose();
+        criaturas.dispose();
         retratos.dispose();
         cenarios.forEach(Cenario::dispose);
         mapa.dispose();

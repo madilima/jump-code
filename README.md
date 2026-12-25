@@ -1,7 +1,7 @@
 # Torre do Cavaleiro
 
 Plataforma vertical com pulo carregado, em Java 17 e libGDX. São três mundos de dez fases, uma por tela, de baixo
-para cima. Chefes guardam o caminho, e quem quer passar resolve um problema de código.
+para cima. Inimigos rondam as plataformas, e chefes guardam o caminho: quem quer passar resolve um problema de código.
 
 ## Mundo 1
 
@@ -36,7 +36,7 @@ para cima. Chefes guardam o caminho, e quem quer passar resolve um problema de c
     cd jump-code
     ./gradlew run                 # joga
     ./gradlew run --args="2-1"    # começa por uma fase, com os chefes de antes já vencidos
-    ./gradlew test                # testa a física, os mapas, os duelos e se as imagens combinam com o jogo
+    ./gradlew test                # testa a física, a luta, os mapas, os duelos e se as imagens combinam com o jogo
 
 Precisa do Java 17 ou mais novo. No Windows, use `gradlew.bat` no lugar de `./gradlew`.
 
@@ -44,11 +44,48 @@ Precisa do Java 17 ou mais novo. No Windows, use `gradlew.bat` no lugar de `./gr
 |---|---|
 | Setas ou A e D | andam |
 | ESPAÇO | segure para carregar o pulo e solte com a direção apertada |
+| J ou X | usa a espada |
+| K ou C | solta o poder que está na mão |
+| L ou V | troca de poder; os números de 1 a 4 escolhem um |
 | M ou TAB | abre e fecha o mapa |
 | R, duas vezes | recomeça do zero |
 | ESC, duas vezes | fecha o jogo |
 
 No ar não há controle, e quem cai só para quando bate em alguma coisa, mesmo que seja várias fases abaixo.
+
+## Inimigos, espada e poderes
+
+| ![](arte/espada.png) | ![](arte/poder.png) |
+|---|---|
+
+**Inimigos.** Quem encosta em um leva um tranco: perde a carga do pulo e vai para trás, o que pode custar uma queda. Cada
+um ronda o seu pedaço da fase e nunca sai dele. Os vencidos voltam depois de um tempo, mas só quando você está em outra
+fase. As cores mudam de mundo para mundo, e eles ficam um pouco mais rápidos.
+
+| Letra no mapa | Inimigo | Golpes | O que faz |
+|---|---|---|---|
+| `g` | Gosma | 1 | pula de um lado para o outro da plataforma |
+| `r` | Rã | 1 | salta na direção de quem chega perto |
+| `c` | Cobra | 2 | corre atrás de quem pisa na plataforma dela |
+| `m` | Morcego | 1 | voa de um lado para o outro |
+| `f` | Fantasma | 2 | segue você devagar e atravessa paredes |
+| `o` | Olho | 2 | flutua sempre na sua altura |
+| `v` | Caveira | 2 | voa em ondas |
+| `a` | Água-viva | 2 | sobe e desce |
+| `b` | Boitatá | 1 | gira em círculos |
+
+**Espada.** Funciona no chão e no ar. No chão, o cavaleiro para enquanto golpeia; no ar, o pulo não muda. Não dá para
+golpear carregando um pulo.
+
+**Poderes.** Cada um dos quatro primeiros chefes guarda um. Eles gastam energia, que aparece no placar: são 3 no começo, e
+cada chefe seguinte dá mais 1. Vencer um inimigo devolve 1, e vencer um chefe enche tudo.
+
+| Poder | Chefe que o guarda | Energia | O que faz |
+|---|---|---|---|
+| Fogo | Gárgula Nula | 1 | uma bola de fogo que tira 2 do primeiro inimigo |
+| Gelo | Rainha Deadlock | 1 | uma lança que atravessa os inimigos, tira 1 e os congela; congelado, um golpe vale por dois |
+| Raio | Rei Recursivo | 2 | cai nos três inimigos mais próximos da tela e tira 2 de cada um |
+| Escudo | Hidra do Legado | 2 | por 6 segundos não há tranco, e quem encosta em você se machuca |
 
 ## Chefes, mapa e salas secretas
 
@@ -93,7 +130,9 @@ dá uma pista da entrada. Cada sala guarda um pergaminho, que vale uma dica cont
   corpo precisa estar em cima de um bloco para o cavaleiro não escorregar da quina.
 - `src/main/resources/mapas`: as fases, com 40x30 caracteres. `1-3.txt` é a terceira do mundo 1. `#` é bloco, `.` é
   vazio, `P` é o início, `B` é a bandeira, `O` é o portal, `C` é um chefe (de pé na plataforma que ele guarda) e `S` é
-  um pergaminho.
+  um pergaminho. As letras minúsculas são os inimigos da tabela acima.
+- `src/main/java/torre/Combate.java`: a espada, os poderes, o tranco e a energia. O alcance e as durações ficam no topo.
+- `src/main/java/torre/Inimigo.java`: como cada inimigo se mexe e até onde vai. A letra e a vida ficam em `Especie.java`.
 - `src/main/java/torre/Duelo.java`: as regras do encontro com um chefe, como o número de vidas.
 - `src/main/java/torre/Chefe.java`: nome, falas, lugar e quantos acertos derrubam cada chefe.
 - `src/main/java/torre/Cavaleiro.java`: qual desenho do personagem aparece em cada momento.
@@ -101,6 +140,10 @@ dá uma pista da entrada. Cada sala guarda um pergaminho, que vale uma dica cont
 
 **Mais uma fase:** crie `3-11.txt` e mova a bandeira para lá. Enquanto não tiver pintura, ela aparece com blocos
 simples. Os testes cobram um chefe a cada três fases e que não dê para passar sem vencê-lo.
+
+**Mais um inimigo:** escreva a letra dele no mapa da fase, em cima de uma plataforma se ele anda, ou no meio do caminho se
+ele voa. Os testes levam trancos em todo lugar que ele alcança e avisam se alguém pode ficar preso, se um tranco faz
+pular um chefe ou se ele chega perto demais do começo e do fim do mundo.
 
 **Mais uma sala secreta:** crie `2-4-direita.txt` ou `2-4-esquerda.txt`, por exemplo. A passagem fica onde a coluna da
 sala que encosta na fase não tem bloco. A pista do mapa é o campo `pista` do `cena.json` da sala.
@@ -135,6 +178,8 @@ Tudo é desenhado por scripts em `arte`, que precisam do Node, sem instalar mais
 |---|---|
 | `fase1-3.mjs`, `fase2-5-direita.mjs` e os outros `fase` | o cenário da fase ou da sala, em `cenario/1-3`, por exemplo |
 | `cavaleiro.mjs` | o personagem, com uma linha de quadros para cada ação |
+| `inimigos.mjs` | os inimigos, com uma cor para cada mundo, e onde cada quadro tem corpo |
+| `efeitos.mjs` | o corte da espada, os poderes, as faíscas e a fumaça |
 | `chefes.mjs`, `chefes-mundo2.mjs` e `chefes-mundo3.mjs` | os chefes de cada mundo |
 | `icones.mjs` | os ícones, o papel do mapa de cada mundo e o portal |
 | `fonte.mjs` | as letras |
@@ -154,6 +199,7 @@ com outro número de quadros, precisa entrar também na lista `Acao` de `Cavalei
 
 ## O que vem do pixelfx
 
-As cachoeiras das fases 1-1 e 1-5 e o esqueleto que articula as poses do cavaleiro são do
-[pixelfx](https://github.com/madilima/pixelfx), de licença MIT. A parte usada está em `arte/pixelfx`, sem alterações e
-com a licença.
+Os nove inimigos, o corte da espada, os poderes, as cachoeiras das fases 1-1 e 1-5 e o esqueleto que articula as poses do
+cavaleiro são do [pixelfx](https://github.com/madilima/pixelfx), de licença MIT. A parte usada está em `arte/pixelfx`, sem
+alterações e com a licença. Ele roda em JavaScript, então os scripts passam cada animação para uma folha de quadros, que é
+o que o jogo em Java lê. As cores dos mundos 2 e 3 são escolhidas em `inimigos.mjs`.

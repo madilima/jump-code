@@ -22,6 +22,7 @@ const MALHA = cores("#5f737b", "#44555e", "#303f48", "#212d35", "#162027");
 const COURO = cores("#c48a4e", "#935f36", "#643f25", "#412918", "#2b1b12");
 const PANO = cores("#ec6a55", "#c93b42", "#982539", "#661830", "#3f1026");
 const OURO = cores("#ffe9a0", "#efb945", "#b87a2b", "#744a20", "#4a2f18");
+const LAMINA = cores("#ffffff", "#e2f1f4", "#a9c3cb", "#6f8a91", "#445c67");
 
 const LUZ = [-0.53, -0.7, 0.48];
 const soma = (a, b) => a.map((v, i) => v + b[i]), vezes = (a, k) => a.map((v) => v * k), entre = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
@@ -88,7 +89,7 @@ class Quadro {
     return t;
   }
 }
-const P = { capa: 1, pernaL: 2, peL: 3, bracoL: 4, maoL: 5, quadril: 6, cintura: 7, peito: 8, gola: 9, pernaP: 10, joelhoP: 11, peP: 12, bracoP: 13, ombroP: 14, maoP: 15, elmo: 16, ombroL: 17, joelhoL: 18, saia: 19, penacho: 20 };
+const P = { capa: 1, pernaL: 2, peL: 3, bracoL: 4, maoL: 5, quadril: 6, cintura: 7, peito: 8, gola: 9, pernaP: 10, joelhoP: 11, peP: 12, bracoP: 13, ombroP: 14, maoP: 15, elmo: 16, ombroL: 17, joelhoL: 18, saia: 19, penacho: 20, espada: 21, punho: 22 };
 
 // ------------------------------------------------------------ o elmo, à mão: é ele que dá a cara do personagem
 const ELMO = [
@@ -108,8 +109,11 @@ const BRILHO = hex("#fff3c4");
 // os olhos no escuro da viseira, como [coluna, linha] do elmo
 const OLHOS = { frente: [[6, 5], [8, 5]], fechados: [], cima: [[6, 4], [8, 4]], baixo: [[6, 6], [8, 6]], susto: [[6, 4], [6, 5], [8, 4], [8, 5]] };
 
-/** Um quadro. giro: o corpo inteiro tombado, em radianos; capa: como o pano cai (ver panejar). */
-function cavaleiro(pose, { capa, giro = 0, anda = 0, sobe = 0, olhos = "frente" }) {
+/**
+ * Um quadro. giro: o corpo inteiro tombado, em radianos; capa: como o pano cai (ver panejar); espada: para onde a lâmina
+ * aponta na mão, em radianos, com 0 para a frente e os negativos para cima. Sem ela, a espada fica na bainha.
+ */
+function cavaleiro(pose, { capa, giro = 0, anda = 0, sobe = 0, olhos = "frente", espada }) {
   const q = new Quadro(), { joints } = skeleton(pose), c = Math.cos(giro), s = Math.sin(giro);
   const J = Object.fromEntries(Object.entries(joints).map(([n, [x, y, z]]) => [n, [(x * c - y * s) * E + anda, (x * s + y * c) * E - sobe, z * E]]));
   const cima = vezes(soma(J.crown, vezes(J.neck, -1)), 1 / Math.hypot(...soma(J.crown, vezes(J.neck, -1))));
@@ -140,6 +144,8 @@ function cavaleiro(pose, { capa, giro = 0, anda = 0, sobe = 0, olhos = "frente" 
     }
   }
   q.osso(soma(J.pelvis, [-1.9 * c, -1.5, 4]), soma(J.pelvis, [2.2 * c, -1.5, 4]), 0.9, 0.9, P.cintura, OURO, 1);
+  if (espada === undefined) embainhar(q, J.pelvis, giro);
+  else empunhar(q, J.handN, espada);
   panejar(q, J, capa, giro ? 9 : -7);
   q.osso(soma(J.neck, [-2.2, 1.4, 1]), soma(J.neck, [1.4, 2, 2.5]), 1.5, 1.1, P.gola, PANO);
 
@@ -158,6 +164,21 @@ function cavaleiro(pose, { capa, giro = 0, anda = 0, sobe = 0, olhos = "frente" 
     py += Math.cos(ang) * 0.24;
   }
   return q.pronto();
+}
+
+function empunhar(q, mao, a) {
+  const em = (d, l = 0) => [mao[0] + Math.cos(a) * d - Math.sin(a) * l, mao[1] + Math.sin(a) * d + Math.cos(a) * l, mao[2] + 2];
+  q.osso(em(-2.4), em(1), 0.7, 0.7, P.punho, COURO, 1);
+  q.osso(em(1.6, -2.2), em(1.6, 2.2), 0.75, 0.75, P.punho, OURO);
+  q.osso(em(2.6), em(13), 1.15, 0.6, P.espada, LAMINA);
+}
+
+/** Na cintura: a bainha passa por trás da perna e o cabo aponta para a frente. */
+function embainhar(q, quadril, giro) {
+  const c = Math.cos(giro), s = Math.sin(giro), em = (x, y, z = 4.6) => [quadril[0] + x * c - y * s, quadril[1] + x * s + y * c, z];
+  q.osso(em(1.6, -0.6), em(-7.4, 5.2), 0.95, 0.7, P.espada, COURO, 1);
+  q.osso(em(2.2, -2.4, 5.2), em(3.2, 0.2, 5.2), 0.7, 0.7, P.punho, OURO);
+  q.osso(em(3.6, -1.7, 5), em(5.4, -2.9, 5), 0.7, 0.7, P.punho, COURO);
 }
 
 /**
@@ -213,6 +234,21 @@ const ACOES = {
   pouso: { n: 2, faz: (i) => [{ crouch: i ? 5 : 9.5, lean: i ? 3 : 5.5, fx: i ? -9 : -12, fy: i ? -17 : -19, bx: i ? 9 : 12, by: i ? -16 : -17, ffx: -6, fbx: 6 }, { olhos: i ? "frente" : "fechados", capa: { topo: i ? 40 : 84, ponta: i ? 22 : 118, onda: 8, fase: 0.1, abre: i ? 34 : -70 } }] },
   esborrachado: { n: 1, faz: () => [{ lean: 0, crouch: 0, fx: -6, fy: -38, bx: 2, by: -22, ffx: -5, ffy: -5, fbx: 1, fby: -4, toeF: true, toeB: true }, { giro: Math.PI / 2, anda: -14, sobe: 4.2, olhos: "fechados", capa: { topo: 80, ponta: 60, onda: 8, fase: 0.2, abre: 50, comp: 13 } }] },
 };
+
+// O golpe: a espada volta por cima do ombro, desce num chicote e demora a se recolher. No ar, só as pernas mudam.
+const GOLPE = [
+  [{ crouch: 4, lean: -4, fx: -7, fy: -35, bx: 9, by: -25, ffx: 9, fbx: -8 }, -2.5, 0.1],
+  [{ crouch: 2, lean: 3, fx: 16, fy: -36, bx: -7, by: -24, ffx: 11, fbx: -10 }, -1.3, 0.5],
+  [{ crouch: 5, lean: 5, fx: 19, fy: -20, bx: -9, by: -24, ffx: 12, fbx: -10 }, 0.62, 0.8],
+  [{ crouch: 6, lean: 5, fx: 19, fy: -19, bx: -9, by: -24, ffx: 12, fbx: -10 }, 0.7, 1],
+  [{ crouch: 3, lean: 2, fx: 13, fy: -19, bx: -4, by: -20, ffx: 8, fbx: -7 }, 0.2, 0.6],
+], NO_AR = { ffx: -5, ffy: -9, fbx: 5, fby: -13, crouch: 1 };
+const golpear = (pernas) => ({ n: GOLPE.length, faz: (i) => {
+  const [pose, espada, vento] = GOLPE[i];
+  return [{ ...pose, ...pernas }, { espada, capa: { topo: lerp(24, 60, vento), ponta: lerp(14, 84, vento), onda: 9, fase: i / 5, abre: 28 } }];
+} });
+ACOES.golpe = golpear({});
+ACOES.golpeNoAr = golpear(NO_AR);
 
 const nomes = Object.keys(ACOES), COLUNAS = Math.max(...nomes.map((n) => ACOES[n].n));
 const folha = new Tela(LADO * COLUNAS, LADO * nomes.length);

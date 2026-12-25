@@ -71,7 +71,7 @@ final class TelaDoDuelo {
         p.centrado(c.nome, 0, COLUNA, 214, Color.valueOf(c.cor), 1);
 
         p.caixa(18, 318, 40, 2, Painel.MOLDURA);
-        cavaleiro.desenhar(p.lote, jogador, 29, Painel.ALTURA - 318, relogio);
+        cavaleiro.desenhar(p.lote, jogador, 29, Painel.ALTURA - 318, relogio, -1);
         for (int i = 0; i < Duelo.VIDAS; i++) p.icone(i < d.vidas ? Icone.VIDA : Icone.VIDA_PERDIDA, 72 + 18 * i, 280);
         p.icone(progresso.dicas() > 0 ? Icone.PERGAMINHO : Icone.PERGAMINHO_VAZIO, 72, 302);
         p.texto(progresso.dicas() == 1 ? "1 dica" : progresso.dicas() + " dicas", 93, 304, Painel.FRACO);

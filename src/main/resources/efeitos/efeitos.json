@@ -1,0 +1,12 @@
+{
+  "corte": {"quadros":9,"porSegundo":26.47,"largura":86,"altura":80,"meio":26,"base":6},
+  "faisca": {"quadros":9,"porSegundo":21.95,"largura":76,"altura":44,"meio":26,"base":4},
+  "fumaca": {"quadros":13,"porSegundo":13.27,"largura":68,"altura":58,"meio":34,"base":6},
+  "fogo": {"quadros":14,"porSegundo":11.67,"largura":72,"altura":26,"meio":58,"base":13},
+  "explosao": {"quadros":11,"porSegundo":15.07,"largura":68,"altura":56,"meio":34,"base":12},
+  "gelo": {"quadros":10,"porSegundo":12.5,"largura":76,"altura":26,"meio":62,"base":13},
+  "bloco": {"quadros":6,"porSegundo":6,"largura":52,"altura":58,"meio":26,"base":4},
+  "estilhaco": {"quadros":11,"porSegundo":14.1,"largura":118,"altura":78,"meio":46,"base":8},
+  "raio": {"quadros":11,"porSegundo":16.42,"largura":88,"altura":240,"meio":44,"base":12},
+  "escudo": {"quadros":20,"porSegundo":8.33,"largura":62,"altura":66,"meio":31,"base":10}
+}

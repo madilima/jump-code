@@ -82,6 +82,11 @@ final class Progresso {
         vencidos[chefe] = true;
     }
 
+    /** Quantos chefes existem, em todos os mundos. */
+    int chefes() {
+        return vencidos.length;
+    }
+
     /** O número do chefe que barra o caminho de quem está de pé no covil dele, ou -1. */
     int chefeNoCaminho(Jogador jogador) {
         for (Torre.Covil c : mundos.get(jogador.mundo() - 1).covis()) {

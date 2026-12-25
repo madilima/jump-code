@@ -18,6 +18,7 @@ public final class Jogador {
     public static final double QUIQUE = 0.5; // fração da velocidade mantida na parede
     public static final double QUEDA_FEIA = 200; // pixels de queda para se esborrachar
     public static final double ARREMESSO_X = 300, ARREMESSO_Y = 270; // o empurrão de um chefe
+    public static final double TRANCO_X = 110, TRANCO_Y = 130; // o de um inimigo
 
     public static final int LARGURA = 18;
     public static final int ALTURA = 30;
@@ -182,6 +183,30 @@ public final class Jogador {
         carga = 0;
         lancadoDe = covil;
         sairDoChao();
+    }
+
+    /** Se um chefe o jogou longe e ele ainda não caiu. */
+    public boolean arremessado() {
+        return lancadoDe != null;
+    }
+
+    /** O tranco de quem encosta num inimigo: perde a carga do pulo e vai para trás. No ar, perde também a subida. */
+    public void empurrar(int lado) {
+        vx = lado * TRANCO_X;
+        carga = 0;
+        puloLiberado = false;
+        if (!noChao) {
+            vy = Math.min(vy, 0);
+            return;
+        }
+        vy = TRANCO_Y;
+        esborrachado = false;
+        sairDoChao();
+    }
+
+    /** Fica de pé, se estava esborrachado no chão. */
+    void levantar() {
+        esborrachado = false;
     }
 
     /**
