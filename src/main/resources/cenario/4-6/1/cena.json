@@ -1,0 +1,13 @@
+{
+  "nome": "Palácio de Cristal",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"chao"},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"luzes","cor":"ffe2b0","forca":0.4,"treme":0.1,"em":[[124,68,22],[137,68,22],[150,68,22],[163,68,22],[176,68,22],[300,86,22],[315,86,22],[330,86,22],[345,86,22],[360,86,22]]},
+    {"tipo":"imagem","arquivo":"blocos"}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":34,"semente":461,"area":[40,0,400,340],"vx":1,"vy":5,"balanco":[9,6],"tamanho":[1,2],"cores":["ffffff","ccd0f8","ffc0e2"],"pisca":2.6,"halo":5,"forca":0.9}
+  ]
+}

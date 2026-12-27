@@ -1,0 +1,20 @@
+{
+  "nome": "Casa de Máquinas",
+  "pista": "No dissipador, uma escotilha amarela ficou aberta do outro lado do ventilador, à direita",
+  "atras": [
+    {"tipo":"imagem","arquivo":"parede"},
+    {"tipo":"quadros","arquivo":"grande","quadros":6,"porSegundo":7,"em":[[187,11,0]]},
+    {"tipo":"quadros","arquivo":"pequena","quadros":6,"porSegundo":7,"em":[[295,79,0]]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"robo","quadros":8,"porSegundo":4,"em":[[160,295,0]]},
+    {"tipo":"quadros","arquivo":"fitas","quadros":6,"porSegundo":14,"em":[[86,46,0]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.34,"treme":0.12,"em":[[30,158,43]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.34,"treme":0.12,"em":[[444,110,35],[192,242,35]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.34,"treme":0.12,"em":[[365,272,76],[312,182,35]]}
+  ],
+  "frente": [
+    {"tipo":"quadros","arquivo":"vento","quadros":4,"colunas":2,"porSegundo":11,"em":[[0,-90,0]]},
+    {"tipo":"particulas","soma":true,"n":26,"semente":551,"area":[14,200,452,130],"vx":3,"vy":-9,"balanco":[8,4],"tamanho":[1,2],"cores":["ffb04c","ffe49c"],"pisca":1.8,"halo":5,"forca":0.7}
+  ]
+}

@@ -3,9 +3,10 @@
 //   node arte/fase1-8.mjs previa.png grava também uma prévia
 
 import {
-  H, Rng, TAU, Tela, W, aduelas, alvenaria, cabo, clamp, degrau, fbm, folhaDeQuadros, hera, hex, iluminar, lerp, mapa, massa, mix,
-  noise, noise2, nuvem, poligono, rampa, rand, relevo, rgba, salvarCena, smooth, tom,
+  aduelas, alvenaria, cabo, clamp, degrau, fbm, folhaDeQuadros, H, hera, hex, iluminar, lerp, mapa, massa, noise, noise2, nuvem, pisos, poligono,
+  rampa, rand, relevo, rgba, Rng, salvarCena, smooth, TAU, Tela, tom, W,
 } from "./pincel.mjs";
+import { ceuEmFaixas, estrelado, marDeNuvens, prancha, sombraDe } from "./pecas.mjs";
 
 const CEU = rampa("#3b0745", "#460e52", "#571060", "#6d1366", "#87186a", "#a01f69", "#b92761", "#d13056", "#e63a4d", "#f34b4e", "#fa6455", "#fb7f62", "#fc9f78", "#fdc49a");
 const NUVEM = rampa("#6a1364", "#851765", "#9f1e66", "#b92763", "#cf3059", "#e33d50", "#f45551", "#fb7560", "#fd9b7a");
@@ -18,7 +19,7 @@ const VELA = rampa("#5a3f47", "#7a5f62", "#9a7f7a", "#b99d90", "#d5bca8", "#ecd9
 const MATA = rampa("#1d0f24", "#2c1e34", "#3a3040", "#47464a", "#5c5f5c", "#7a7f72", "#9ea38c");
 const FOGO = rampa("#a8481f", "#e07f30", "#fbb44c", "#ffde86", "#fff7d4");
 
-const solido = mapa("1-8"), chao = massa(solido, { semente: 28, lado: 0, desce: 0, come: 0 });
+const solido = mapa("1-8/1"), chao = massa(solido, { semente: 28, lado: 0, desce: 0, come: 0 });
 const SOL = [196, 250];
 
 // ------------------------------------------------------------ 1. céu, sol e nuvens
@@ -225,7 +226,7 @@ const gaivota = folhaDeQuadros(6, 6, [0, 0, 13, 8], (i) => {
   return t;
 });
 
-salvarCena("1-8", "Porto das Nuvens", { ceu, alta, baixa, longe, fundo, blocos, mar, flamula, gaivota }, {
+salvarCena("1-8/1", "Porto das Nuvens", { ceu, alta, baixa, longe, fundo, blocos, mar, flamula, gaivota }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "imagem", arquivo: "alta", corre: -3 },
@@ -240,3 +241,41 @@ salvarCena("1-8", "Porto das Nuvens", { ceu, alta, baixa, longe, fundo, blocos, 
   ],
   frente: [],
 });
+
+// ============================================================ o segundo andar: o dirigível
+{
+  const [gavea, verga, cesto, gondola, cais] = pisos("1-8/2"), f = new Tela(W, H), b = new Tela(W, H), n0 = LUZES.length;
+  const poente = ceuEmFaixas(new Tela(W, H), CEU, { y1: 372, curva: 1.05, semente: 1101, clarao: [60, 330, 110, 0.35] }); estrelado(poente, 70, ["#fdc49a", "#ffffff"], { semente: 1102, y1: 120 });
+  const distante = new Tela(W, H); marDeNuvens(distante, NUVEM, [[286, 40, -0.12], [312, 40, 0.02]], 1111); marDeNuvens(distante, ESPUMA, [[338, 34, 0.06]], 1112);
+  // o pano do dirigível, de gomos costurados, com lemes atrás
+  const [cx, cy, rx, ry] = [184, 118, 142, 52];
+  for (const [d, a] of [[-1, 1], [1, 1]]) poligono(f, [[cx - rx + 26, cy + d * 14], [cx - rx - 20, cy + d * 46], [cx - rx - 26, cy + d * 20], [cx - rx + 4, cy + d * 4]], (x, y) => tom(TELHA, 0.5 + 0.2 * noise2(x / 7, y / 3, 1121) - (d > 0 ? 0.16 : 0)));
+  for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) {
+    const p = x / rx, m = ry * Math.pow(Math.max(0, 1 - Math.abs(p) ** 2.3), 0.62), v = y / m; if (Math.abs(v) > 1) continue;
+    const g = (Math.asin(clamp(v, -1, 1)) / Math.PI + 0.5) * 6, q = g - Math.floor(g), anel = Math.abs(((x + rx) % 36) - 18) < 0.8, listra = Math.floor(g) === 2 || Math.floor(g) === 3;
+    f.px(cx + x, cy + y, tom(listra ? TELHA : VELA, clamp(0.66 - 0.36 * v - 0.1 * p + 0.1 * Math.sin(q * Math.PI) - (q < 0.08 ? 0.18 : 0) - (anel ? 0.12 : 0) + 0.05 * noise2(x / 9, y / 9, 1122), 0, 0.999)));
+  }
+  for (const x of [gondola.x0 + 4, gondola.x0 + 34, gondola.x1 - 34, gondola.x1 - 5]) for (const [u, k] of [[0, 0.5], [1, 0.2]]) cabo(f, x + u, gondola.y, lerp(cx, x, 1.5) + u, cy + ry * 0.82, tom(CASCO, k));
+  for (let v = 0; v < 26; v++) for (let u = 0; u < 5; u++) f.px(gondola.x0 - 16 + u, gondola.y - 4 + v, tom(CASCO, 0.6 - u * 0.08)); cabo(f, gondola.x0, gondola.y + 8, gondola.x0 - 14, gondola.y + 8, tom(CASCO, 0.5));
+  // a gôndola é o casco de um barco; o resto são cestos e vergas dos mastros
+  relevo(b, [gondola.x0, gondola.y, gondola.x1, gondola.base], (x, y) => { const v = y - gondola.y, c = v > 15 ? (v - 15) * 0.8 : 0; if (x < gondola.x0 + c || x >= gondola.x1 - c) return undefined; return v < 5 ? [0.98, 0.86, 0.74, 0.5, 0.12][v] : 0.46 - 0.012 * v + 0.1 * noise2(x / 11, v / 1.3, 1131) - (v % 6 === 4 ? 0.18 : 0); }, CASCO, { brilho: 0.06, sombra: 0.14 });
+  for (let i = 0; i < 5; i++) for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) if (Math.hypot(u, v) < 3.4) b.px(gondola.x0 + 14 + i * 17 + u, gondola.y + 11 + v, Math.hypot(u, v) > 2.4 ? tom(FOGO, 0.5) : tom(FOGO, 0.9 + 0.03 * v)); LUZES.push([gondola.x0 + 48, gondola.y + 12, 54]);
+  const pau = (x, y0, y1, l) => { for (let y = y0; y < y1; y++) for (let u = 0; u < l; u++) f.px(x + u, y, tom(CASCO, 0.62 - 0.4 * (u / l) + 0.1 * noise2(u, y / 9, x))); };
+  pau(302, 60, H, 8); pau(404, 0, H, 10); for (const [x, y, l] of [[262, 176, 92], [350, 92, 116]]) for (let u = 0; u < l; u++) for (let v = 0; v < 5; v++) f.px(x + u, y + v, tom(CASCO, 0.66 - 0.12 * v));
+  const pano2 = (x0, x1, y0, y1, s) => { for (let y = y0; y < y1; y++) { const v = (y - y0) / (y1 - y0), a = 9 * Math.sin(Math.PI * v), e0 = x0 + a * 0.5, e1 = x1 + a; for (let x = Math.floor(e0); x < e1; x++) { const u = (x - e0) / (e1 - e0), g = (u * 5) % 1; if (y > y1 - 5 - 6 * Math.max(0, noise(x / 6, s))) continue; f.px(x, y, tom(VELA, clamp(0.72 - 0.42 * smooth(0.3, 1, u) + 0.13 * Math.sin(Math.PI * g) - (g < 0.1 ? 0.2 : 0) - 0.2 * smooth(0.75, 1, v) - (v < 0.05 ? 0.2 : 0)))); } } };
+  pano2(266, 350, 181, 262, 1141); pano2(354, 462, 97, 176, 1142); pano2(362, 456, 240, 330, 1143);
+  for (const [x0, y0, x1, y1] of [[306, 62, 262, 176], [306, 62, 352, 176], [408, 0, 352, 94], [408, 0, 466, 94], [306, 62, 406, 30], [408, 60, 480, 210], [306, 100, 230, 210]]) cabo(f, x0, y0, x1, y1, tom(CASCO, 0.2));
+  for (const [p, s] of [[gavea, 1151], [verga, 1152], [cesto, 1153], [cais, 1154]]) { prancha(b, f, p, { madeira: CASCO, semente: s, luz: 0.04, corda: p === verga ? undefined : CASCO.slice(2, 7), ate: p.y - 30 }); sombraDe(f, p, 0.35, 12, CEU[0]); }
+  alvenaria(f, [398, 318, W, H], (x, y) => x > 402 && y >= 330 - (Math.floor((x - 402) / 9) % 2) * 9, { semente: 1161, pedra: PEDRA, fria: FRIA, base: 0.5, alto: [7, 9], largo: [11, 17], luz: (x) => 0.12 - 0.3 * smooth(410, W, x) }); for (let x = 402; x < W; x++) for (let v = 0; v < 2; v++) f.px(x, 330 - (Math.floor((x - 402) / 9) % 2) * 9 + v, tom(PEDRA, 0.9 - 0.14 * v));
+  LUZES.slice(n0).forEach(([x, y, r]) => { iluminar(b, x, y, r, hex("#ff9a48"), 0.5); iluminar(f, x, y, r, hex("#ff9a48"), 0.35); });
+  salvarCena("1-8/2", "Porto das Nuvens", { ceu: poente, alta, distante, fundo: f, blocos: b, flamula, gaivota, helice: folhaDeQuadros(4, 4, [0, 0, 9, 44], (i) => new Tela(9, 44).cada((x, y) => { const a = [21, 15, 6, 15][i], d = Math.abs(y - 21.5); return d < a && Math.abs(x - 4) < 1 + 2.4 * (d / a) ? tom(CASCO, 0.8 - 0.3 * (d / a)) : d < 3 && Math.abs(x - 4) < 4 ? tom(CASCO, 0.95) : 0; })) }, {
+    atras: [
+      { tipo: "imagem", arquivo: "ceu" }, { tipo: "imagem", arquivo: "alta", corre: -3 }, { tipo: "imagem", arquivo: "distante", corre: -5 },
+      { tipo: "quadros", arquivo: "gaivota", quadros: 6, porSegundo: 8, em: [[-20, 246, 5], [-44, 258, 5.6], [-30, 274, 4.1]], voo: { x: 560, y: -120, dura: 23, pausa: 7, balanco: 5 } },
+      { tipo: "quadros", arquivo: "flamula", quadros: 8, porSegundo: 10, em: [[309, 48, 0.2]] }, { tipo: "imagem", arquivo: "fundo" },
+      { tipo: "quadros", arquivo: "helice", quadros: 4, porSegundo: 16, em: [[gondola.x0 - 20, gondola.y - 13, 0]] },
+      { tipo: "imagem", arquivo: "blocos" }, { tipo: "luzes", cor: "ff9a48", forca: 0.3, treme: 0.2, em: LUZES.slice(n0) },
+    ],
+    frente: [{ tipo: "particulas", n: 8, semente: 160, area: [0, 0, 480, 360], vx: -26, vy: 5, balanco: [10, 8], tamanho: [1, 2], cores: ["fdc49a", "fa8f74"] }],
+  });
+}

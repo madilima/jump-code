@@ -1,0 +1,15 @@
+{
+  "nome": "Aqueduto dos Afogados",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"alma","quadros":8,"porSegundo":5,"em":[[30,214,0]],"voo":{"x":60,"y":-20,"dura":30,"pausa":0,"balanco":8}},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"jorro","quadros":6,"porSegundo":11,"em":[[236,60,0],[346,172,0.3]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"quadros","arquivo":"chama","quadros":4,"porSegundo":8,"em":[[173,35,0],[178,31,0.3]]},
+    {"tipo":"luzes","cor":"ffa64a","forca":0.5,"treme":0.24,"em":[[176,38,36]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":34,"semente":123,"area":[120,120,360,240],"vx":0,"vy":-7,"balanco":[6,3],"tamanho":[1,2],"cores":["58f28c","a8ffbc","2bd673"],"pisca":3,"halo":5,"forca":0.8}
+  ]
+}

@@ -456,5 +456,377 @@
     "dica": "'Sistema' e 'tempo' em inglês, com um ponto no meio.",
     "explicacao": "system.time() roda o código e diz quantos segundos levou. Meça antes de otimizar: o lento quase nunca está onde se imagina.",
     "prova": { "saida": "[1] \"proc_time\"" }
+  },
+  {
+    "nivel": 12,
+    "pergunta": "O laço não tem condição: só acaba no break. Que palavra do R o começa?",
+    "codigo": [
+      "n <- 1",
+      "____ {",
+      "  n <- n * 2",
+      "  if (n > 50) break",
+      "}",
+      "n",
+      "# [1] 64"
+    ],
+    "respostas": ["repeat"],
+    "dica": "É 'repita' em inglês.",
+    "explicacao": "repeat é o laço infinito do R. while (TRUE) faz o mesmo. Os dois precisam de um break para sair.",
+    "prova": { "saida": "[1] 64" }
+  },
+  {
+    "nivel": 12,
+    "pergunta": "Pule os pares e some os outros. Que palavra do R passa para a próxima volta?",
+    "codigo": [
+      "soma <- 0",
+      "for (i in 1:5) {",
+      "  if (i %% 2 == 0) ____",
+      "  soma <- soma + i",
+      "}",
+      "soma",
+      "# [1] 9"
+    ],
+    "respostas": ["next"],
+    "dica": "É 'próximo' em inglês.",
+    "explicacao": "next faz no R o que continue faz em Java e Python: larga esta volta e começa a seguinte. Aqui, 1 + 3 + 5 = 9.",
+    "prova": { "saida": "[1] 9" }
+  },
+  {
+    "nivel": 12,
+    "pergunta": "O vetor está vazio. Quantas voltas o laço dá? Diga o que aparece na tela.",
+    "codigo": [
+      "x <- c()",
+      "voltas <- 0",
+      "for (i in 1:length(x)) voltas <- voltas + 1",
+      "voltas"
+    ],
+    "respostas": ["2"],
+    "dica": "length(x) é 0. O que é 1:0 no R?",
+    "explicacao": "1:0 conta para trás: 1 e 0, duas voltas! Use seq_along(x), que não dá nenhuma quando o vetor está vazio.",
+    "prova": {}
+  },
+  {
+    "nivel": 13,
+    "pergunta": "Só valem três tamanhos, nesta ordem. Que função cria a categoria?",
+    "codigo": [
+      "t <- ____(c(\"M\", \"P\", \"M\"),",
+      "  levels = c(\"P\", \"M\", \"G\"))",
+      "as.integer(t)",
+      "# [1] 2 1 2"
+    ],
+    "respostas": ["factor"],
+    "dica": "É 'fator' em inglês.",
+    "explicacao": "Um factor só aceita os níveis da lista, e a ordem deles vale nos gráficos e nas tabelas. Por dentro, cada nível é um número.",
+    "prova": { "saida": "[1] 2 1 2" }
+  },
+  {
+    "nivel": 13,
+    "pergunta": "A função sort mudou o x? O que aparece na tela?",
+    "codigo": [
+      "x <- c(3, 1, 2)",
+      "y <- sort(x)",
+      "x[1]"
+    ],
+    "respostas": ["3"],
+    "dica": "O resultado em ordem foi para o y.",
+    "explicacao": "No R, uma função não muda o que recebe: ela devolve outro valor. O x continua sendo 3, 1, 2.",
+    "prova": {}
+  },
+  {
+    "nivel": 13,
+    "pergunta": "Pare o script se algum peso não for positivo. Que função falta?",
+    "codigo": [
+      "pesos <- c(5, 6, 7)",
+      "____(all(pesos > 0))",
+      "sum(pesos)",
+      "# [1] 18"
+    ],
+    "respostas": ["stopifnot"],
+    "dica": "Três palavras em inglês, coladas: 'pare', 'se' e 'não'.",
+    "explicacao": "stopifnot() para com um erro se a condição for falsa. Conferir os dados logo no começo evita achar o problema só no fim.",
+    "prova": { "saida": "[1] 18" }
+  },
+  {
+    "nivel": 14,
+    "pergunta": "Um vetor só guarda um tipo. O que aparece na tela?",
+    "codigo": [
+      "x <- c(1, \"cisne\", TRUE)",
+      "class(x)"
+    ],
+    "respostas": ["character"],
+    "dica": "Número vira texto, mas nem todo texto vira número.",
+    "explicacao": "O R converte todos para o tipo que serve a todos: texto, que se chama character. O 1 vira \"1\", e o TRUE vira \"TRUE\".",
+    "prova": {}
+  },
+  {
+    "nivel": 14,
+    "pergunta": "A função escolhe a versão certa pela classe do objeto. Que função do R faz essa escolha?",
+    "codigo": [
+      "som <- function(x) ____(\"som\")",
+      "som.cisne <- function(x) \"honk\"",
+      "",
+      "ave <- structure(list(), class = \"cisne\")",
+      "som(ave)",
+      "# [1] \"honk\""
+    ],
+    "respostas": ["UseMethod"],
+    "dica": "'Use' e 'método' em inglês, juntas, com duas maiúsculas.",
+    "explicacao": "É assim que print() e summary() sabem o que fazer com cada objeto: UseMethod chama print.data.frame, summary.lm e outras.",
+    "prova": { "saida": "[1] \"honk\"" }
+  },
+  {
+    "nivel": 14,
+    "pergunta": "Cada ano é uma coluna. Que função do tidyr põe as colunas uma embaixo da outra?",
+    "codigo": [
+      "library(tidyr)",
+      "",
+      "d <- data.frame(ave = \"pato\", a24 = 5, a25 = 4)",
+      "longa <- ____(d, c(a24, a25))",
+      "nrow(longa)",
+      "# [1] 2"
+    ],
+    "respostas": ["pivot_longer"],
+    "dica": "'Girar' (pivot) e 'mais longo' (longer) em inglês, com _ no meio.",
+    "explicacao": "pivot_longer() deixa a tabela comprida: uma linha para cada ano. O contrário é pivot_wider().",
+    "prova": { "saida": "[1] 2" }
+  },
+  {
+    "nivel": 15,
+    "pergunta": "O código para com um erro. Que função o segura e devolve outra coisa?",
+    "codigo": [
+      "____(",
+      "  stop(\"sumiu\"),",
+      "  error = function(e) \"404\"",
+      ")",
+      "# [1] \"404\""
+    ],
+    "respostas": ["tryCatch"],
+    "dica": "'Tente' e 'pegue' em inglês, juntas, com um C maiúsculo.",
+    "explicacao": "tryCatch() roda o código e, se der erro, chama a função que está em error. O que ela devolve fica sendo o resultado.",
+    "prova": { "saida": "[1] \"404\"" }
+  },
+  {
+    "nivel": 15,
+    "pergunta": "A lista não tem yeti. O que aparece na tela?",
+    "codigo": [
+      "pegadas <- list(urso = 3)",
+      "is.null(pegadas$yeti)"
+    ],
+    "respostas": ["TRUE"],
+    "dica": "O $ não dá erro quando o nome não existe.",
+    "explicacao": "Pedir um nome que não existe numa lista devolve NULL. Cuidado: um erro de digitação passa em silêncio.",
+    "prova": {}
+  },
+  {
+    "nivel": 15,
+    "pergunta": "Que trilhas ninguém visitou? Que junção do dplyr mostra só quem ficou sem par?",
+    "codigo": [
+      "library(dplyr)",
+      "",
+      "trilhas <- tibble(id = c(1, 2, 3))",
+      "visitas <- tibble(id = c(1, 3))",
+      "____(trilhas, visitas, by = \"id\")$id",
+      "# [1] 2"
+    ],
+    "respostas": ["anti_join"],
+    "dica": "É a junção do contra: 'anti' e join, com _ no meio.",
+    "explicacao": "anti_join() fica com as linhas da primeira tabela que não têm par na segunda. semi_join() faz o contrário.",
+    "prova": { "saida": "[1] 2" }
+  },
+  {
+    "nivel": 16,
+    "pergunta": "Empilhe as duas tabelas. Que função do R base junta as linhas?",
+    "codigo": [
+      "a <- data.frame(lobo = \"Fen\")",
+      "b <- data.frame(lobo = \"Geri\")",
+      "nrow(____(a, b))",
+      "# [1] 2"
+    ],
+    "respostas": ["rbind"],
+    "dica": "O r é de row, 'linha', e bind é 'amarrar' em inglês.",
+    "explicacao": "rbind() junta por linhas, e cbind(), por colunas. No dplyr, é bind_rows(), que aceita até colunas diferentes.",
+    "prova": { "saida": "[1] 2" }
+  },
+  {
+    "nivel": 16,
+    "pergunta": "Fique com todas as linhas dos dois lados, com ou sem par. Que junção do dplyr falta?",
+    "codigo": [
+      "library(dplyr)",
+      "",
+      "a <- tibble(id = c(1, 2))",
+      "b <- tibble(id = c(2, 3))",
+      "nrow(____(a, b, by = \"id\"))",
+      "# [1] 3"
+    ],
+    "respostas": ["full_join"],
+    "dica": "'Cheia' em inglês e join, com _ no meio.",
+    "explicacao": "full_join() guarda os ids 1, 2 e 3, e põe NA onde falta par. inner_join() ficaria só com o 2.",
+    "prova": { "saida": "[1] 3" }
+  },
+  {
+    "nivel": 16,
+    "pergunta": "setdiff é a diferença entre dois conjuntos. O que aparece na tela?",
+    "codigo": [
+      "norte <- c(1, 2, 3)",
+      "sul <- c(2, 3, 4)",
+      "setdiff(norte, sul)"
+    ],
+    "respostas": ["1"],
+    "dica": "O que está no primeiro e não está no segundo?",
+    "explicacao": "Só o 1 é do norte e não é do sul. A ordem importa: setdiff(sul, norte) daria 4.",
+    "prova": {}
+  },
+  {
+    "nivel": 17,
+    "pergunta": "Mande o vetor para dentro da função seguinte. Que operador o R tem para isso, desde a versão 4.1?",
+    "codigo": [
+      "c(4, 9, 16) ____ sum()",
+      "# [1] 29"
+    ],
+    "respostas": ["|>"],
+    "dica": "Uma barra em pé e um sinal de maior: parece uma seta.",
+    "explicacao": "x |> f() é o mesmo que f(x), só que se lê na ordem em que acontece. O %>% do dplyr veio antes e faz quase o mesmo.",
+    "prova": { "saida": "[1] 29" }
+  },
+  {
+    "nivel": 17,
+    "pergunta": "Crie uma coluna nova na tabela. Que função do dplyr falta?",
+    "codigo": [
+      "library(dplyr)",
+      "",
+      "d <- tibble(carga = 1:3) |>",
+      "  ____(dobro = carga * 2)",
+      "sum(d$dobro)",
+      "# [1] 12"
+    ],
+    "respostas": ["mutate"],
+    "dica": "É 'transforme' em inglês: lembra 'mutante'.",
+    "explicacao": "mutate() cria ou muda colunas e guarda todas as linhas. summarise() resumiria tudo numa linha só.",
+    "prova": { "saida": "[1] 12" }
+  },
+  {
+    "nivel": 17,
+    "pergunta": "Leia da esquerda para a direita. O que aparece na tela?",
+    "codigo": [
+      "1:4 |> rev() |> head(2)"
+    ],
+    "respostas": ["4 3"],
+    "dica": "rev() vira o vetor ao contrário.",
+    "explicacao": "1:4 vira 4, 3, 2, 1, e head(2) fica com os dois primeiros. Sem o pipe, seria head(rev(1:4), 2), lido de dentro para fora.",
+    "prova": {}
+  },
+  {
+    "nivel": 18,
+    "pergunta": "Ajuste uma reta de y em função de x. Que função do R falta?",
+    "codigo": [
+      "x <- c(0, 1, 2)",
+      "y <- c(1, 3, 5)",
+      "reta <- ____(y ~ x)",
+      "round(coef(reta)[[\"x\"]])",
+      "# [1] 2"
+    ],
+    "respostas": ["lm", "glm"],
+    "dica": "São as iniciais de 'modelo linear' em inglês: linear model.",
+    "explicacao": "y ~ x se lê 'y em função de x'. lm() acha a reta y = 2x + 1, e summary(reta) mostra o quanto confiar nela.",
+    "prova": { "saida": "[1] 2" }
+  },
+  {
+    "nivel": 18,
+    "pergunta": "O modelo já aprendeu a reta. Que função diz quanto ele espera para x = 10?",
+    "codigo": [
+      "d <- data.frame(x = c(0, 1, 2), y = c(1, 3, 5.5))",
+      "reta <- lm(y ~ x, data = d)",
+      "round(____(reta, data.frame(x = 10))[[1]], 1)",
+      "# [1] 23.4"
+    ],
+    "respostas": ["predict"],
+    "dica": "É 'prever' em inglês.",
+    "explicacao": "predict() usa o modelo em dados novos. Longe dos dados que ele viu, a previsão é um chute: aqui, os pontos só iam até 2.",
+    "prova": { "saida": "[1] 23.4" }
+  },
+  {
+    "nivel": 18,
+    "pergunta": "var é a variância, com n - 1 embaixo. O que aparece na tela?",
+    "codigo": [
+      "var(c(2, 4, 6))"
+    ],
+    "respostas": ["4"],
+    "dica": "A média é 4. Some os quadrados das distâncias e divida por 2.",
+    "explicacao": "As distâncias são -2, 0 e 2, e os quadrados somam 8. 8 / 2 = 4. O desvio padrão, sd(), é a raiz disso: 2.",
+    "prova": {}
+  },
+  {
+    "nivel": 19,
+    "pergunta": "Esconda os números antes de mostrar. O que aparece na tela?",
+    "codigo": [
+      "gsub(\"[0-9]\", \"*\", \"ana 42\")"
+    ],
+    "respostas": ["ana **"],
+    "dica": "Cada algarismo vira um asterisco.",
+    "explicacao": "gsub() troca todas as vezes que o padrão aparece. sub() trocaria só a primeira, e o 2 ficaria à vista.",
+    "prova": {}
+  },
+  {
+    "nivel": 19,
+    "pergunta": "O nome tem algo além de letras minúsculas? Que função devolve TRUE quando o padrão aparece?",
+    "codigo": [
+      "nome <- \"x' OR 1=1\"",
+      "____(\"[^a-z]\", nome)",
+      "# [1] TRUE"
+    ],
+    "respostas": ["grepl"],
+    "dica": "É grep com uma letra no fim, a de 'lógico'.",
+    "explicacao": "[^a-z] quer dizer 'qualquer coisa que não seja de a a z'. grepl() devolve TRUE ou FALSE, e grep(), a posição.",
+    "prova": { "saida": "[1] TRUE" }
+  },
+  {
+    "nivel": 19,
+    "pergunta": "Senha não fica no código: vem do ambiente. Que função do R lê a variável?",
+    "codigo": [
+      "Sys.setenv(SENHA = \"medusa\")",
+      "nchar(____(\"SENHA\"))",
+      "# [1] 6"
+    ],
+    "respostas": ["Sys.getenv"],
+    "dica": "Olhe a primeira linha: aquela guarda, e esta pega (get).",
+    "explicacao": "Quem copiar o seu código não leva a senha junto. No RStudio, essas variáveis costumam ficar no arquivo .Renviron.",
+    "prova": { "saida": "[1] 6" }
+  },
+  {
+    "nivel": 20,
+    "pergunta": "Junte a lista inteira, de dois em dois, com a função dada. Que função do R faz isso?",
+    "codigo": [
+      "____(\"+\", list(1, 2, 3, 4))",
+      "# [1] 10"
+    ],
+    "respostas": ["Reduce"],
+    "dica": "É 'reduzir' em inglês, com a primeira letra maiúscula.",
+    "explicacao": "Reduce faz ((1 + 2) + 3) + 4. Com accumulate = TRUE, mostraria também os passos: 1, 3, 6, 10.",
+    "prova": { "saida": "[1] 10" }
+  },
+  {
+    "nivel": 20,
+    "pergunta": "Acima de 90 graus, é pane. Que função escolhe entre dois valores, item por item?",
+    "codigo": [
+      "t <- c(70, 95)",
+      "____(t > 90, \"pane\", \"ok\")",
+      "# [1] \"ok\"   \"pane\""
+    ],
+    "respostas": ["ifelse"],
+    "dica": "'Se' e 'senão' em inglês, juntas.",
+    "explicacao": "ifelse() responde para o vetor inteiro. O if comum só aceita uma condição e dá erro com duas.",
+    "prova": { "saida": "[1] \"ok\"   \"pane\"" }
+  },
+  {
+    "nivel": 20,
+    "pergunta": "No R, um índice negativo tira o item. O que aparece na tela?",
+    "codigo": [
+      "quadrados <- sapply(1:3, function(i) i^2)",
+      "sum(quadrados[-1])"
+    ],
+    "respostas": ["13"],
+    "dica": "Os quadrados são 1, 4 e 9. Qual sai?",
+    "explicacao": "[-1] tira o primeiro, e sobram 4 + 9 = 13. No Python, [-1] pegaria o último: cuidado ao trocar de linguagem.",
+    "prova": {}
   }
 ]

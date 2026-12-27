@@ -5,7 +5,7 @@ import java.util.List;
 /** O que o jogador já fez nesta subida: por onde passou, que pergaminhos achou e que chefes venceu. */
 final class Progresso {
     private final List<Torre> mundos;
-    private final boolean[][][] visitadas; // [mundo - 1][fase][lado + 1]
+    private final boolean[][][] visitadas; // [mundo - 1][tela][lado + 1]
     private final boolean[] pergaminhos, vencidos; // pelo número de cada um, que segue de um mundo para o outro
     private int dicasUsadas;
 
@@ -17,11 +17,11 @@ final class Progresso {
         vencidos = new boolean[mundos.stream().mapToInt(t -> t.covis().size()).sum()];
     }
 
-    /** Dá por feito tudo o que vem antes de uma fase, para começar o jogo por ela. */
+    /** Dá por feito tudo o que vem antes de uma tela, para começar o jogo por ela. */
     void adiantar(Torre ate, int tela) {
         for (Torre t : mundos) {
             for (int f = 0; f < t.telas(); f++) {
-                if (t.mundo() < ate.mundo() || t == ate && f < tela) visitar(t.mundo(), f, 0);
+                if (t.mundo() < ate.mundo() || t == ate && f < tela) visitar(t, f, 0);
             }
             for (Torre.Covil c : t.covis()) {
                 if (t.mundo() < ate.mundo() || t == ate && c.tela() < tela) vencer(c.chefe());
@@ -29,10 +29,12 @@ final class Progresso {
         }
     }
 
-    /** Marca a tela como visitada. Devolve true na primeira vez. */
-    boolean visitar(int mundo, int tela, int lado) {
-        boolean nova = !visitou(mundo, tela, lado);
-        visitadas[mundo - 1][tela][lado + 1] = true;
+    /** Marca a tela como visitada. Devolve true se é a primeira que o jogador vê desta fase, ou desta sala secreta. */
+    boolean visitar(Torre torre, int tela, int lado) {
+        int fase = torre.fase(tela);
+        boolean nova = true;
+        for (int t = torre.primeira(fase); t < torre.primeira(fase + 1); t++) nova &= !visitou(torre.mundo(), t, lado);
+        visitadas[torre.mundo() - 1][tela][lado + 1] = true;
         return nova;
     }
 

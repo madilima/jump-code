@@ -14,7 +14,7 @@ const ERVA = rampa("#1c2a1a", "#2c4424", "#44642e", "#64883c", "#92b050", "#c4d8
 const CERA = rampa("#6a4a3a", "#a87c54", "#dcb47c", "#f8dcaa", "#fff4d4");
 const COR = { roxo: "#a45cf0", verde: "#4cd87c", azul: "#4c9cf4", rosa: "#f06ab4", ouro: "#f4c04c", rubro: "#e8484c", agua: "#48d8d0" };
 
-const solido = mapa("3-5-esquerda"), PISO = 324, rng = new Rng(2201);
+const solido = mapa("3-5-esquerda/1"), PISO = 324, rng = new Rng(2201);
 
 // ------------------------------------------------------------ 1. o oco: a madeira viva da árvore, em anéis
 const fundo = new Tela(W, H).cada((x, y) => {
@@ -104,7 +104,7 @@ const gato = folhaDeQuadros(8, 8, [0, 0, 26, 24], (i) => {
   return t;
 });
 
-salvarCena("3-5-esquerda", "Botica do Oco", { fundo, blocos, coisas, borbulha, fogueira, fumaca, gato, chama: chama(["#ff8a2a", "#ffc24a", "#fff2b0"]) }, {
+salvarCena("3-5-esquerda/1", "Botica do Oco", { fundo, blocos, coisas, borbulha, fogueira, fumaca, gato, chama: chama(["#ff8a2a", "#ffc24a", "#fff2b0"]) }, {
   pista: "Na mata, há uma árvore oca com a luz acesa. Alcance o galho do outro lado",
   atras: [
     { tipo: "imagem", arquivo: "fundo" },

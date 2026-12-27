@@ -3,11 +3,13 @@
 //   node arte/fase1-5.mjs previa.png grava também uma prévia
 
 import {
-  H, Rng, TAU, Tela, W, alvenaria, aoLongo, cabo, casca, cipo, clamp, degrau, fbm, folhaDeQuadros, hex, lerp, mapa, massa, mix, moita,
-  musgo, noise, noise2, nuvem, poligono, rampa, rand, relevo, rgba, rochas, salvarCena, smooth, tom,
+  alvenaria, aoLongo, cabo, casca, cipo, clamp, degrau, folhaDeQuadros, H, hex, lerp, mapa, massa, mix, moita, musgo, noise, noise2, nuvem, pisos,
+  poligono, rampa, rand, relevo, rgba, Rng, rochas, salvarCena, smooth, TAU, Tela, tom, W,
 } from "./pincel.mjs";
 import { composite, createFrame, painterFor } from "./pixelfx/src/core/index.js";
 import * as cachoeira from "./pixelfx/src/fx/water/waterfall.js";
+import { filete, pendente } from "./encanto.mjs";
+import { balao, ceuEmFaixas, cordilheira, ilha, marDeNuvens, recorte, sombraDe } from "./pecas.mjs";
 
 const CEU = rampa("#5aa7e4", "#63b0ea", "#6db8ee", "#78c1f2", "#86caf5", "#97d3f7", "#a9dcf8", "#bde5f9", "#d2eefb");
 const NUVEM = rampa("#8fc3e8", "#a9d3f0", "#c4e3f6", "#dcf0fb", "#f0f9fe", "#ffffff");
@@ -24,7 +26,7 @@ const TRONCO = rampa("#1f1826", "#33242a", "#4a332f", "#654736", "#836041", "#a3
 const CAL = rampa("#5d5058", "#83705f", "#ab9474", "#cfb98f", "#e9d9b0", "#faf1d3");
 const TELHA = rampa("#3f1c2c", "#602934", "#863a3a", "#ad5241", "#cd7350", "#e69a6c");
 
-const solido = mapa("1-5"), chao = massa(solido, { semente: 25, lado: 2.2, desce: 4, come: 3.5 });
+const solido = mapa("1-5/1"), chao = massa(solido, { semente: 25, lado: 2.2, desce: 4, come: 3.5 });
 const PISOS = [[0, 120, 300], [192, 240, 228], [336, 480, 156], [228, 276, 84], [0, 84, 36]];
 
 // ------------------------------------------------------------ 1. céu, nuvens e montanhas, cada um na sua camada
@@ -205,7 +207,7 @@ const ave = folhaDeQuadros(4, 4, [0, 0, 9, 6], (i) => {
   return t;
 });
 
-salvarCena("1-5", "Penhascos no Céu", { ceu, nuvensAltas, montes, nuvensBaixas, mar, fundo, cascata, fios, pas, blocos, ave, frente }, {
+salvarCena("1-5/1", "Penhascos no Céu", { ceu, nuvensAltas, montes, nuvensBaixas, mar, fundo, cascata, fios, pas, blocos, ave, frente }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "imagem", arquivo: "nuvensAltas", corre: -4 },
@@ -226,3 +228,41 @@ salvarCena("1-5", "Penhascos no Céu", { ceu, nuvensAltas, montes, nuvensBaixas,
     { tipo: "particulas", n: 9, semente: 30, area: [0, 0, 480, 360], vx: 18, vy: 7, balanco: [12, 8], tamanho: [1, 2], cores: ["a3c25a", "e8bf48", "ffd9e6"] },
   ],
 });
+
+// ============================================================ o segundo andar: as ilhas mais altas
+{
+  const P = pisos("1-5/2"), f = new Tela(W, H), b = new Tela(W, H), alem = ceuEmFaixas(new Tela(W, H), CEU, { y1: 390, curva: 1.15, semente: 801, clarao: [380, 70, 110, 0.5] });
+  const nuvens = [new Tela(W, H), new Tela(W, H)], sopra = (t, r) => (x, y, k) => t.px(((Math.floor(x) % W) + W) % W, y, tom(r, k));
+  for (const [cx, base, l, a, s] of [[70, 262, 200, 150, 811], [250, 300, 190, 96, 812], [420, 282, 220, 176, 813]]) nuvem(sopra(nuvens[0], NUVEM), cx, base, l, a, { n: 17, semente: s, claro: 0.74 });
+  for (const [cx, base, l, a, s] of [[150, 74, 96, 22, 821], [330, 40, 70, 16, 822], [440, 150, 90, 20, 823], [30, 190, 80, 18, 824], [270, 212, 74, 16, 825]]) nuvem(sopra(nuvens[1], NUVEM), cx, base, l, a, { n: 9, semente: s, claro: 0.8 });
+  cordilheira(f, recorte(322, 66, 831, 44), LONGE, { semente: 832, nevoa: 0.7, fundo: 46, neve: [NUVEM.slice(2), 12] });
+  marDeNuvens(f, NUVEM, [[322, 26, -0.02], [342, 24, 0.08]], 841);
+  // ilhas ao longe, com árvores, e o fio d'água que cai de uma delas
+  for (const [x0, x1, y, a, s] of [[120, 164, 86, 34, 851], [418, 474, 196, 44, 852], [286, 318, 178, 26, 853], [4, 40, 60, 26, 854]]) {
+    rochas(f, [x0, y, x1, y + a + 4], pendente(x0, x1, y, a, s), { semente: s, pedra: MEIO, tam: [8, 8], base: 0.6, luz: (x, Y) => 0.2 * smooth(x1, x0, x) - 0.3 * smooth(y, y + a, Y) });
+    musgo(f, x0, x1, y, MATA, { semente: s + 1, grosso: 2.4, fios: 0 });
+    for (let k = 0; k < 3; k++) { const x = lerp(x0 + 7, x1 - 7, rand(s, k)), h = 8 + 9 * rand(s, k, 2); for (let v = 0; v < h; v++) f.px(x, y - v, MATA[0]); moita(pinta(f, MATA, 0.1), x, y - h, 6, 5, { n: 9, semente: s + k, tufo: [2, 4] }); }
+  }
+  P.forEach((p, i) => {
+    const s = 861 + i * 7, l = p.x1 - p.x0;
+    ilha(b, f, p, { pedra: ROCHA, topo: GRAMA, semente: s, ponta: 26 + l * 0.42, claro: 0.56, lamina: 6 }); sombraDe(f, p, 0.18, 10, ROCHA[0]);
+    const x = i % 2 ? p.x0 + 10 : p.x1 - 12, h = 18 + 12 * rand(s, 1);
+    casca(f, [x - 8, p.y - h, x + 9, p.y + 3], aoLongo([[x, p.y + 3, 7], [x + 2, p.y - h * 0.6, 4], [x, p.y - h, 3]]), TRONCO, { semente: s, claro: (u) => 0.74 - 0.5 * u });
+    moita(pinta(f, COPA), x, p.y - h - 6, 15, 12, { n: 26, semente: s + 2, tufo: [4, 6] });
+    for (let k = 0; k < 3; k++) cipo(f, lerp(p.x0 + 6, p.x1 - 6, rand(s, k, 3)), p.base, 10 + 16 * rand(s, k, 4), GRAMA, s + k, 0.6);
+  });
+  const voa = new Tela(60, 84); balao(voa, 30, 29, 27, [TELHA, CAL], OURO); const longinho = new Tela(24, 34); balao(longinho, 12, 12, 11, [MEIO, NUVEM], MEIO);
+  salvarCena("1-5/2", "Penhascos no Céu", { ceu: alem, nuvensLonge: nuvens[0], nuvensPerto: nuvens[1], balao: voa, balaozinho: longinho, fundo: f, blocos: b, ave, jorro: filete(7, 330, rampa("#6fb4e6", "#a9d8f6", "#dcf2fd", "#ffffff"), 871), mar: marDeNuvens2() }, {
+    atras: [
+      { tipo: "imagem", arquivo: "ceu" }, { tipo: "imagem", arquivo: "nuvensLonge", corre: -2 },
+      { tipo: "quadros", arquivo: "balaozinho", quadros: 1, porSegundo: 1, em: [[396, 226, 9]], voo: { x: -90, y: -60, dura: 70, pausa: 0, balanco: 4 } },
+      { tipo: "quadros", arquivo: "ave", quadros: 4, porSegundo: 6, em: [[-20, 236, 9], [-34, 246, 9.3], [-30, 226, 9.6]], voo: { x: 540, y: -74, dura: 28, pausa: 8, balanco: 5 } },
+      { tipo: "imagem", arquivo: "nuvensPerto", corre: -7 }, { tipo: "imagem", arquivo: "fundo" },
+      { tipo: "quadros", arquivo: "jorro", quadros: 6, porSegundo: 12, em: [[438, 200, 0]] },
+      { tipo: "quadros", arquivo: "balao", quadros: 1, porSegundo: 1, em: [[-60, 236, 24]], voo: { x: 560, y: -150, dura: 64, pausa: 10, balanco: 7 } },
+      { tipo: "imagem", arquivo: "blocos" }, { tipo: "imagem", arquivo: "mar", corre: -11 },
+    ],
+    frente: [{ tipo: "particulas", n: 9, semente: 130, area: [0, 0, 480, 360], vx: 18, vy: 7, balanco: [12, 8], tamanho: [1, 2], cores: ["a3c25a", "e8bf48", "ffffff"] }],
+  });
+  function marDeNuvens2() { const t = new Tela(W, H); for (let i = 0; i < 9; i++) nuvem(sopra(t, NUVEM), i * 54, 366, 100, 26 + 10 * rand(i, 881), { n: 8, semente: 882 + i, claro: 0.84 }); return t; }
+}

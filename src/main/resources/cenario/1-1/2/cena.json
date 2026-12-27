@@ -1,0 +1,16 @@
+{
+  "nome": "Floresta em Ruínas",
+  "atras": [
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"raios","soma":true,"pulso":[0.55,1,11]},
+    {"tipo":"quadros","arquivo":"jorro","quadros":6,"porSegundo":13,"em":[[373,58,0]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"quadros","arquivo":"espuma","quadros":6,"porSegundo":11,"em":[[367,170,0]]},
+    {"tipo":"luzes","cor":"ff9d3d","forca":0.36,"em":[[292,88,46]]},
+    {"tipo":"particulas","soma":true,"n":18,"semente":60,"area":[30,60,420,250],"balanco":[22,15],"tamanho":[1,2],"cores":["c9f25a","e6ff9a"],"pisca":4.5,"halo":9}
+  ],
+  "frente": [
+    {"tipo":"imagem","arquivo":"frente"},
+    {"tipo":"particulas","soma":true,"n":6,"semente":90,"area":[30,60,420,250],"balanco":[22,15],"tamanho":[1,2],"cores":["c9f25a","e6ff9a"],"pisca":4.5,"halo":9}
+  ]
+}

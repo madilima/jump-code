@@ -1,0 +1,14 @@
+{
+  "nome": "Porto do Fim do Mundo",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"particulas","n":24,"semente":401,"area":[0,0,390,150],"vx":0,"vy":0,"balanco":[0,0],"tamanho":[1,1],"cores":["ffffff","b8fff0"],"pisca":3,"halo":4,"forca":0.9},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"brilho","soma":true,"pulso":[0.2,1,4]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ffb45c","forca":0.45,"treme":0.12,"em":[[196,277,13.200000000000001],[328,286,13.200000000000001],[440,66,26],[440,214,26],[339,78,34],[224,234,34],[123,282,34]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":60,"semente":402,"area":[-20,-10,520,380],"vx":-7,"vy":17,"balanco":[10,5],"tamanho":[1,2],"cores":["ffffff","d6e8f6","aecae6"]}
+  ]
+}

@@ -19,6 +19,10 @@ public final class Jogador {
     public static final double QUEDA_FEIA = 200; // pixels de queda para se esborrachar
     public static final double ARREMESSO_X = 300, ARREMESSO_Y = 270; // o empurrão de um chefe
     public static final double TRANCO_X = 110, TRANCO_Y = 130; // o de um inimigo
+    // No gelo e no vento a velocidade muda aos poucos: estes são em pixels por segundo, a cada segundo.
+    public static final double GELO_ANDA = 360, GELO_FREIA = 180; // com e sem uma direção apertada
+    public static final double GELO_POUSO = 0.5; // fração da velocidade mantida por quem pousa no gelo
+    public static final double VENTO = 150, VENTO_MAX = 260; // e até que velocidade o vento leva alguém
 
     public static final int LARGURA = 18;
     public static final int ALTURA = 30;
@@ -69,7 +73,10 @@ public final class Jogador {
 
         if (noChao) controlarNoChao(entrada);
         // No ar não há controle nenhum: a graça do gênero está nisso.
-        if (!noChao) vy = Math.max(vy - GRAVIDADE * PASSO, -QUEDA_MAX);
+        if (!noChao) {
+            vy = Math.max(vy - GRAVIDADE * PASSO, -QUEDA_MAX);
+            ventar();
+        }
 
         moverHorizontal();
         moverVertical();
@@ -81,14 +88,26 @@ public final class Jogador {
         if (direcao != 0 || entrada.pulo()) esborrachado = false;
 
         if (entrada.pulo() && puloLiberado) {
-            vx = 0;
+            andar(0);
             carga++;
             if (carga >= CARGA_MAX) saltar(direcao);
         } else if (carga > 0) {
             saltar(direcao);
         } else {
-            vx = direcao * ANDAR;
+            andar(direcao);
         }
+    }
+
+    /** No chão comum ele anda e para na hora; no gelo, pega e perde velocidade aos poucos. */
+    private void andar(int direcao) {
+        double alvo = direcao * ANDAR, muda = (direcao == 0 ? GELO_FREIA : GELO_ANDA) * PASSO;
+        if (!torre.gelado(x, y, LARGURA)) vx = alvo;
+        else vx = vx < alvo ? Math.min(alvo, vx + muda) : Math.max(alvo, vx - muda);
+    }
+
+    private void ventar() {
+        int vento = torre.vento((int) Math.floor((x + LARGURA / 2.0) / Torre.BLOCO), (int) Math.floor((y + ALTURA / 2.0) / Torre.BLOCO));
+        if (vento != 0 && vx * vento < VENTO_MAX) vx += vento * VENTO * PASSO;
     }
 
     private void saltar(int direcao) {
@@ -126,7 +145,7 @@ public final class Jogador {
 
     private void moverVertical() {
         if (noChao) {
-            if (!apoiado(y - 1)) {
+            if (!apoiado(y - 1) && !preso(y - 1)) {
                 carga = 0;
                 vy = 0;
                 sairDoChao(); // andou para fora da plataforma
@@ -153,6 +172,11 @@ public final class Jogador {
             || torre.colide(x, altura, APOIO, ALTURA) && torre.colide(x + LARGURA - APOIO, altura, APOIO, ALTURA);
     }
 
+    /** Se ele está só com a beirada do corpo numa quina, mas sem espaço para escorregar: fica ali de pé. */
+    private boolean preso(double altura) {
+        return torre.colide(x, altura, LARGURA, ALTURA) && foraDaQuina(altura) == x;
+    }
+
     /** Onde o jogador passa rente ao bloco em que só a beirada do corpo encostou. Se não couber ali, fica onde está. */
     private double foraDaQuina(double altura) {
         double livre = torre.colide(x, altura, APOIO, ALTURA)
@@ -170,7 +194,7 @@ public final class Jogador {
             return;
         }
         lancadoDe = null;
-        vx = 0;
+        vx = torre.gelado(x, y, LARGURA) ? vx * GELO_POUSO : 0;
         vy = 0;
         esborrachado = picoY - y > QUEDA_FEIA;
         if (tela() < telaDoPulo) quedas++;
@@ -192,7 +216,7 @@ public final class Jogador {
 
     /** O tranco de quem encosta num inimigo: perde a carga do pulo e vai para trás. No ar, perde também a subida. */
     public void empurrar(int lado) {
-        vx = lado * TRANCO_X;
+        vx = lado * TRANCO_X * Rigor.doMundo(torre.mundo()).tranco();
         carga = 0;
         puloLiberado = false;
         if (!noChao) {
@@ -204,13 +228,18 @@ public final class Jogador {
         sairDoChao();
     }
 
+    /** Se está de pé e não escorrega mais. */
+    public boolean parado() {
+        return noChao && vx == 0;
+    }
+
     /** Fica de pé, se estava esborrachado no chão. */
     void levantar() {
         esborrachado = false;
     }
 
     /**
-     * Fase em que o jogador está, contando de baixo a partir de 0. Só sobe quando ele sai inteiro por cima,
+     * Tela em que o jogador está, contando de baixo a partir de 0. Só sobe quando ele sai inteiro por cima,
      * para um pulo que raspa a divisa não piscar a tela de cima.
      */
     public int tela() {

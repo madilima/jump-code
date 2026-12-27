@@ -1,0 +1,18 @@
+{
+  "nome": "Jardim da Lixeira",
+  "pista": "Na floresta de circuitos, uma porta dourada leva ao lugar das coisas apagadas, à esquerda",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"cursor","quadros":1,"porSegundo":1,"em":[[268,172,0]]},
+    {"tipo":"quadros","arquivo":"arquivo","quadros":8,"porSegundo":7,"em":[[140,330,0],[250,340,4],[356,330,7.4]],"voo":{"x":20,"y":-360,"dura":11,"pausa":2,"balanco":9}},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.36,"treme":0.14,"em":[[20,268,22],[226,296,22],[412,294,22],[87,57,12],[163,56,12],[328,55,12],[400,56,12],[450,206,43]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.36,"treme":0.14,"em":[[97,242,22],[273,276,22],[454,272,22],[22,50,12],[108,48,12],[185,59,12],[262,48,12],[350,46,12],[420,59,12],[36,98,35],[300,254,30]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.36,"treme":0.14,"em":[[107,294,22],[318,248,22],[70,196,22],[43,58,12],[207,57,12],[284,56,12],[440,57,12],[168,182,30]]},
+    {"tipo":"luzes","cor":"64f07c","forca":0.36,"treme":0.14,"em":[[243,138,96],[59,263,40],[369,287,40],[435,304,40],[143,294,40],[167,270,22],[401,254,22],[364,220,22],[65,60,12],[142,47,12],[228,49,12],[306,58,12],[380,47,12],[460,49,12]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","soma":true,"n":40,"semente":581,"area":[14,20,452,310],"vx":2,"vy":-5,"balanco":[12,5],"tamanho":[1,2],"cores":["64f07c","ffbe48","a8faf6"],"pisca":2,"halo":6,"forca":0.8}
+  ]
+}

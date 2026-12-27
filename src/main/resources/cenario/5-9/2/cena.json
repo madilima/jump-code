@@ -1,0 +1,17 @@
+{
+  "nome": "A Nuvem",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"sobe","quadros":2,"porSegundo":3,"em":[[40,340,0],[120,350,5]],"voo":{"x":0,"y":-380,"dura":9,"pausa":1,"balanco":2}},
+    {"tipo":"quadros","arquivo":"desce","quadros":2,"porSegundo":3,"em":[[80,-30,2]],"voo":{"x":0,"y":380,"dura":10,"pausa":1,"balanco":2}},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.3,"treme":0.06,"em":[[264,86,30]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.3,"treme":0.06,"em":[[30,62,30],[72,290,30]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.3,"treme":0.06,"em":[[390,62,30],[162,314,30]]},
+    {"tipo":"luzes","cor":"64f07c","forca":0.3,"treme":0.06,"em":[[336,28,34],[230,170,46],[330,170,46],[430,170,46]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":40,"semente":592,"area":[-10,-10,500,380],"vx":5,"vy":-5,"balanco":[10,6],"tamanho":[1,2],"cores":["ffffff","ffe0f0","b4ffb8"],"pisca":3,"halo":4,"forca":0.6}
+  ]
+}

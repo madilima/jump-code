@@ -1,0 +1,17 @@
+{
+  "nome": "Porto das Nuvens",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"alta","corre":-3},
+    {"tipo":"imagem","arquivo":"distante","corre":-5},
+    {"tipo":"quadros","arquivo":"gaivota","quadros":6,"porSegundo":8,"em":[[-20,246,5],[-44,258,5.6],[-30,274,4.1]],"voo":{"x":560,"y":-120,"dura":23,"pausa":7,"balanco":5}},
+    {"tipo":"quadros","arquivo":"flamula","quadros":8,"porSegundo":10,"em":[[309,48,0.2]]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"helice","quadros":4,"porSegundo":16,"em":[[124,203,0]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff9a48","forca":0.3,"treme":0.2,"em":[[192,228,54]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":8,"semente":160,"area":[0,0,480,360],"vx":-26,"vy":5,"balanco":[10,8],"tamanho":[1,2],"cores":["fdc49a","fa8f74"]}
+  ]
+}

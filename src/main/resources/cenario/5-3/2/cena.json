@@ -1,0 +1,16 @@
+{
+  "nome": "Linha do Fim",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"farol","soma":true,"pulso":[0.1,1,5]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.42,"treme":0.06,"em":[[96,266,17]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.42,"treme":0.06,"em":[[74,79,34],[74,163,34],[176,79,34],[176,163,34],[278,79,34],[278,163,34],[380,79,34],[380,163,34],[126,80,51],[24,230,50]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.42,"treme":0.06,"em":[[331,47,53],[206,20,60],[412,20,60],[204,254,35],[456,314,35]]},
+    {"tipo":"luzes","cor":"64f07c","forca":0.42,"treme":0.06,"em":[[278,286,24],[390,286,24],[162,62,26],[354,302,26]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":26,"semente":532,"area":[0,0,480,360],"vx":-5,"vy":2,"balanco":[10,5],"tamanho":[1,1],"cores":["a0c8b8","ffe49c"],"pisca":3}
+  ]
+}

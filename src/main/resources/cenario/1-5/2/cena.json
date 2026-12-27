@@ -1,0 +1,18 @@
+{
+  "nome": "Penhascos no Céu",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"nuvensLonge","corre":-2},
+    {"tipo":"quadros","arquivo":"balaozinho","quadros":1,"porSegundo":1,"em":[[396,226,9]],"voo":{"x":-90,"y":-60,"dura":70,"pausa":0,"balanco":4}},
+    {"tipo":"quadros","arquivo":"ave","quadros":4,"porSegundo":6,"em":[[-20,236,9],[-34,246,9.3],[-30,226,9.6]],"voo":{"x":540,"y":-74,"dura":28,"pausa":8,"balanco":5}},
+    {"tipo":"imagem","arquivo":"nuvensPerto","corre":-7},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"jorro","quadros":6,"porSegundo":12,"em":[[438,200,0]]},
+    {"tipo":"quadros","arquivo":"balao","quadros":1,"porSegundo":1,"em":[[-60,236,24]],"voo":{"x":560,"y":-150,"dura":64,"pausa":10,"balanco":7}},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"imagem","arquivo":"mar","corre":-11}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":9,"semente":130,"area":[0,0,480,360],"vx":18,"vy":7,"balanco":[12,8],"tamanho":[1,2],"cores":["a3c25a","e8bf48","ffffff"]}
+  ]
+}

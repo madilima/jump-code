@@ -1,0 +1,15 @@
+{
+  "nome": "Mata em Brasas",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"chamas","quadros":8,"colunas":4,"porSegundo":9,"em":[[-30,296,0.2],[70,300,0.57],[230,298,0.1],[330,300,0.4]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff7a2a","forca":0.4,"treme":0.3,"em":[[60,330,90],[280,336,90],[420,330,90]]},
+    {"tipo":"particulas","soma":true,"n":50,"semente":147,"area":[0,0,480,350],"vx":6,"vy":-30,"balanco":[14,6],"tamanho":[1,2],"cores":["ffa832","f07a1e","ffd55c"],"pisca":2.4,"halo":5,"forca":0.9}
+  ],
+  "frente": [
+    {"tipo":"quadros","arquivo":"chamas","quadros":8,"colunas":4,"porSegundo":10,"em":[[-44,330,0.3],[130,334,0.8],[360,332,0.5]]},
+    {"tipo":"particulas","soma":true,"n":10,"semente":190,"area":[0,0,480,360],"vx":9,"vy":-44,"balanco":[16,8],"tamanho":[1,2],"cores":["ffd55c","f07a1e"],"pisca":2,"halo":6,"forca":0.8}
+  ]
+}

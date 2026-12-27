@@ -1,35 +1,44 @@
 # Torre do Cavaleiro
 
-Plataforma vertical com pulo carregado, em Java 17 e libGDX. São três mundos de dez fases, uma por tela, de baixo
-para cima. Inimigos rondam as plataformas, e chefes guardam o caminho: quem quer passar resolve um problema de código.
-A partir do mundo 2, um gatinho ou um cachorro sobe junto.
+Plataforma vertical com pulo carregado, em Java 17 e libGDX. São cinco mundos de dez fases, de baixo para cima, e cada
+fase tem dois andares do tamanho da tela. Inimigos rondam as plataformas, e chefes guardam o caminho: quem quer passar
+resolve um problema de código. A partir do mundo 2, um gatinho ou um cachorro sobe junto. Os mundos 1 e 2 ensinam; do 3
+em diante, a torre cobra.
 
 ## Mundo 1
 
-| | | |
-|---|---|---|
-| ![](arte/fase1-1.png) 1-1. Floresta em Ruínas | ![](arte/fase1-2.png) 1-2. Estufa Abandonada | ![](arte/fase1-3.png) 1-3. Catedral do Dragão |
-| ![](arte/fase1-4.png) 1-4. Torre do Relógio | ![](arte/fase1-5.png) 1-5. Penhascos no Céu | ![](arte/fase1-6.png) 1-6. Castelo na Neve |
-| ![](arte/fase1-7.png) 1-7. Ponte do Crepúsculo | ![](arte/fase1-8.png) 1-8. Porto das Nuvens | ![](arte/fase1-9.png) 1-9. Castelo do Rei Recursivo |
-| ![](arte/fase1-10.png) 1-10. Ninho da Hidra |  |  |
+| | | | | |
+|---|---|---|---|---|
+| ![](arte/fase1-1.png)<br>1-1. Floresta em Ruínas | ![](arte/fase1-2.png)<br>1-2. Estufa Abandonada | ![](arte/fase1-3.png)<br>1-3. Catedral do Dragão | ![](arte/fase1-4.png)<br>1-4. Torre do Relógio | ![](arte/fase1-5.png)<br>1-5. Penhascos no Céu |
+| ![](arte/fase1-6.png)<br>1-6. Castelo na Neve | ![](arte/fase1-7.png)<br>1-7. Ponte do Crepúsculo | ![](arte/fase1-8.png)<br>1-8. Porto das Nuvens | ![](arte/fase1-9.png)<br>1-9. Castelo do Rei Recursivo | ![](arte/fase1-10.png)<br>1-10. Ninho da Hidra |
 
 ## Mundo 2
 
-| | | |
-|---|---|---|
-| ![](arte/fase2-1.png) 2-1. Floresta Rubra | ![](arte/fase2-2.png) 2-2. Bosque do Vulto | ![](arte/fase2-3.png) 2-3. Mata em Brasas |
-| ![](arte/fase2-4.png) 2-4. Pântano das Ruínas | ![](arte/fase2-5.png) 2-5. Cemitério na Névoa | ![](arte/fase2-6.png) 2-6. Castelo das Lanternas |
-| ![](arte/fase2-7.png) 2-7. Vila dos Telhados | ![](arte/fase2-8.png) 2-8. Colina dos Corvos | ![](arte/fase2-9.png) 2-9. Farol da Lua |
-| ![](arte/fase2-10.png) 2-10. Observatório das Estrelas |  |  |
+| | | | | |
+|---|---|---|---|---|
+| ![](arte/fase2-1.png)<br>2-1. Floresta Rubra | ![](arte/fase2-2.png)<br>2-2. Bosque do Vulto | ![](arte/fase2-3.png)<br>2-3. Mata em Brasas | ![](arte/fase2-4.png)<br>2-4. Pântano das Ruínas | ![](arte/fase2-5.png)<br>2-5. Cemitério na Névoa |
+| ![](arte/fase2-6.png)<br>2-6. Castelo das Lanternas | ![](arte/fase2-7.png)<br>2-7. Vila dos Telhados | ![](arte/fase2-8.png)<br>2-8. Colina dos Corvos | ![](arte/fase2-9.png)<br>2-9. Farol da Lua | ![](arte/fase2-10.png)<br>2-10. Observatório das Estrelas |
 
 ## Mundo 3
 
-| | | |
-|---|---|---|
-| ![](arte/fase3-1.png) 3-1. Gruta dos Cristais | ![](arte/fase3-2.png) 3-2. Aqueduto dos Afogados | ![](arte/fase3-3.png) 3-3. Trono da Sombra |
-| ![](arte/fase3-4.png) 3-4. Vale dos Cogumelos | ![](arte/fase3-5.png) 3-5. Mata Carmesim | ![](arte/fase3-6.png) 3-6. Campo dos Lírios |
-| ![](arte/fase3-7.png) 3-7. Lago dos Balões | ![](arte/fase3-8.png) 3-8. Ilhas Suspensas | ![](arte/fase3-9.png) 3-9. Redemoinho de Estrelas |
-| ![](arte/fase3-10.png) 3-10. Onde o Sol Gira |  |  |
+| | | | | |
+|---|---|---|---|---|
+| ![](arte/fase3-1.png)<br>3-1. Gruta dos Cristais | ![](arte/fase3-2.png)<br>3-2. Aqueduto dos Afogados | ![](arte/fase3-3.png)<br>3-3. Trono da Sombra | ![](arte/fase3-4.png)<br>3-4. Vale dos Cogumelos | ![](arte/fase3-5.png)<br>3-5. Mata Carmesim |
+| ![](arte/fase3-6.png)<br>3-6. Campo dos Lírios | ![](arte/fase3-7.png)<br>3-7. Lago dos Balões | ![](arte/fase3-8.png)<br>3-8. Ilhas Suspensas | ![](arte/fase3-9.png)<br>3-9. Redemoinho de Estrelas | ![](arte/fase3-10.png)<br>3-10. Onde o Sol Gira |
+
+## Mundo 4
+
+| | | | | |
+|---|---|---|---|---|
+| ![](arte/fase4-1.png)<br>4-1. Porto do Fim do Mundo | ![](arte/fase4-2.png)<br>4-2. Navio Preso no Gelo | ![](arte/fase4-3.png)<br>4-3. Caverna do Mamute | ![](arte/fase4-4.png)<br>4-4. Pinheiral Calado | ![](arte/fase4-5.png)<br>4-5. Vila do Último Lume |
+| ![](arte/fase4-6.png)<br>4-6. Palácio de Cristal | ![](arte/fase4-7.png)<br>4-7. Geleira dos Ossos | ![](arte/fase4-8.png)<br>4-8. Pico do Teleférico | ![](arte/fase4-9.png)<br>4-9. Mosteiro do Vento Frio | ![](arte/fase4-10.png)<br>4-10. Olho da Nevasca |
+
+## Mundo 5
+
+| | | | | |
+|---|---|---|---|---|
+| ![](arte/fase5-1.png)<br>5-1. Rua da Chuva Elétrica | ![](arte/fase5-2.png)<br>5-2. Telhados do Fliperama | ![](arte/fase5-3.png)<br>5-3. Linha do Fim | ![](arte/fase5-4.png)<br>5-4. Corredor dos Servidores | ![](arte/fase5-5.png)<br>5-5. O Dissipador |
+| ![](arte/fase5-6.png)<br>5-6. Rio de Dados | ![](arte/fase5-7.png)<br>5-7. Pôr do Sol Vetorial | ![](arte/fase5-8.png)<br>5-8. Floresta de Circuitos | ![](arte/fase5-9.png)<br>5-9. A Nuvem | ![](arte/fase5-10.png)<br>5-10. O Núcleo |
 
 ## Como jogar
 
@@ -55,14 +64,18 @@ Precisa do Java 17 ou mais novo. No Windows, use `gradlew.bat` no lugar de `./gr
 
 No ar não há controle, e quem cai só para quando bate em alguma coisa, mesmo que seja várias fases abaixo.
 
+**O que fica mais difícil.** Do mundo 3 em diante as plataformas são mais estreitas, e cada pulo aceita menos forças. O
+mundo 4 tem gelo, em que o cavaleiro demora a andar e escorrega ao pousar, e nevasca, que empurra quem está no
+ar. No mundo 5 as plataformas são as mais estreitas, e o vento volta mais vezes. As riscas mostram para onde ele sopra.
+
 ## Inimigos, espada e poderes
 
 | ![](arte/espada.png) | ![](arte/poder.png) |
 |---|---|
 
 **Inimigos.** Quem encosta em um leva um tranco: perde a carga do pulo e vai para trás, o que pode custar uma queda. Cada
-um ronda o seu pedaço da fase e nunca sai dele. Os vencidos voltam depois de um tempo, mas só quando você está em outra
-fase. As cores mudam de mundo para mundo, e eles ficam um pouco mais rápidos.
+um ronda o seu pedaço da fase e nunca sai dele. Os vencidos voltam depois de um tempo, mas nunca com você no mesmo
+andar. As cores mudam de mundo para mundo.
 
 | Letra no mapa | Inimigo | Golpes | O que faz |
 |---|---|---|---|
@@ -75,6 +88,18 @@ fase. As cores mudam de mundo para mundo, e eles ficam um pouco mais rápidos.
 | `v` | Caveira | 2 | voa em ondas |
 | `a` | Água-viva | 2 | sobe e desce |
 | `b` | Boitatá | 1 | gira em círculos |
+| `p` | Pássaro | 2 | plana no alto e mergulha em quem passa embaixo |
+| `e` | Centelha | 2 | dá voltas num quadrado, sem parar |
+
+| Mundo | Por andar | Velocidade | Golpes a mais | Tranco | Os olhos atiram |
+|---|---|---|---|---|---|
+| 1 | 1 | normal | 0 | normal | não |
+| 2 | 1 ou 2 | +10% | 0 | normal | não |
+| 3 | 2 | +35% | 1 | +25% | sim |
+| 4 | 2 ou 3 | +50% | 1 | +40% | sim |
+| 5 | 2 ou 3 | +65% | 2 | +55% | sim |
+
+O olho brilha antes de atirar. Um golpe de espada na hora certa devolve o tiro, e o escudo o apaga.
 
 **Espada.** Funciona no chão e no ar. No chão, o cavaleiro para enquanto golpeia; no ar, o pulo não muda. Não dá para
 golpear carregando um pulo.
@@ -105,7 +130,7 @@ dorme quando você fica parado.
 | ![](arte/chefe.png) | ![](arte/duelo.png) |
 |---|---|
 
-**Chefes.** Há um a cada três fases, e mais um guardando cada portal, no alto dos mundos 1 e 2.
+**Chefes.** São vinte: um a cada três fases, e mais um no alto de cada mundo.
 
 | Fase | Chefe | Os problemas são sobre |
 |---|---|---|
@@ -120,14 +145,23 @@ dorme quando você fica parado.
 | 3-3 | Sombra do Escopo | nomes, cópias e referências |
 | 3-6 | Gato de Schrödinger | sorteios, chances e amostras |
 | 3-9 | Ouroboros Big O | laços, crescimento e velocidade |
+| 3-10 | Leão do Laço Infinito | laços que não acabam e como sair deles |
+| 4-3 | Mamute Imutável | valores que não mudam e regras das tabelas |
+| 4-6 | Cisne Polimorfo | tipos, classes e conversões |
+| 4-9 | Yeti 404 | o que não foi encontrado e como tratar erros |
+| 4-10 | Cérbero do Merge | juntar tabelas, listas e conjuntos |
+| 5-3 | Expresso Pipeline | uma etapa depois da outra |
+| 5-6 | Oráculo Overfit | médias, previsões e modelos |
+| 5-9 | Medusa da Injeção | segurança e dados escondidos |
+| 5-10 | Kernel Panic | de tudo um pouco, no nível mais alto |
 
-Escolha uma arma, que é a linguagem do problema: Java, SQL, Python (pandas e numpy) ou R. Um acerto vence o chefe, menos
-os dois que guardam um portal: a hidra e o colosso só caem com três golpes, cada um com uma arma diferente. Cada erro
+Escolha uma arma, que é a linguagem do problema: Java, SQL, Python (pandas e numpy) ou R. Um acerto vence quase todos.
+Os do alto de cada mundo só caem com três golpes, cada um com uma arma diferente, e o Kernel Panic, com quatro. Cada erro
 custa uma das três vidas e mostra a resposta com a explicação. Sem vidas, o cavaleiro é arremessado e precisa subir de
 novo. Chefe vencido não volta.
 
-**Portal.** Vencida a hidra, o portal atrás dela se abre e leva à fase 2-1. O que o colosso guarda leva à 3-1. A bandeira
-fica no alto do mundo 3.
+**Portal.** Vencido o chefe do alto de um mundo, o portal atrás dele se abre e leva ao mundo seguinte. A bandeira fica no
+alto do mundo 5.
 
 **Mapa.** Tem uma página para cada mundo e mostra as fases, onde você está e que chefes ainda guardam o caminho. As
 setas para cima e para baixo percorrem a torre, e as dos lados viram a página dos mundos em que você já esteve.
@@ -141,11 +175,12 @@ dá uma pista da entrada. Cada sala guarda um pergaminho, que vale uma dica cont
 
 - `src/main/java/torre/Jogador.java`: física. As constantes no topo ajustam o pulo, a gravidade, o quique e quanto do
   corpo precisa estar em cima de um bloco para o cavaleiro não escorregar da quina.
-- `src/main/resources/mapas`: as fases, com 40x30 caracteres. `1-3.txt` é a terceira do mundo 1. `#` é bloco, `.` é
-  vazio, `P` é o início, `B` é a bandeira, `O` é o portal, `C` é um chefe (de pé na plataforma que ele guarda) e `S` é
-  um pergaminho. As letras minúsculas são os inimigos da tabela acima.
+- `src/main/resources/mapas`: as fases, com 40 colunas e 30 linhas para cada andar. `1-3.txt` é a terceira do mundo 1. `#`
+  é bloco, `=` é gelo, `.` é vazio, `<` e `>` são vento, `P` é o início, `B` é a bandeira, `O` é o portal, `C` é um chefe
+  (de pé na plataforma que ele guarda) e `S` é um pergaminho. As letras minúsculas são os inimigos da tabela acima.
 - `src/main/java/torre/Combate.java`: a espada, os poderes, o tranco e a energia. O alcance e as durações ficam no topo.
 - `src/main/java/torre/Inimigo.java`: como cada inimigo se mexe e até onde vai. A letra e a vida ficam em `Especie.java`.
+- `src/main/java/torre/Rigor.java`: o quanto os inimigos de cada mundo são rápidos, resistentes e fortes.
 - `src/main/java/torre/Companheiro.java`: como o companheiro segue o jogador. As distâncias e os tempos ficam no topo. Os
   nomes ficam em `Bicho.java`.
 - `src/main/java/torre/Duelo.java`: as regras do encontro com um chefe, como o número de vidas.
@@ -153,8 +188,9 @@ dá uma pista da entrada. Cada sala guarda um pergaminho, que vale uma dica cont
 - `src/main/java/torre/Cavaleiro.java`: qual desenho do personagem aparece em cada momento.
 - `src/main/java/torre/Pintura.java`: como o jogo monta e anima o cenário. Os comentários explicam cada tipo de camada.
 
-**Mais uma fase:** crie `3-11.txt` e mova a bandeira para lá. Enquanto não tiver pintura, ela aparece com blocos
-simples. Os testes cobram um chefe a cada três fases e que não dê para passar sem vencê-lo.
+**Mais uma fase:** crie `5-11.txt` e mova a bandeira para lá. Ela pode ter quantos andares quiser, um embaixo do outro no
+arquivo. Enquanto não tiver pintura, aparece com blocos simples. Os testes cobram um chefe a cada três fases, que não dê
+para passar sem vencê-lo e que os pulos de cada mundo, a partir do 3, peçam mais pontaria que os do anterior.
 
 **Mais um inimigo:** escreva a letra dele no mapa da fase, em cima de uma plataforma se ele anda, ou no meio do caminho se
 ele voa. Os testes levam trancos em todo lugar que ele alcança e avisam se alguém pode ficar preso, se um tranco faz
@@ -166,8 +202,9 @@ pular um chefe ou se ele chega perto demais do começo e do fim do mundo.
 **Mais uma sala secreta:** crie `2-4-direita.txt` ou `2-4-esquerda.txt`, por exemplo. A passagem fica onde a coluna da
 sala que encosta na fase não tem bloco. A pista do mapa é o campo `pista` do `cena.json` da sala.
 
-**Mais um mundo:** crie as fases a partir de `4-1.txt` e, na última do mundo 3, troque a bandeira por um portal e ponha
-um chefe. O papel do mapa é pintado em `arte/icones.mjs`, e as cores do texto ficam no topo de `MapaDaTorre.java`.
+**Mais um mundo:** crie as fases a partir de `6-1.txt` e, na última do mundo 5, troque a bandeira por um portal. O papel
+do mapa é pintado em `arte/icones.mjs`, e as cores do texto ficam no topo de `MapaDaTorre.java`. Sem uma linha nova em
+`Rigor.java`, os inimigos são tão duros quanto os do mundo 5.
 
 **Mais um chefe:** acrescente-o em `Chefe.java`, na ordem em que aparece, e escreva os problemas do nível dele. O número
 de níveis fica em `Desafios.java`.
@@ -175,7 +212,8 @@ de níveis fica em `Desafios.java`.
 ## Os problemas dos chefes
 
 Ficam em `src/main/resources/desafios`, um arquivo por linguagem. O primeiro chefe usa os de nível 1, o segundo, os de
-nível 2, e assim até o décimo primeiro. São três por nível em cada linguagem. Para criar um, copie um que já existe e troque:
+nível 2, e assim até o vigésimo. São três por nível em cada linguagem, 240 no total. Para criar um, copie um que já
+existe e troque:
 
 - `pergunta`, `dica` e `explicacao`: os textos.
 - `codigo`: as linhas do código, com `____` no lugar do que falta. Sem lacuna, a pergunta é o que aparece na tela.
@@ -194,20 +232,28 @@ Tudo é desenhado por scripts em `arte`, que precisam do Node, sem instalar mais
 
 | Script | O que grava em `src/main/resources` |
 |---|---|
-| `fase1-3.mjs`, `fase2-5-direita.mjs` e os outros `fase` | o cenário da fase ou da sala, em `cenario/1-3`, por exemplo |
+| `fase1-3.mjs`, `fase2-5-direita.mjs` e os outros `fase` | o cenário da fase ou da sala, com uma pasta para cada andar: `cenario/1-3/1` é o de baixo |
 | `cavaleiro.mjs` | o personagem, com uma linha de quadros para cada ação |
 | `companheiros.mjs` | o gatinho e o cachorro, também com uma linha para cada ação |
 | `inimigos.mjs` | os inimigos, com uma cor para cada mundo, e onde cada quadro tem corpo |
 | `efeitos.mjs` | o corte da espada, os poderes, as faíscas e a fumaça |
-| `chefes.mjs`, `chefes-mundo2.mjs` e `chefes-mundo3.mjs` | os chefes de cada mundo |
+| `chefes.mjs`, `chefes-mundo2.mjs` e os outros `chefes` | os chefes de cada mundo |
 | `icones.mjs` | os ícones, o papel do mapa de cada mundo e o portal |
 | `fonte.mjs` | as letras |
 
-Rodar `node arte/fase1-3.mjs`, por exemplo, pinta a fase 1-3 e grava as imagens e o `cena.json`, que lista as camadas de
-trás para a frente e diz o que se mexe. As cores ficam no topo de cada script. Os pincéis que todos usam ficam em
-`pincel.mjs`; os das árvores do mundo 2, em `mata.mjs`; os dos cristais, cogumelos e lanternas do mundo 3, em
-`encanto.mjs`; os do céu a pinceladas, em `ventania.mjs`; os dos chefes, em `escultura.mjs`; e os do cavaleiro e dos
-companheiros, em `boneco.mjs`.
+Rodar `node arte/fase1-3.mjs`, por exemplo, pinta os dois andares da fase 1-3 e grava as imagens e o `cena.json` de cada
+um, que lista as camadas de trás para a frente e diz o que se mexe. As cores ficam no topo de cada script. Os pincéis que
+todos usam ficam em `pincel.mjs`, e as peças que se repetem, como céus, ilhas e telhados, em `pecas.mjs`. Os outros:
+
+| Pincéis | Para pintar |
+|---|---|
+| `mata.mjs` | as árvores do mundo 2 |
+| `encanto.mjs` | os cristais, cogumelos e lanternas do mundo 3 |
+| `ventania.mjs` | os céus a pinceladas |
+| `gelo.mjs` | o gelo, a neve e a aurora do mundo 4 |
+| `neon.mjs` | os letreiros, prédios, cabos e circuitos do mundo 5 |
+| `escultura.mjs` | os chefes |
+| `boneco.mjs` | o cavaleiro e os companheiros |
 
 Também dá para editar os PNGs e o `cena.json` à mão, mas aí não rode mais o script correspondente: ele grava por cima.
 
@@ -220,7 +266,7 @@ cara é desenhada com letras em `cara`. Uma ação nova, ou com outro número de
 
 ## O que vem do pixelfx
 
-Os nove inimigos, o corte da espada, os poderes, as cachoeiras das fases 1-1 e 1-5 e o esqueleto que articula as poses do
-cavaleiro são do [pixelfx](https://github.com/madilima/pixelfx), de licença MIT. A parte usada está em `arte/pixelfx`, sem
-alterações e com a licença. Ele roda em JavaScript, então os scripts passam cada animação para uma folha de quadros, que é
-o que o jogo em Java lê. As cores dos mundos 2 e 3 são escolhidas em `inimigos.mjs`.
+Os inimigos, o tiro dos olhos, o corte da espada, os poderes, as cachoeiras das fases 1-1 e 1-5 e o esqueleto que
+articula as poses do cavaleiro são do [pixelfx](https://github.com/madilima/pixelfx), de licença MIT. A parte usada está
+em `arte/pixelfx`, sem alterações e com a licença. Ele roda em JavaScript, então os scripts passam cada animação para uma
+folha de quadros, que é o que o jogo em Java lê. As cores dos mundos 2 a 5 são escolhidas em `inimigos.mjs`.

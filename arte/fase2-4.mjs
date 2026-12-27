@@ -3,10 +3,12 @@
 //   node arte/fase2-4.mjs previa.png grava também uma prévia
 
 import {
-  H, Rng, TAU, Tela, W, aduelas, alvenaria, cipo, clamp, degrau, fbm, folhaDeQuadros, hera, hex, iluminar, luma, mapa, massa, mix, moita, musgo, noise, noise2,
-  rampa, rand, rgba, salvarCena, smooth, tom, vao,
+  aduelas, alvenaria, cipo, clamp, degrau, fbm, folhaDeQuadros, H, hera, hex, iluminar, lerp, luma, mapa, massa, mix, moita, musgo, noise, noise2,
+  pisos, rampa, rand, rgba, Rng, rochas, salvarCena, smooth, TAU, Tela, tom, vao, W,
 } from "./pincel.mjs";
+import { pendente } from "./encanto.mjs";
 import { cascaDe, fileira, galhada, mato, pintaGalhos, poda } from "./mata.mjs";
+import { ceuEmFaixas, disco, feixes, laje, sombraDe } from "./pecas.mjs";
 
 const AR = rampa("#2c3418", "#3c451f", "#4f5a28", "#667134", "#7f8942", "#9aa253", "#b5b968", "#cfcd80", "#e6e09d", "#f8f3c4");
 const PEDRA = rampa("#0f120b", "#1a1f12", "#282f1b", "#394227", "#4d5834", "#667244", "#849058", "#a7b074", "#cdd198", "#ecebc2");
@@ -16,7 +18,7 @@ const MADEIRA = rampa("#100d08", "#1e180e", "#302717", "#473a22", "#625131", "#8
 const FOLHA = rampa("#0e160b", "#182512", "#26391a", "#385326", "#517334", "#729648", "#9dbb62", "#cbdc86");
 const AGUA = rampa("#1c2415", "#29341c", "#3a4826", "#4f5f32", "#687842", "#859355", "#a9b06c", "#d2cf8c", "#f3ecb8");
 
-const solido = mapa("2-4"), SOL = [112, 104], AGUA_Y = 318;
+const solido = mapa("2-4/1"), SOL = [112, 104], AGUA_Y = 318;
 
 // ------------------------------------------------------------ 1. a névoa dourada e a mata alagada
 const claro = (x, y) => clamp(0.3 + 0.36 * smooth(330, 90, y) + 0.36 * Math.exp(-Math.hypot(x - SOL[0], y - SOL[1]) / 105) + 0.1 * fbm(x / 60, y / 30, 601));
@@ -83,7 +85,7 @@ for (const [x0, x1, s] of [[0, 96, 1], [404, W, 2]]) mato(relva, x0, x1, (x) => 
 const gota = folhaDeQuadros(8, 8, [0, 0, 34, 10], (i) => { const t = new Tela(34, 10), r = 2 + i * 2; for (let a = 0; a < TAU; a += 0.05) t.px(16.5 + r * Math.cos(a), 4.5 + r * 0.26 * Math.sin(a), rgba(AGUA[8], 0.8 - i * 0.1)); return t; });
 const rng = new Rng(691), em = Array.from({ length: 7 }, () => [Math.round(rng.range(90, 400)), Math.round(rng.range(326, 348)), rng.range(0, 6)]);
 
-salvarCena("2-4", "Pântano das Ruínas", { ceu, mata, fundo, agua, blocos, relva, gota }, {
+salvarCena("2-4/1", "Pântano das Ruínas", { ceu, mata, fundo, agua, blocos, relva, gota }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "imagem", arquivo: "mata" },
@@ -98,3 +100,31 @@ salvarCena("2-4", "Pântano das Ruínas", { ceu, mata, fundo, agua, blocos, relv
     { tipo: "imagem", arquivo: "relva" },
   ],
 });
+
+// ============================================================ o segundo andar: o alto do templo
+{
+  const P = pisos("2-4/2"), pilarAlto = P[1], f = new Tela(W, H), b = new Tela(W, H), perto2 = new Tela(W, H), sol = [330, 96];
+  ceuEmFaixas(f, AR, { y1: 520, semente: 1701, ruido: 0.1, clarao: [sol[0], sol[1], 150, 0.62] }); disco(f, sol[0], sol[1], 30, AR.slice(7), { semente: 1702, halo: 3, forca: 0.6, manchas: 0 });
+  const vapor = (k) => (u, v, x, y) => mix(tom(AR, clamp(0.42 - k - 0.04 * u)), AR[7], degrau(0.4 * Math.exp(-Math.hypot(x - sol[0], y - sol[1]) / 130), 8, x, y));
+  fileira(f, vapor(0.02), { semente: 1711, n: 12, base: 400, raio: [6, 12], comp: [90, 130], nivel: 5 });
+  // o templo em degraus, tomado pelo mato, com a máscara de pedra no alto
+  const templo = new Tela(W, H), corpo = (x, y) => { const d = Math.floor((y - 116) / 46), m = 66 + d * 30; return y >= 116 && Math.abs(x - 176) < m && !(Math.abs(x - 176) < 13 && y > 128 && y < 162); };
+  alvenaria(templo, [0, 116, W, H], corpo, { semente: 1721, pedra: PEDRA, fria: FRIA, base: 0.42, alto: [11, 13], largo: [16, 26], luz: (x, y) => 0.22 * smooth(60, 330, x) - 0.1 * smooth(200, H, y) + ((y - 116) % 46 < 3 ? 0.24 : (y - 116) % 46 > 40 ? -0.14 : 0) });
+  for (const [u, v, l, a, k] of [[-26, 74, 52, 40, 0.5], [-20, 82, 12, 7, 0.1], [8, 82, 12, 7, 0.1], [-5, 86, 10, 14, 0.66], [-18, 104, 36, 6, 0.12], [-32, 70, 64, 7, 0.66]]) for (let y = 0; y < a; y++) for (let x = 0; x < l; x++) templo.px(176 + u + x, v + y, tom(PEDRA, clamp(k + 0.06 * noise2(x / 3, y / 3, 1722) + (y === 0 ? 0.12 : 0) + 0.1 * (x / l))));
+  for (let y = 162; y < H; y++) for (let x = 152; x < 200; x++) templo.px(x, y, tom(PEDRA, clamp(((y - 162) % 8 < 3 ? 0.62 : 0.34) + (x < 157 || x > 194 ? 0.12 : 0) - 0.08 * smooth(240, H, y))));
+  hera(templo, [40, 60, 330, H], (x, y) => 0.6 * noise2(x / 30, y / 36, 1723) - 0.12, FOLHA, { semente: 1724, base: 0.36 }); templo.cada((x, y, c) => void (c && f.px(x, y, mix(c, tom(AR, 0.52), 0.36))));
+  for (const [x, a, c, r, s] of [[-6, -1.2, 110, 20, 1731], [470, -1.9, 120, 22, 1732]]) pintaGalhos(f, galhada(x, 400, a, c, r, { semente: s, nivel: 6 }), cascaDe(CASCA, { semente: s, lado: x < 100 ? 1 : -1, base: 0.26 }));
+  // as colunas e as vergas que restaram de pé
+  alvenaria(b, [pilarAlto.x0, pilarAlto.y + 12, pilarAlto.x1, pilarAlto.base], (x, y) => x > pilarAlto.x0 + 1 && x < pilarAlto.x1 - 2 && y < pilarAlto.base - 3 * noise(x / 5, 1741), { semente: 1742, pedra: PEDRA, fria: FRIA, base: 0.54, alto: [13, 16], largo: [24, 40], luz: (x, y) => 0.18 * smooth(pilarAlto.x0, pilarAlto.x1, x) - 0.08 * smooth(180, 290, y) });
+  for (let v = 0; v < 12; v++) for (let x = pilarAlto.x0; x < pilarAlto.x1; x++) b.px(x, pilarAlto.y + v, tom(PEDRA, [0.96, 0.86, 0.78, 0.7, 0.3, 0.6, 0.56, 0.5, 0.46, 0.4, 0.24, 0.16][v]));
+  rochas(f, [pilarAlto.x0, pilarAlto.base - 4, pilarAlto.x1, pilarAlto.base + 26], pendente(pilarAlto.x0 + 3, pilarAlto.x1 - 3, pilarAlto.base - 4, 24, 1743), { semente: 1744, pedra: PEDRA, tam: [10, 9], base: 0.38 });
+  P.forEach((p, i) => { if (p !== pilarAlto) { laje(b, f, p, { pedra: PEDRA, fria: FRIA, semente: 1751 + i, claro: 0.52, luz: (x) => 0.1 * smooth(0, W, x) }); sombraDe(f, p, 0.3, 12, CASCA[0]); } musgo(b, p.x0, p.x1, p.y, FOLHA, { semente: 1761 + i, grosso: 4, fios: 0.3 }); hera(b, [p.x0, p.y + 4, p.x1, p.base], (x, y) => 0.5 * noise2(x / 14, y / 18, 1771 + i), FOLHA, { semente: 1781 + i, base: 0.42 }); for (let k = 0; k < 4; k++) cipo(f, lerp(p.x0 + 5, p.x1 - 6, rand(i, k, 1791)), p.base - 1, 14 + 34 * rand(i, k, 1792), FOLHA, i * 7 + k, 0.5); });
+  for (const [x, y, rx, ry, s] of [[0, 4, 90, 26, 1795], [470, 0, 90, 24, 1796], [0, H, 60, 34, 1797], [476, H, 64, 40, 1798]]) moita((X, Y, k) => perto2.px(X, Y, tom(FOLHA, 0.02 + 0.26 * k)), x, y, rx, ry, { n: Math.round(rx * 0.8), semente: s, tufo: [6, 10] }); for (let k = 0; k < 11; k++) cipo(perto2, [16, 40, 66, 420, 444, 466, 90, 398, 8, 474, 54][k], 8, 24 + 60 * rand(k, 1799), FOLHA, k, 0.26);
+  salvarCena("2-4/2", "Pântano das Ruínas", { fundo: f, raios: feixes(sol, [[-1.2, 0.07, 0.8], [-0.8, 0.09, 1], [-0.3, 0.07, 0.8], [0.2, 0.08, 0.9], [0.7, 0.07, 0.7]], hex("#f8f3c4"), { alcance: 380, forca: 0.2, semente: 1792 }), blocos: b, frente: perto2 }, {
+    atras: [
+      { tipo: "imagem", arquivo: "fundo" }, { tipo: "imagem", arquivo: "raios", soma: true, pulso: [0.6, 1, 11] }, { tipo: "imagem", arquivo: "blocos" },
+      { tipo: "particulas", soma: true, n: 30, semente: 148, area: [20, 20, 440, 320], vx: 3, vy: -2, balanco: [16, 10], tamanho: [1, 1], cores: ["f8f3c4", "cbdc86"], pisca: 5, halo: 5, forca: 0.7 },
+    ],
+    frente: [{ tipo: "imagem", arquivo: "frente" }, { tipo: "particulas", n: 7, semente: 178, area: [0, -10, 480, 380], vx: 6, vy: 12, balanco: [18, 4], tamanho: [2, 2], cores: ["729648", "9dbb62", "385326"] }],
+  });
+}

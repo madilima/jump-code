@@ -1,0 +1,19 @@
+{
+  "nome": "Torre do Relógio",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"nuvens","corre":-4},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"sino","quadros":16,"colunas":8,"porSegundo":7,"em":[[340,50,0]]},
+    {"tipo":"quadros","arquivo":"rodaA","quadros":11,"colunas":8,"porSegundo":6,"em":[[81,21,0]]},
+    {"tipo":"quadros","arquivo":"rodaB","quadros":12,"colunas":8,"porSegundo":6,"em":[[287,223,0]]},
+    {"tipo":"quadros","arquivo":"rodaC","quadros":10,"colunas":8,"porSegundo":6,"em":[[115,301,0]]},
+    {"tipo":"imagem","arquivo":"raios","soma":true,"pulso":[0.65,1,12]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ffa23c","forca":0.4,"em":[[36,104,34],[172,224,34],[26,308,34]]},
+    {"tipo":"particulas","soma":true,"n":30,"semente":60,"area":[10,40,460,310],"vx":-2,"vy":3,"balanco":[12,5],"tamanho":[1,1],"cores":["ffd08a","ffb060","fff0c8"],"pisca":7,"halo":4,"forca":0.6}
+  ],
+  "frente": [
+    {"tipo":"particulas","soma":true,"n":8,"semente":100,"area":[10,40,460,310],"vx":-2,"vy":3,"balanco":[12,5],"tamanho":[1,1],"cores":["ffd08a","ffb060","fff0c8"],"pisca":7,"halo":4,"forca":0.6}
+  ]
+}

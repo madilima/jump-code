@@ -2,8 +2,12 @@
 //   node arte/fase2-3.mjs            grava as camadas em src/main/resources/cenario/2-3
 //   node arte/fase2-3.mjs previa.png grava também uma prévia
 
-import { H, TAU, Tela, W, cabo, clamp, degrau, fbm, folhaDeQuadros, hex, iluminar, lerp, mapa, mix, noise, noise2, rampa, rand, rgba, salvarCena, smooth, tom } from "./pincel.mjs";
+import {
+  cabo, clamp, degrau, fbm, folhaDeQuadros, H, hex, iluminar, lerp, mapa, mix, noise, noise2, nuvem, pisos, rampa, rand, rgba, salvarCena, smooth,
+  TAU, Tela, tom, W,
+} from "./pincel.mjs";
 import { cascaDe, fileira, galhada, mato, pintaGalhos, toco, tora } from "./mata.mjs";
+import { ceuEmFaixas, sombraDe } from "./pecas.mjs";
 
 const AR = rampa("#0f1c33", "#152842", "#1d3753", "#274a67", "#345f7c", "#457892", "#5c93a9", "#7db0c0", "#a5cdd4", "#d3ebe6");
 const FOGO = rampa("#4a1412", "#8a2a14", "#c84c18", "#f07a1e", "#ffa832", "#ffd55c", "#fff4b8");
@@ -11,7 +15,7 @@ const CASCA = rampa("#05040b", "#0b0913", "#13111f", "#1d1b2e", "#2b283f", "#3e3
 const MIOLO = rampa("#2a1a1c", "#51302a", "#864f38", "#bf7d4d", "#e8b272", "#ffe0a6");
 const SEDA = rampa("#5d7690", "#8ba6b8", "#bcd2da", "#e6f3f3", "#ffffff");
 
-const solido = mapa("2-3"), LUA = [404, 58];
+const solido = mapa("2-3/2"), LUA = [404, 58];
 
 // ------------------------------------------------------------ 1. o luar e as árvores na fumaça
 const ceu = new Tela(W, H).cada((x, y) => {
@@ -83,7 +87,7 @@ const chamas = folhaDeQuadros(8, 4, [0, 0, 96, 76], (i) => {
 const cinza = new Tela(W, H);
 mato(cinza, 0, W, () => H + 2, 26, (k) => tom(CASCA, 0.02 + 0.1 * k), { semente: 591, falha: 0.25, tufo: 19 });
 
-salvarCena("2-3", "Mata em Brasas", { ceu, mata, fundo, blocos, chamas, cinza }, {
+salvarCena("2-3/2", "Mata em Brasas", { ceu, mata, fundo, blocos, chamas, cinza }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "imagem", arquivo: "mata" },
@@ -99,3 +103,30 @@ salvarCena("2-3", "Mata em Brasas", { ceu, mata, fundo, blocos, chamas, cinza },
     { tipo: "particulas", n: 46, semente: 31, area: [0, 0, 480, 350], vx: 8, vy: -26, balanco: [9, 2], tamanho: [1, 2], cores: ["ffa832", "f07a1e", "ffd55c"], pisca: 1, halo: 5, forca: 0.9, soma: true },
   ],
 });
+
+// ============================================================ o primeiro andar: a mata queimada
+{
+  const [alto, direita, tronco, meio, baixo] = pisos("2-3/1"), f = new Tela(W, H), b = new Tela(W, H), fumo = ceuEmFaixas(new Tela(W, H), [...AR.slice(0, 5), hex("#5a5068"), hex("#8a4a4a"), hex("#c8562e"), hex("#f08a2e")], { y1: 372, curva: 1.25, ruido: 0.12, semente: 1601 });
+  for (const [cx, y, l, a, s] of [[120, 130, 240, 60, 1602], [350, 100, 260, 54, 1603], [250, 200, 260, 50, 1604]]) nuvem((X, Y, k, q) => { if (q > 0.06) fumo.px(X, Y, mix(fumo.ler(X, Y) || AR[2], mix(AR[1], FOGO[0], smooth(90, 210, Y)), 0.34 + 0.3 * k)); }, cx, y, l, a, { n: 15, semente: s });
+  const vulto = (k) => (u, v, x, y) => mix(tom(CASCA, k), FOGO[2], degrau(0.5 * smooth(150, 340, y) * (0.6 + 0.4 * u), 6, x, y));
+  fileira(f, vulto(0.44), { semente: 1611, n: 15, base: 350, raio: [4, 8], comp: [60, 100], nivel: 4 }); fileira(f, vulto(0.22), { semente: 1612, n: 9, base: 356, raio: [7, 13], comp: [80, 120], nivel: 5 });
+  // o chão em brasa e os troncos que ainda ardem por dentro
+  const chao2 = (x) => 330 + 8 * noise(x / 40, 1621) + 4 * noise(x / 11, 1622); for (let x = 0; x < W; x++) for (let y = Math.round(chao2(x)); y < H; y++) { const v = y - chao2(x), fenda = Math.abs(noise2(x / 9, y / 5, 1623)) < 0.09; f.px(x, y, fenda ? tom(FOGO, 0.5 + 0.3 * rand(x, y, 1624)) : tom(CASCA, clamp(0.3 - 0.012 * v + 0.1 * noise2(x / 5, y / 3, 1625)))); }
+  const vivo = (s, base) => { const c = cascaDe(CASCA, { semente: s, lado: 1, base, forca: 0.24 }); return (u, v, x, y, r) => { const fenda = r > 5 && Math.abs(noise2(x / 5, y / 16, s + 3)) < 0.07; return fenda ? tom(FOGO, 0.4 + 0.4 * smooth(80, 330, y)) : mix(c(u, v, x, y, r), FOGO[2], degrau(0.3 * smooth(190, 340, y) * clamp(0.5 + u), 5, x, y)); }; };
+  for (const [x, a, c, r, s, n] of [[46, -1.5, 120, 22, 1631, 6], [448, -1.66, 130, 24, 1632, 6], [330, -1.4, 100, 12, 1633, 5]]) pintaGalhos(f, galhada(x, H - 14, a, c, r, { semente: s, nivel: n, torto: 0.4, raizes: 4 }), vivo(s, 0.34));
+  // onde se pisa: um tronco partido e em pé, tocos pendurados na fumaça e uma tora
+  toco(b, [tronco.x0, tronco.y, tronco.x1, H], CASCA, MIOLO, { semente: 1641, lado: 1, base: 0.44, abre: 0, quebrado: 0 });
+  for (const [p, s] of [[alto, 1642], [direita, 1643], [meio, 1644], [baixo, 1645]]) { tora(b, [p.x0, p.y, p.x1, p.base], CASCA, MIOLO, { semente: s, lado: 1 }); sombraDe(f, p, 0.4, 12, CASCA[0]); }
+  for (const [p, x] of [[alto, 330], [direita, 440], [meio, 330], [baixo, 440]]) pintaGalhos(f, [[x, p.y + 40, 6, (p.x0 + p.x1) / 2, p.y + 16, 5]], vivo(x + p.y, 0.3));
+  b.cada((x, y, c) => (c && Math.abs(noise2(x / 6, y / 14, 1651)) < 0.05 && y > 60 ? tom(FOGO, 0.36 + 0.4 * smooth(60, 330, y) + 0.1 * rand(x, y, 1652)) : c ? mix(c, FOGO[2], degrau(0.26 * smooth(200, 350, y), 5, x, y)) : 0));
+  for (const [x, y, r] of [[192, 214, 54], [282, 210, 40], [402, 306, 60]]) { iluminar(f, x, y, r, hex("#ff7a2a"), 0.5, { base: 0.1 }); iluminar(b, x, y, r, hex("#ff7a2a"), 0.36, { base: 0.1 }); }
+  salvarCena("2-3/1", "Mata em Brasas", { ceu: fumo, fundo: f, blocos: b, chamas, cinza }, {
+    atras: [
+      { tipo: "imagem", arquivo: "ceu" }, { tipo: "imagem", arquivo: "fundo" },
+      { tipo: "quadros", arquivo: "chamas", quadros: 8, colunas: 4, porSegundo: 9, em: [[-30, 296, 0.2], [70, 300, 0.57], [230, 298, 0.1], [330, 300, 0.4]] },
+      { tipo: "imagem", arquivo: "blocos" }, { tipo: "luzes", cor: "ff7a2a", forca: 0.4, treme: 0.3, em: [[60, 330, 90], [280, 336, 90], [420, 330, 90]] },
+      { tipo: "particulas", soma: true, n: 50, semente: 147, area: [0, 0, 480, 350], vx: 6, vy: -30, balanco: [14, 6], tamanho: [1, 2], cores: ["ffa832", "f07a1e", "ffd55c"], pisca: 2.4, halo: 5, forca: 0.9 },
+    ],
+    frente: [{ tipo: "quadros", arquivo: "chamas", quadros: 8, colunas: 4, porSegundo: 10, em: [[-44, 330, 0.3], [130, 334, 0.8], [360, 332, 0.5]] }, { tipo: "particulas", soma: true, n: 10, semente: 190, area: [0, 0, 480, 360], vx: 9, vy: -44, balanco: [16, 8], tamanho: [1, 2], cores: ["ffd55c", "f07a1e"], pisca: 2, halo: 6, forca: 0.8 }],
+  });
+}

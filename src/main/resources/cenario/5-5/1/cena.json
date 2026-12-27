@@ -1,0 +1,17 @@
+{
+  "nome": "O Dissipador",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"pas","quadros":8,"colunas":4,"porSegundo":16,"em":[[-80,36,0]]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.42,"treme":0.06,"em":[[372,146,17],[294,302,26]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.42,"treme":0.06,"em":[[462,50,26],[138,254,26]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.42,"treme":0.06,"em":[[470,132,44],[180,134,35],[372,254,17]]},
+    {"tipo":"luzes","cor":"64f07c","forca":0.42,"treme":0.06,"em":[[292,36,45],[456,158,35]]}
+  ],
+  "frente": [
+    {"tipo":"quadros","arquivo":"vento","quadros":4,"colunas":2,"porSegundo":12,"em":[[0,0,0]]},
+    {"tipo":"particulas","soma":true,"n":40,"semente":551,"area":[160,0,330,360],"vx":46,"vy":-3,"balanco":[6,3],"tamanho":[1,2],"cores":["ffb04c","ffe49c","de7030"],"pisca":1.6,"halo":4,"forca":0.7}
+  ]
+}

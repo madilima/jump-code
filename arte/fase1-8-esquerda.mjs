@@ -2,10 +2,7 @@
 //   node arte/fase1-8-esquerda.mjs            grava as camadas em src/main/resources/cenario/1-8-esquerda
 //   node arte/fase1-8-esquerda.mjs previa.png grava também uma prévia
 
-import {
-  H, Rng, TAU, Tela, W, cabo, clamp, degrau, desenho, fbm, folhaDeQuadros, hex, iluminar, lerp, mapa, mix, noise, noise2, nuvem,
-  poligono, rampa, rand, rgba, salvarCena, smooth, tom,
-} from "./pincel.mjs";
+import { H, TAU, Tela, W, cabo, clamp, degrau, desenho, fbm, folhaDeQuadros, hex, iluminar, mapa, noise, noise2, nuvem, rampa, rand, rgba, salvarCena, smooth, tom } from "./pincel.mjs";
 
 const CEU = rampa("#571060", "#87186a", "#b92761", "#e63a4d", "#fa6455", "#fc9f78", "#fdc49a");
 const NUVEM = rampa("#9e2763", "#dc4d5c", "#fa8f74", "#fdb793", "#fedcb8");
@@ -17,7 +14,7 @@ const OURO = rampa("#5a2f14", "#a0601f", "#e0a030", "#ffd55e", "#fff5c2");
 const PANO = rampa("#2a1430", "#472049", "#6b2f5b", "#8f4468", "#b5647b");
 const PAPEL = rampa("#7a5a3c", "#b08c5e", "#d9bb86", "#f1ddb0", "#fdf2d4");
 
-const solido = mapa("1-8-esquerda");
+const solido = mapa("1-8-esquerda/1");
 const PINO = [[60, 30, 116, 122]]; // o janelão: x, y, largura, altura
 
 // ------------------------------------------------------------ 1. o céu pelo janelão
@@ -141,7 +138,7 @@ const zzz = folhaDeQuadros(12, 12, [0, 0, 12, 18], (i) => {
 });
 
 const poeira = { tipo: "particulas", soma: true, n: 24, semente: 5, area: [40, 40, 300, 270], vx: 2, vy: 2, balanco: [9, 6], tamanho: [1, 1], cores: ["ffd9a6", "ffb98a"], pisca: 6, forca: 0.6 };
-salvarCena("1-8-esquerda", "Cabine do Capitão", { ceu, nuvens, fundo, blocos, gato, zzz }, {
+salvarCena("1-8-esquerda/1", "Cabine do Capitão", { ceu, nuvens, fundo, blocos, gato, zzz }, {
   pista: "Quem embarca no navio pode bater à porta do capitão.",
   atras: [
     { tipo: "imagem", arquivo: "ceu" },

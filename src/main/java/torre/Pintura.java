@@ -15,57 +15,71 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * O cenário pintado de uma tela. O arquivo cena.json, na pasta dela em cenario, dá o nome do lugar, lista as camadas,
- * de trás para a frente, e diz como cada uma se mexe. Ele e as imagens são gravados pelos scripts da pasta arte. As
- * medidas são em pixels da tela e, como num programa de desenho, y cresce para baixo.
+ * O cenário pintado de um andar de uma fase, ou de uma sala secreta. O arquivo cena.json, na pasta dele em cenario, dá o
+ * nome do lugar, lista as camadas, de trás para a frente, e diz como cada uma se mexe. Ele e as imagens são gravados
+ * pelos scripts da pasta arte. As medidas são em pixels e, como num programa de desenho, y cresce para baixo.
  */
 final class Pintura {
-    private static final int ALTURA = Torre.ALTURA_TELA, LARGURA = Torre.LARGURA;
+    private static final int LARGURA = Torre.LARGURA, ALTURA = Torre.ALTURA_TELA;
 
     private interface Camada {
         void desenhar(SpriteBatch lote, float tempo);
     }
 
     private final Texture branco;
+    private final String pasta;
+    private final JsonValue cena;
     private final Map<String, Texture> imagens = new HashMap<>();
-    private final List<Camada> atras, frente;
+    private List<Camada> atras, frente; // null enquanto as imagens não são lidas
     /** Como o lugar se chama no mapa e, nas salas secretas, uma pista de onde fica a entrada. */
     final String nome, pista;
 
-    static boolean existe(String tela) {
-        return cena(tela).exists();
+    static boolean existe(String andar) {
+        return cena(andar).exists();
     }
 
-    private static FileHandle cena(String tela) {
-        return Gdx.files.internal("cenario/" + tela + "/cena.json");
+    private static FileHandle cena(String andar) {
+        return Gdx.files.internal("cenario/" + andar + "/cena.json");
     }
 
-    Pintura(String tela, Texture branco) {
+    Pintura(String andar, Texture branco) {
         this.branco = branco;
-        JsonValue cena = new JsonReader().parse(cena(tela));
-        String pasta = "cenario/" + tela + "/";
+        pasta = "cenario/" + andar + "/";
+        cena = new JsonReader().parse(cena(andar));
         nome = cena.getString("nome");
         pista = cena.getString("pista", "");
-        atras = camadas(cena.get("atras"), pasta);
-        frente = camadas(cena.get("frente"), pasta);
+    }
+
+    void carregar() {
+        if (atras != null) return;
+        atras = camadas(cena.get("atras"));
+        frente = camadas(cena.get("frente"));
+    }
+
+    void soltar() {
+        imagens.values().forEach(Texture::dispose);
+        imagens.clear();
+        atras = frente = null;
     }
 
     /** O que fica atrás do jogador. */
     void desenharAtras(SpriteBatch lote, float tempo) {
+        carregar();
         for (Camada c : atras) c.desenhar(lote, tempo);
     }
 
     /** O que passa na frente do jogador. */
     void desenharNaFrente(SpriteBatch lote, float tempo) {
+        carregar();
         for (Camada c : frente) c.desenhar(lote, tempo);
     }
 
-    private List<Camada> camadas(JsonValue lista, String pasta) {
+    private List<Camada> camadas(JsonValue lista) {
         List<Camada> camadas = new ArrayList<>();
         for (JsonValue c : lista) {
             Camada camada = switch (c.getString("tipo")) {
-                case "imagem" -> imagem(c, pasta);
-                case "quadros" -> quadros(c, pasta);
+                case "imagem" -> imagem(c);
+                case "quadros" -> quadros(c);
                 case "luzes" -> luzes(c);
                 case "particulas" -> particulas(c);
                 default -> throw new IllegalArgumentException(pasta + "cena.json: tipo desconhecido em " + c);
@@ -85,7 +99,7 @@ final class Pintura {
     }
 
     /** Uma imagem inteira. "pulso" [mínimo, máximo, segundos] muda a força; "corre" anda de lado, emendando. */
-    private Camada imagem(JsonValue c, String pasta) {
+    private Camada imagem(JsonValue c) {
         Texture t = textura(pasta + c.getString("arquivo"));
         float x = c.getFloat("x", 0), y = ALTURA - c.getFloat("y", 0) - t.getHeight(), corre = c.getFloat("corre", 0);
         float[] pulso = c.has("pulso") ? c.get("pulso").asFloatArray() : new float[] {1, 1, 1};
@@ -113,10 +127,10 @@ final class Pintura {
         }
     }
 
-    private Camada quadros(JsonValue c, String pasta) {
+    private Camada quadros(JsonValue c) {
         Texture t = textura(pasta + c.getString("arquivo"));
         int n = c.getInt("quadros"), colunas = c.getInt("colunas", n);
-        int largura = t.getWidth() / colunas, altura = t.getHeight() / ((n + colunas - 1) / colunas);
+        int largo = t.getWidth() / colunas, alto = t.getHeight() / ((n + colunas - 1) / colunas);
         float porSegundo = c.getFloat("porSegundo");
         float[][] em = tabela(c.get("em"));
         Voo voo = c.has("voo") ? new Voo(c.get("voo")) : null;
@@ -130,8 +144,7 @@ final class Pintura {
                     y += voo.y * parte + voo.balanco * MathUtils.sin(agora * 0.9f);
                 }
                 int i = (int) (agora * porSegundo) % n;
-                lote.draw(t, Math.round(x), ALTURA - Math.round(y) - altura,
-                    i % colunas * largura, i / colunas * altura, largura, altura);
+                lote.draw(t, Math.round(x), ALTURA - Math.round(y) - alto, i % colunas * largo, i / colunas * alto, largo, alto);
             }
         };
     }
@@ -210,9 +223,5 @@ final class Pintura {
 
     private static float acaso(int i, int qual) {
         return Cenario.sorteio(i, qual * 31) % 1000 / 1000f;
-    }
-
-    void dispose() {
-        for (Texture t : imagens.values()) t.dispose();
     }
 }

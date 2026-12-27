@@ -1,0 +1,15 @@
+{
+  "nome": "Pôr do Sol Vetorial",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"risco","quadros":1,"porSegundo":1,"em":[[-70,120,0],[60,60,4],[200,330,7]],"voo":{"x":620,"y":-174,"dura":1.6,"pausa":8,"balanco":0}},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.42,"treme":0.06,"em":[[336,146,17],[390,302,26]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.42,"treme":0.06,"em":[[24,62,50],[456,62,50],[222,170,26]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.42,"treme":0.06,"em":[[354,50,26],[336,254,17]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","soma":true,"n":34,"semente":572,"area":[-10,0,500,360],"vx":3,"vy":-7,"balanco":[9,5],"tamanho":[1,2],"cores":["ff6cc0","ffbe48","a8faf6"],"pisca":2.4,"halo":5,"forca":0.7}
+  ]
+}

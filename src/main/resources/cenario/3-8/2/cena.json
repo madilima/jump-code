@@ -1,0 +1,16 @@
+{
+  "nome": "Ilhas Suspensas",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"particulas","n":30,"semente":203,"area":[0,0,480,260],"vx":0,"vy":0,"balanco":[0,0],"tamanho":[1,2],"cores":["ffffff","b4dcd0","ffc4ec"],"pisca":3},
+    {"tipo":"imagem","arquivo":"mar","y":300,"corre":-5},
+    {"tipo":"quadros","arquivo":"jorro","quadros":6,"porSegundo":11,"em":[[102,114,0],[452,258,0.3]]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"imagem","arquivo":"plantas"},
+    {"tipo":"luzes","cor":"ff6cc8","forca":0.5,"treme":0.08,"em":[[84,95.4,53.199999999999996],[348,145.2,45.599999999999994],[214,299.4,53.199999999999996],[441,243.9,34.199999999999996]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":34,"semente":204,"area":[0,0,480,360],"vx":4,"vy":-7,"balanco":[10,6],"tamanho":[1,2],"cores":["ff84d0","94ecc0","84d8f4"],"pisca":3,"halo":6,"forca":0.9}
+  ]
+}

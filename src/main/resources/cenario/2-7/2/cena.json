@@ -1,0 +1,15 @@
+{
+  "nome": "Vila dos Telhados",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"nuvens","corre":3},
+    {"tipo":"quadros","arquivo":"balao","quadros":1,"porSegundo":1,"em":[[486,40,30]],"voo":{"x":-560,"y":60,"dura":70,"pausa":8,"balanco":7}},
+    {"tipo":"quadros","arquivo":"pombo","quadros":4,"colunas":4,"porSegundo":8,"em":[[-20,90,4],[-36,102,4.5],[-30,80,5.1]],"voo":{"x":530,"y":30,"dura":16,"pausa":8,"balanco":6}},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"fumaca","quadros":8,"colunas":8,"porSegundo":5,"em":[[290,130,0],[58,96,0.9]]},
+    {"tipo":"imagem","arquivo":"blocos"}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":7,"semente":157,"area":[0,0,480,360],"vx":16,"vy":6,"balanco":[14,8],"tamanho":[1,2],"cores":["ffffff","bfdc8a","f4a176"]}
+  ]
+}

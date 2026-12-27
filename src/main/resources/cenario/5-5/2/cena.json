@@ -1,0 +1,16 @@
+{
+  "nome": "O Dissipador",
+  "atras": [
+    {"tipo":"imagem","arquivo":"placa"},
+    {"tipo":"quadros","arquivo":"calor","quadros":6,"porSegundo":7,"em":[[60,180,0],[156,190,0.4],[250,196,0.2]]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.42,"treme":0.06,"em":[[438,314,26]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.42,"treme":0.06,"em":[[192,158,17]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.42,"treme":0.06,"em":[[138,182,46],[330,194,46],[42,242,46],[234,266,46]]},
+    {"tipo":"luzes","cor":"64f07c","forca":0.42,"treme":0.06,"em":[[54,38,26]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","soma":true,"n":50,"semente":552,"area":[0,40,480,330],"vx":5,"vy":-30,"balanco":[8,3],"tamanho":[1,2],"cores":["ffb04c","ffe49c","de7030"],"pisca":1.6,"halo":5,"forca":0.8}
+  ]
+}

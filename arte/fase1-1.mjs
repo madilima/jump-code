@@ -3,11 +3,14 @@
 //   node arte/fase1-1.mjs previa.png grava também uma prévia
 
 import {
-  H, Rng, TAU, Tela, W, aduelas, alvenaria, casca, cipo, clamp, degrau, desenho, fbm, folha, folhaDeQuadros, hera, hex, iluminar, lamina,
-  lerp, luma, mix, moita, musgo, noise, noise2, ramo, rampa, rand, rgba, rochas, salvarCena, smooth, tom, vao,
+  aduelas, alvenaria, aoLongo, casca, cipo, clamp, degrau, desenho, fbm, folha, folhaDeQuadros, H, hera, hex, iluminar, lamina, lerp, luma, mix,
+  moita, musgo, noise, noise2, pisos, ramo, rampa, rand, rgba, Rng, rochas, salvarCena, smooth, TAU, Tela, tom, vao, W,
 } from "./pincel.mjs";
 import { composite, createFrame, painterFor } from "./pixelfx/src/core/index.js";
 import * as cachoeira from "./pixelfx/src/fx/water/waterfall.js";
+import { filete, respingo } from "./encanto.mjs";
+import { cascaDe, galhada, pintaGalhos } from "./mata.mjs";
+import { ceuEmFaixas, disco, estrelado, feixes, ilha, laje, sombraDe } from "./pecas.mjs";
 
 // cores tiradas das imagens de referência, da sombra para a luz
 const NEVOA = rampa("#021216", "#04191f", "#06232a", "#082f35", "#0b3b40", "#0f484a", "#145754", "#1b6660", "#24776d", "#30897b", "#439c8a", "#5cb29a", "#80c9ac", "#a9dfbf", "#d2f2d0");
@@ -415,7 +418,7 @@ const raios = new Tela(W, H).cada((x, y) => {
 });
 
 const vagalumes = (n, semente) => ({ tipo: "particulas", soma: true, n, semente, area: [30, 60, 420, 250], balanco: [22, 15], tamanho: [1, 2], cores: ["c9f25a", "e6ff9a"], pisca: 4.5, halo: 9 });
-salvarCena("1-1", "Floresta em Ruínas", { fundo, raios, lago, cascata, blocos, frente }, {
+salvarCena("1-1/1", "Floresta em Ruínas", { fundo, raios, lago, cascata, blocos, frente }, {
   atras: [
     { tipo: "imagem", arquivo: "fundo" },
     { tipo: "imagem", arquivo: "raios", soma: true, pulso: [0.6, 1, 12] },
@@ -427,3 +430,51 @@ salvarCena("1-1", "Floresta em Ruínas", { fundo, raios, lago, cascata, blocos, 
   ],
   frente: [{ tipo: "imagem", arquivo: "frente" }, vagalumes(6, 20)],
 });
+
+// ============================================================ o segundo andar: a nascente, na copa da mata
+{
+  const [alto, meio, beira, galho, arco] = pisos("1-1/2"), f = new Tela(W, H), b = new Tela(W, H), frente = new Tela(W, H);
+  ceuEmFaixas(f, NEVOA.slice(1, 13), { y1: 470, ruido: 0.1, semente: 301, clarao: [150, 96, 96, 0.5] });
+  estrelado(f, 90, ["#a9dfbf", "#d2f2d0"], { semente: 302, y1: 150 });
+  disco(f, 150, 92, 33, NEVOA.slice(9), { semente: 303, halo: 2.8, forca: 0.55, manchas: 0.2 });
+  // as copas ao longe, uma fileira na frente da outra, e a torre que sobra das ruínas
+  const copas = (y, k, s, q) => { for (let i = 0; i < 15; i++) { const x = i * 35 + 20 * rand(i, s), a = 26 * rand(i, s + 1); moita((X, Y, t) => f.px(X, Y, tom(NEVOA, k + 0.2 * t)), x, y - a, 30, 22 + a * 0.4, { n: 30, semente: s + i * 7, tufo: [5, 9] }); } for (let y1 = y; y1 < H; y1++) for (let x = 0; x < W; x++) f.px(x, y1, mix(f.ler(x, y1) || NEVOA[3], tom(NEVOA, k + 0.04), q)); };
+  copas(282, 0.36, 311, 0.7);
+  const torreVelha = (x, y) => x >= 196 && x < 262 && y > 150 + 14 * noise(x / 9, 315) + (x > 236 ? 26 : 0) && !vao(218, 206, 7, 9, 232)(x, y) && !vao(243, 262, 7, 9, 288)(x, y), pedraLonge = new Tela(W, H);
+  alvenaria(pedraLonge, [196, 130, 262, H], torreVelha, { semente: 316, pedra: PEDRA, fria: PEDRA_FRIA, base: 0.42, alto: [7, 9], largo: [10, 16], luz: (x) => 0.12 - 0.3 * smooth(200, 262, x) });
+  hera(pedraLonge, [194, 130, 264, H], (x, y) => 0.5 * noise2(x / 16, y / 26, 317) - 0.1, FOLHA, { semente: 318, base: 0.34 });
+  pedraLonge.cada((x, y, c) => void (c && f.px(x, y, mix(c, tom(NEVOA, 0.42), 0.5))));
+  copas(330, 0.24, 321, 0.85);
+  // o paredão da direita, de onde a água sai
+  const parede = (x, y) => x > 330 + 16 * noise(y / 34, 331) + 6 * noise(y / 9, 332) - 26 * smooth(200, 340, y) + 30 * smooth(70, 0, y);
+  rochas(f, [280, 0, W, H], parede, { semente: 333, pedra: PEDRA_FRIA, tam: [17, 14], base: 0.32, luz: (x, y) => (parede(x - 3, y) ? 0 : 0.26) - 0.14 * smooth(120, H, y) - 0.1 * smooth(420, W, x) });
+  hera(f, [290, 0, W, H], (x, y) => 0.6 * noise2(x / 30, y / 40, 334) + 0.1 - 0.5 * Math.exp(-(((x - 384) / 26) ** 2)), FOLHA_FRIA, { semente: 335, base: 0.4 });
+  for (let y = 60; y < H; y++) for (let x = 372; x < 397; x++) f.px(x, y, tom(NEVOA, 0.16 + 0.1 * noise2(x / 3, y / 16, 336))); // o leito escuro atrás da queda
+  // a árvore velha da esquerda, com o galho que serve de caminho
+  casca(f, [0, 0, 80, H], aoLongo([[22, H + 10, 62], [20, 250, 50], [26, 120, 44], [14, -10, 40]]), CASCA, { semente: 341, claro: (u) => 0.18 + 0.5 * smooth(0.3, 1, u), luz: (x, y) => -0.08 * smooth(200, H, y) });
+  pintaGalhos(f, [...galhada(30, 116, -0.62, 46, 9, { semente: 342, nivel: 5 }), ...galhada(18, 40, -0.2, 50, 8, { semente: 343, nivel: 5 })], cascaDe(CASCA, { semente: 344, lado: 1, base: 0.4 }));
+  casca(b, [30, 200, 176, 250], (x, y) => { const g = 26 + 2 * noise(x / 11, 345) - 5 * smooth(130, 158, x); return x < galho.x1 + 1.5 * noise(y / 3, 346) && x >= galho.x0 - 40 && y >= galho.y && y < galho.y + g ? [(y - galho.y) / g, x, g] : undefined; }, CASCA, { semente: 347, claro: (u) => 0.82 - 0.66 * u });
+  for (let y = 0; y < H; y++) for (let x = 0; x < galho.x0; x++) if (b.ler(x, y)) { f.px(x, y, b.ler(x, y)); b.px(x, y, 0); }
+  musgo(b, galho.x0, galho.x1, galho.y, FOLHA, { semente: 348, grosso: 4, fios: 0.12 });
+  // as pedras: duas lajes caídas do arco e as beiras do paredão
+  const claro = (x, y) => 0.1 - 0.16 * smooth(0, 24, y - 132);
+  laje(b, f, meio, { pedra: PEDRA, fria: PEDRA_FRIA, semente: 351, luz: () => 0.04 }); laje(b, f, arco, { pedra: PEDRA, fria: PEDRA_FRIA, semente: 352, luz: () => -0.02 });
+  for (const p of [meio, arco]) { musgo(b, p.x0, p.x1, p.y, FOLHA, { semente: p.y, grosso: 3, fios: 0.14 }); sombraDe(f, p, 0.35); hera(b, [p.x0, p.y + 6, p.x1, p.base], (x) => 0.3 - (x - p.x0) / 40, FOLHA, { semente: p.y + 1, base: 0.42 }); }
+  for (const [p, s] of [[alto, 361], [beira, 362]]) ilha(b, f, p, { pedra: PEDRA_FRIA, topo: FOLHA, semente: s, ponta: 20, claro: 0.46 });
+  // folhagem que emoldura a cena
+  for (const [x, y, rx, ry, n, s] of [[14, 6, 62, 26, 70, 371], [96, -4, 50, 16, 40, 372], [4, 70, 26, 26, 30, 373], [470, 2, 46, 18, 40, 374], [476, 340, 40, 34, 46, 375], [2, 352, 46, 26, 44, 376]]) moita((x1, y1, k) => frente.px(x1, y1, tom(FOLHA_FRIA, k * 0.62)), x, y, rx, ry, { n, semente: s, tufo: [6, 10] });
+  for (const [x, c, s] of [[60, 58, 381], [104, 30, 382], [432, 44, 383], [460, 70, 384]]) cipo(frente, x, 8, c, FOLHA_FRIA, s, 0.42);
+  lanterna(f, 292, 78, 78, 46); iluminar(f, 292, 88, 60, hex("#ff9d3d"), 0.5);
+  salvarCena("1-1/2", "Floresta em Ruínas", { fundo: f, raios: feixes([150, 60], [[-0.3, 0.07, 0.7], [0.06, 0.06, 0.8], [0.36, 0.08, 0.7], [0.72, 0.06, 0.5]], hex("#a9dfbf"), { forca: 0.16, semente: 391 }), jorro: filete(23, 302, AGUA.slice(4), 392), espuma: respingo(34, 12, ["#a4fbf6", "#ffffff"], 393), blocos: b, frente }, {
+    atras: [
+      { tipo: "imagem", arquivo: "fundo" },
+      { tipo: "imagem", arquivo: "raios", soma: true, pulso: [0.55, 1, 11] },
+      { tipo: "quadros", arquivo: "jorro", quadros: 6, porSegundo: 13, em: [[373, 58, 0]] },
+      { tipo: "imagem", arquivo: "blocos" },
+      { tipo: "quadros", arquivo: "espuma", quadros: 6, porSegundo: 11, em: [[367, 170, 0]] },
+      { tipo: "luzes", cor: "ff9d3d", forca: 0.36, em: LUZES.slice(-1) },
+      vagalumes(18, 60),
+    ],
+    frente: [{ tipo: "imagem", arquivo: "frente" }, vagalumes(6, 90)],
+  });
+}

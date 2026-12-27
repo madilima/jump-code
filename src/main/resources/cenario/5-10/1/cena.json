@@ -1,0 +1,18 @@
+{
+  "nome": "O Núcleo",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"energia","quadros":6,"porSegundo":12,"em":[[200,0,0]]},
+    {"tipo":"imagem","arquivo":"aneis","pulso":[0.86,1,2]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.42,"treme":0.06,"em":[[216,86,17],[282,266,26]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.42,"treme":0.06,"em":[[306,146,26],[366,302,26]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.42,"treme":0.06,"em":[[68,50,33],[412,130,33],[68,224,33],[412,302,33],[366,38,26],[186,194,26]]},
+    {"tipo":"luzes","cor":"f04040","forca":0.34,"treme":0.3,"em":[[36,60,60],[444,60,60],[36,240,60],[444,240,60],[240,180,150]]}
+  ],
+  "frente": [
+    {"tipo":"quadros","arquivo":"vento","quadros":4,"colunas":2,"porSegundo":11,"em":[[0,0,0]]},
+    {"tipo":"particulas","soma":true,"n":50,"semente":5101,"area":[40,0,400,360],"vx":0,"vy":-34,"balanco":[8,3],"tamanho":[1,2],"cores":["ffd8a0","ff8a5c","f04040"],"pisca":1.4,"halo":5,"forca":0.8}
+  ]
+}

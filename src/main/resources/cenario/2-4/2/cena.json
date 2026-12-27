@@ -1,0 +1,13 @@
+{
+  "nome": "Pântano das Ruínas",
+  "atras": [
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"raios","soma":true,"pulso":[0.6,1,11]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"particulas","soma":true,"n":30,"semente":148,"area":[20,20,440,320],"vx":3,"vy":-2,"balanco":[16,10],"tamanho":[1,1],"cores":["f8f3c4","cbdc86"],"pisca":5,"halo":5,"forca":0.7}
+  ],
+  "frente": [
+    {"tipo":"imagem","arquivo":"frente"},
+    {"tipo":"particulas","n":7,"semente":178,"area":[0,-10,480,380],"vx":6,"vy":12,"balanco":[18,4],"tamanho":[2,2],"cores":["729648","9dbb62","385326"]}
+  ]
+}

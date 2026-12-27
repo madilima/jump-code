@@ -3,9 +3,10 @@
 //   node arte/fase2-7.mjs previa.png grava também uma prévia
 
 import {
-  H, TAU, Tela, W, aduelas, alvenaria, clamp, degrau, fbm, folhaDeQuadros, hera, hex, iluminar, lerp, mapa, mix, moita, noise, noise2, nuvem, poligono, rampa,
-  rand, rgba, salvarCena, smooth, tom, vao,
+  aduelas, alvenaria, cabo, clamp, degrau, desenho, fbm, folhaDeQuadros, H, hera, hex, iluminar, lerp, mapa, mix, moita, noise, noise2, nuvem, pisos,
+  poligono, rampa, rand, rgba, salvarCena, smooth, TAU, Tela, tom, vao, W,
 } from "./pincel.mjs";
+import { balao, ceuEmFaixas, cordilheira, laje, prancha, recorte, sombraDe } from "./pecas.mjs";
 
 const CEU = rampa("#2f7fc4", "#3f92d2", "#54a6de", "#6fbae6", "#8fcdec", "#b2deef", "#d5ecec", "#f3f3df");
 const NUVEM = rampa("#8fb6d8", "#aecbe4", "#cbdeee", "#e4eef4", "#f7faf6", "#ffffff");
@@ -21,7 +22,7 @@ const VIDRO = rampa("#1b2c4a", "#28476c", "#3c6c92", "#66a0bc", "#a8d6dc", "#ecf
 const OURO = rampa("#7a4a1c", "#b87f2a", "#ecc04c", "#fff0a4");
 const FLORES = ["#e2473c", "#f7c04a", "#f28ab0", "#ffffff"].map(hex);
 
-const solido = mapa("2-7");
+const solido = mapa("2-7/1");
 
 // ------------------------------------------------------------ 1. o céu, as nuvens e a vila ao longe
 const ceu = new Tela(W, H).cada((x, y) => tom(CEU, degrau(clamp(0.1 + 0.8 * smooth(0, 330, y) + 0.05 * fbm(x / 80, y / 30, 901), 0, 0.999), 18, x, y)));
@@ -123,7 +124,7 @@ const fumaca = folhaDeQuadros(8, 8, [0, 0, 40, 60], (i) => { const t = new Tela(
 const flamula = folhaDeQuadros(8, 8, [0, 0, 40, 34], (i) => { const t = new Tela(40, 34); for (let y = 0; y < 34; y++) for (let u = 0; u < 2; u++) t.px(u, y, tom(VIGA, 0.7 - 0.3 * u)); for (let x = 2; x < 38; x++) { const o = 2.4 * Math.sin(x / 5 - (TAU * i) / 8) * (x / 38), l = 7 * (1 - (x - 2) / 40); for (let v = -l; v < l; v++) t.px(x, 9 + o + v, tom(AZUL, 0.66 + 0.24 * Math.cos(x / 5 - (TAU * i) / 8) - 0.1 * (v / l))); } return t; });
 const pombo = folhaDeQuadros(4, 4, [0, 0, 13, 9], (i) => { const t = new Tela(13, 9), a = [-3, -1, 2, 0][i]; for (let u = 0; u < 5; u++) for (const s of [-1, 1]) t.px(6 + s * (u + 1), 4 + Math.round((a * u) / 4), NUVEM[4 - (u >> 1)]); for (const [u, v] of [[6, 4], [6, 5], [7, 4], [5, 5]]) t.px(u, v, NUVEM[5]); return t; });
 
-salvarCena("2-7", "Vila dos Telhados", { ceu, nuvens, longe, fundo, blocos, fumaca, flamula, pombo }, {
+salvarCena("2-7/1", "Vila dos Telhados", { ceu, nuvens, longe, fundo, blocos, fumaca, flamula, pombo }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "imagem", arquivo: "nuvens", corre: 3 },
@@ -136,3 +137,33 @@ salvarCena("2-7", "Vila dos Telhados", { ceu, nuvens, longe, fundo, blocos, fuma
   ],
   frente: [{ tipo: "particulas", n: 16, semente: 71, area: [0, 0, 480, 360], vx: 9, vy: 3, balanco: [10, 8], tamanho: [1, 1], cores: ["ffffff", "fff0c0"], pisca: 4 }],
 });
+
+// ============================================================ o segundo andar: por cima das chaminés
+{
+  const [mirante, terraco, vizinho, cumeeira, varanda] = pisos("2-7/2"), f = new Tela(W, H), b = new Tela(W, H), azul = ceuEmFaixas(new Tela(W, H), CEU, { y1: 380, curva: 1.2, semente: 2101, clarao: [400, 60, 110, 0.35] });
+  const altas = new Tela(W, H); for (const [cx, base, l, a, s] of [[90, 120, 130, 34, 2102], [300, 74, 110, 26, 2103], [430, 210, 170, 60, 2104], [220, 262, 220, 84, 2105]]) nuvem((x, y, k) => altas.px(((Math.floor(x) % W) + W) % W, y, tom(NUVEM, k)), cx, base, l, a, { n: 14, semente: s, claro: 0.78 });
+  cordilheira(f, recorte(300, 40, 2111, 90), LONGE, { semente: 2112, nevoa: 0.8, fundo: 40 });
+  // a cidade lá embaixo, em telhados pequenos
+  for (let i = 0; i < 34; i++) { const x = (i * 97) % 500 - 14, y = 306 + ((i * 53) % 46), l = 22 + ((i * 31) % 20), r = i % 3 ? VERMELHA : AZUL, a = 12 + ((i * 17) % 10); for (let v = 0; v < 40; v++) for (let u = 0; u < l; u++) f.px(x + u, y + v, mix(tom(REBOCO, u < l * 0.7 ? 0.8 : 0.56), LONGE[2], 0.3)); for (let v = 0; v < a; v++) for (let u = -2 + Math.ceil((a - v) * 0.7); u < l + 2 - (a - v) * 0.7; u++) f.px(x + u, y - a + v, mix(tom(r, 0.62 - (v % 3 === 0 ? 0.16 : 0) - (0.2 * u) / l), LONGE[2], 0.26)); if (i % 2) for (const u of [5, l - 9]) for (let v = 0; v < 5; v++) for (let w = 0; w < 4; w++) f.px(x + u + w, y + 5 + v, VIDRO[2]); }
+  // as duas casas altas: enxaimel, águas-furtadas e chaminés que seguram terraços
+  enxaimel(f, [0, vizinho.base, 80, 250], 26, 2121, [1, 0, 1]); enxaimel(f, [0, 250, 80, H], 26, 2122, [0, 1, 1]); enxaimel(f, [246, cumeeira.base, 318, 290], 24, 2123, [1, 0, 1]); enxaimel(f, [246, 290, 318, H], 24, 2124, [0, 1, 0]);
+  const chamine = (x, y, l, a) => { alvenaria(f, [x, y, x + l, y + a], () => true, { semente: x + y, pedra: VERMELHA, fria: PEDRA, base: 0.54, alto: [5, 6], largo: [8, 12], luz: (X) => 0.12 - (0.3 * (X - x)) / l }); for (let v = 0; v < 5; v++) for (let u = -2; u < l + 2; u++) f.px(x + u, y + v, tom(PEDRA, 0.86 - 0.14 * v)); };
+  chamine(158, terraco.base, 32, 250); chamine(30, mirante.base, 42, 100); chamine(294, 172, 14, 34); chamine(64, 138, 13, 34);
+  telhas(b, [vizinho.x0, vizinho.y, vizinho.x1, vizinho.base], VERMELHA, 2131); telhas(b, [cumeeira.x0, cumeeira.y, cumeeira.x1, cumeeira.base], AZUL, 2132);
+  for (const [p, s] of [[mirante, 2133], [terraco, 2134]]) laje(b, f, p, { pedra: PEDRA, fria: FRIA, semente: s, claro: 0.6 }); prancha(b, f, varanda, { madeira: VIGA, semente: 2135 });
+  for (const p of [mirante, terraco, varanda]) sombraDe(f, p, 0.28, 12, VIGA[0]);
+  for (const [p, n] of [[mirante, 5], [varanda, 4], [terraco, 3]]) for (let i = 0; i < n; i++) { const x = p.x0 + 8 + (i / (n - 1)) * (p.x1 - p.x0 - 16); if (i === n >> 1) continue; for (let v = 0; v < 5; v++) for (let u = -4; u <= 4; u++) if (Math.abs(u) < 4 - v * 0.4) f.px(x + u, p.y - 5 + v, tom(VERMELHA, 0.66 - 0.05 * (u + 4))); moita((X, Y, k) => f.px(X, Y, tom(FOLHA, k)), x, p.y - 9, 5, 4, { n: 9, semente: p.x0 + i, tufo: [2, 3] }); for (let k = 0; k < 4; k++) f.px(x - 3 + 2 * k, p.y - 11 - (k % 2) * 2, [OURO[2], VERMELHA[5], hex("#ffd0dc")][i % 3]); }
+  // varais entre as casas e o cata-vento no alto
+  for (const [x0, y0, x1, y1, n, s] of [[80, 200, 246, 236, 7, 1], [318, 240, 480, 214, 7, 2], [190, 150, 330, 130, 5, 3]]) { cabo(f, x0, y0, x1, y1, VIGA[2], 10); for (let i = 1; i < n; i++) { const u = i / n, x = lerp(x0, x1, u), y = lerp(y0, y1, u) + 40 * u * (1 - u), r = [REBOCO.slice(2), AZUL.slice(3), VERMELHA.slice(3), OURO][(i + s) % 4], l = 10 + ((i * 7) % 5), a = 13 + ((i * 5) % 7); for (let v = 0; v < a; v++) for (let q = 0; q < l; q++) f.px(x - l / 2 + q, y + v + (q % 5 === 0 ? 0 : 0), tom(r, clamp(0.72 - 0.03 * q + 0.08 * Math.sin(q + v / 4)))); } }
+  for (let v = 0; v < 30; v++) f.px(172, terraco.y - 1 - v, VIGA[1]); desenho(f, ["....kk......", "...kkkk..k..", "kkkkkkkkkkk.", "..kkkkkkkkkk", "...kkkkk.kk.", "....k.k....."], { k: VIGA[1] }, 166, terraco.y - 36);
+  const voa = new Tela(66, 92); balao(voa, 33, 32, 30, [VERMELHA.slice(1), REBOCO, AZUL.slice(1)], VIGA); const pano = folhaDeQuadros(1, 1, [0, 0, 66, 92], () => voa);
+  salvarCena("2-7/2", "Vila dos Telhados", { ceu: azul, nuvens: altas, fundo: f, blocos: b, balao: pano, pombo, fumaca }, {
+    atras: [
+      { tipo: "imagem", arquivo: "ceu" }, { tipo: "imagem", arquivo: "nuvens", corre: 3 },
+      { tipo: "quadros", arquivo: "balao", quadros: 1, porSegundo: 1, em: [[486, 40, 30]], voo: { x: -560, y: 60, dura: 70, pausa: 8, balanco: 7 } },
+      { tipo: "quadros", arquivo: "pombo", quadros: 4, colunas: 4, porSegundo: 8, em: [[-20, 90, 4], [-36, 102, 4.5], [-30, 80, 5.1]], voo: { x: 530, y: 30, dura: 16, pausa: 8, balanco: 6 } },
+      { tipo: "imagem", arquivo: "fundo" }, { tipo: "quadros", arquivo: "fumaca", quadros: 8, colunas: 8, porSegundo: 5, em: [[290, 130, 0], [58, 96, 0.9]] }, { tipo: "imagem", arquivo: "blocos" },
+    ],
+    frente: [{ tipo: "particulas", n: 7, semente: 157, area: [0, 0, 480, 360], vx: 16, vy: 6, balanco: [14, 8], tamanho: [1, 2], cores: ["ffffff", "bfdc8a", "f4a176"] }],
+  });
+}

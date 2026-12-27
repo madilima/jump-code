@@ -1,0 +1,20 @@
+{
+  "nome": "Rua da Chuva Elétrica",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"carro","quadros":2,"porSegundo":9,"em":[[490,86,0]],"voo":{"x":-540,"y":14,"dura":15,"pausa":4,"balanco":1}},
+    {"tipo":"quadros","arquivo":"taxi","quadros":2,"porSegundo":9,"em":[[500,136,0]],"voo":{"x":-560,"y":-10,"dura":11,"pausa":7,"balanco":1}},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"brilho","soma":true,"pulso":[0.4,1,3]},
+    {"tipo":"quadros","arquivo":"vapor","quadros":6,"porSegundo":6,"em":[[244,222,0]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.42,"treme":0.06,"em":[[161,182,57],[318,218,75],[384,50,17]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.42,"treme":0.06,"em":[[182,228,46],[115,300,38],[260,103,57],[408,146,90],[126,182,26]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.42,"treme":0.06,"em":[[263,286,60],[263,249,53],[276,86,17]]},
+    {"tipo":"luzes","cor":"64f07c","forca":0.42,"treme":0.06,"em":[[206,157,44],[198,230,26]]}
+  ],
+  "frente": [
+    {"tipo":"quadros","arquivo":"pingo","quadros":6,"porSegundo":12,"em":[[0,315,0]]},
+    {"tipo":"quadros","arquivo":"chuva","quadros":4,"colunas":2,"porSegundo":14,"em":[[0,0,0]]}
+  ]
+}

@@ -60,10 +60,33 @@ final class Combate {
         }
     }
 
+    /** O que um inimigo atirou. A espada manda de volta, e aí acerta os inimigos. */
+    static final class Disparo {
+        static final double RAIO = 4;
+        private static final double VELOCIDADE = 2.3;
+
+        final double y;
+        double x, antesX;
+        int lado, passos;
+        boolean rebatido;
+        private double resta = Inimigo.ALCANCE_DO_TIRO;
+
+        private Disparo(Inimigo i) {
+            x = antesX = i.x;
+            y = i.y;
+            lado = i.olhando;
+        }
+
+        private boolean toca(double x0, double y0, double largura, double altura) {
+            return x + RAIO > x0 && x - RAIO < x0 + largura && y + RAIO > y0 && y - RAIO < y0 + altura;
+        }
+    }
+
     private final Progresso progresso;
     private Torre torre;
     private List<Inimigo> inimigos = List.of();
     private final List<Tiro> tiros = new ArrayList<>();
+    private final List<Disparo> disparos = new ArrayList<>();
     private final List<Figura> figuras = new ArrayList<>();
     private final Set<Inimigo> cortados = new HashSet<>(); // cada golpe acerta cada um uma vez só
 
@@ -101,9 +124,11 @@ final class Combate {
             boolean presa = i.congelada();
             i.passo(j);
             if (presa && !i.congelada()) figura(Efeito.ESTILHACO, i.meioX(), i.corpo()[1], 1);
+            if (i.viva() && i.disparou()) disparos.add(new Disparo(i));
         }
         cortar(j);
-        tiros.removeIf(t -> acabou(t, j));
+        tiros.removeIf(this::acabou);
+        disparos.removeIf(d -> acabou(d, j));
         encostar(j);
     }
 
@@ -121,10 +146,40 @@ final class Combate {
             figura(Efeito.FAISCA, i.meioX() - j.olhando * 6, i.meioY(), j.olhando);
             ferir(i, 1, j.olhando);
         }
+        for (Disparo d : disparos) {
+            if (d.rebatido || !d.toca(esquerda, j.y - BAIXO, ALCANCE + ATRAS, BAIXO + ALTO)) continue;
+            figura(Efeito.FAISCA, d.x, d.y, j.olhando);
+            d.rebatido = true;
+            d.lado = j.olhando;
+            d.resta = 2 * Inimigo.ALCANCE_DO_TIRO;
+        }
     }
 
-    /** Leva um tiro adiante. Devolve true quando ele se desfaz. */
-    private boolean acabou(Tiro t, Jogador j) {
+    /** Leva adiante o que um inimigo atirou. Devolve true quando se desfaz. */
+    private boolean acabou(Disparo d, Jogador j) {
+        d.passos++;
+        d.antesX = d.x;
+        d.x += d.lado * Disparo.VELOCIDADE;
+        d.resta -= Disparo.VELOCIDADE;
+        if (d.rebatido) {
+            for (Inimigo i : inimigos) {
+                if (!i.toca(d.x - Disparo.RAIO, d.y - Disparo.RAIO, 2 * Disparo.RAIO, 2 * Disparo.RAIO)) continue;
+                figura(Efeito.FAISCA, d.x, d.y, d.lado);
+                ferir(i, 2, d.lado);
+                return true;
+            }
+        } else if (!j.arremessado() && d.toca(j.x, j.y, Jogador.LARGURA, Jogador.ALTURA)) {
+            figura(Efeito.FAISCA, d.x, d.y, d.lado);
+            if (escudo == 0 && protegido == 0) atingir(j, d.lado);
+            return true;
+        }
+        boolean parede = torre.colide(d.x - Disparo.RAIO, d.y - Disparo.RAIO, 2 * Disparo.RAIO, 2 * Disparo.RAIO);
+        if (parede) figura(Efeito.FAISCA, d.x, d.y, -d.lado);
+        return parede || d.resta <= 0;
+    }
+
+    /** Leva um tiro do jogador adiante. Devolve true quando ele se desfaz. */
+    private boolean acabou(Tiro t) {
         t.passos++;
         t.antesX = t.x;
         t.x += t.lado * t.velocidade();
@@ -152,11 +207,15 @@ final class Combate {
                 ferir(i, 1, -lado);
             } else if (protegido == 0) {
                 figura(Efeito.FAISCA, (meio(j) + i.meioX()) / 2, j.y + 16, lado);
-                j.empurrar(lado);
-                protegido = PROTEGIDO;
-                golpe = -1;
+                atingir(j, lado);
             }
         }
+    }
+
+    private void atingir(Jogador j, int lado) {
+        j.empurrar(lado);
+        protegido = PROTEGIDO;
+        golpe = -1;
     }
 
     private boolean ferir(Inimigo i, int dano, int lado) {
@@ -183,6 +242,7 @@ final class Combate {
     void parar() {
         golpe = -1;
         tiros.clear();
+        disparos.clear();
         figuras.clear();
         inimigos.forEach(Inimigo::parar);
     }
@@ -270,6 +330,8 @@ final class Combate {
 
     List<Inimigo> inimigos() { return inimigos; }
     List<Tiro> tiros() { return tiros; }
+    /** O que os inimigos atiraram e ainda está no ar. */
+    List<Disparo> disparos() { return disparos; }
     List<Figura> figuras() { return figuras; }
     int energia() { return energia; }
     /** null antes do primeiro chefe. */

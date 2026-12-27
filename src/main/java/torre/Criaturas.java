@@ -9,7 +9,10 @@ import java.util.Map;
 /** Desenha os inimigos e o que a luta solta no ar. As folhas saem do pixelfx, por arte/inimigos.mjs e arte/efeitos.mjs. */
 final class Criaturas {
     /** Quantas cores cada criatura tem na folha, uma fileira para cada mundo. */
-    static final int CORES = 3;
+    static final int CORES = 5;
+
+    /** O primeiro mundo em que os inimigos atiram: é dele a primeira cor da folha dos tiros. */
+    private static final int ATIRAM = 3;
 
     private final Map<Especie, Texture> especies = new EnumMap<>(Especie.class);
     private final Map<Efeito, Texture> efeitos = new EnumMap<>(Efeito.class);
@@ -35,6 +38,8 @@ final class Criaturas {
                 lote.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
             }
             if (i.congelada()) congelar(lote, i, relogio);
+            // O tiro cresce na frente do olho enquanto ele mira.
+            if (i.pontaria() > 0) orbe(lote, mundo, (int) (relogio * 24), x + i.olhando * 14, y, i.olhando, (float) i.pontaria());
         }
     }
 
@@ -48,9 +53,20 @@ final class Criaturas {
         }
     }
 
+    private void orbe(SpriteBatch lote, int mundo, int n, float x, float y, int lado, float tamanho) {
+        Quadros q = Efeito.ORBE.quadros;
+        int fileira = Math.max(0, Math.min(CORES, mundo) - ATIRAM);
+        float largura = q.largura() * tamanho, meio = (lado < 0 ? q.largura() - q.meio() : q.meio()) * tamanho;
+        lote.draw(efeitos.get(Efeito.ORBE), x - meio, y - q.base() * tamanho, largura, q.altura() * tamanho,
+            n % q.quantos() * q.largura(), fileira * q.altura(), q.largura(), q.altura(), lado < 0, false);
+    }
+
     /** Tudo o que passa na frente do cavaleiro, que está com os pés em (x, y), o canto de baixo do corpo dele. */
-    void efeitos(SpriteBatch lote, Combate combate, Jogador j, float x, float y, float t, float relogio) {
+    void efeitos(SpriteBatch lote, Combate combate, Jogador j, int mundo, float x, float y, float t, float relogio) {
         float meio = x + Jogador.LARGURA / 2f;
+        for (Combate.Disparo d : combate.disparos()) {
+            orbe(lote, mundo, d.passos / 4, (float) (d.antesX + (d.x - d.antesX) * t), (float) d.y, d.lado, 1);
+        }
         for (Combate.Tiro tiro : combate.tiros()) {
             Efeito e = tiro.poder == Poder.FOGO ? Efeito.FOGO : Efeito.GELO;
             float onde = (float) (tiro.antesX + (tiro.x - tiro.antesX) * t);

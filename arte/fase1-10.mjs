@@ -3,10 +3,12 @@
 //   node arte/fase1-10.mjs previa.png grava também uma prévia
 
 import {
-  H, Rng, Tela, W, alvenaria, clamp, degrau, fbm, folhaDeQuadros, hera, hex, mapa, massa, mix, noise, noise2,
-  nuvem, rampa, rand, rgba, rochas, salvarCena, smooth, tom,
+  alvenaria, clamp, curva, degrau, fbm, folhaDeQuadros, H, hera, hex, mapa, massa, mix, noise, noise2, nuvem, pisos, rampa, rand, rgba, Rng, rochas,
+  salvarCena, smooth, Tela, tom, W,
 } from "./pincel.mjs";
+import { pendente } from "./encanto.mjs";
 import { arcoDoPortal, riscaRunas } from "./mata.mjs";
+import { ceuEmFaixas, estrelado, ilha, marDeNuvens } from "./pecas.mjs";
 
 const CEU = rampa("#0d0718", "#170a26", "#250e36", "#3a1346", "#551a52", "#74235a", "#97305c", "#b9455d", "#d5645f", "#e88a6c", "#f0a982", "#e6b295");
 const SANGUE = rampa("#1f0b2c", "#35103c", "#54194a", "#7b2654", "#a53a59", "#cd5a5f", "#eb8668", "#fbb884", "#ffe0ae");
@@ -16,7 +18,7 @@ const RUNA = rampa("#3a1d66", "#6a35b4", "#a463f0", "#d7a8ff", "#ffffff");
 const CASCA_OVO = rampa("#16202e", "#22384a", "#2f5a66", "#458578", "#74b38a", "#b7dda0", "#f0f7c8");
 const ERVA = rampa("#12101f", "#1f1b33", "#322747", "#4d3658", "#744a66", "#a2636f");
 
-const solido = mapa("1-10"), chao = massa(solido, { semente: 210, lado: 1.4, desce: 3, come: 2 }), CX = 306, PISO = 204, SOL = [104, 92];
+const solido = mapa("1-10/2"), chao = massa(solido, { semente: 210, lado: 1.4, desce: 3, come: 2 }), CX = 306, PISO = 204, SOL = [104, 92];
 
 // ------------------------------------------------------------ 1. o céu e o eclipse
 const ceu = new Tela(W, H).cada((x, y) => {
@@ -116,7 +118,7 @@ const raio = folhaDeQuadros(6, 6, [0, 0, 60, 96], (i) => {
 const frente = new Tela(W, H);
 for (const [x, s] of [[0, 1], [150, 2], [330, 3], [470, 4]]) nuvem((X, Y, k, a) => Y > 318 && frente.px(X, Y, rgba(tom(SANGUE, 0.5 - 0.4 * k), degrau(clamp(a / 0.5) * 0.85, 6, Math.floor(X), Math.floor(Y)))), x, 372, 170, 46, { n: 10, semente: 295 + s });
 
-salvarCena("1-10", "Ninho da Hidra", { ceu, longe, torres, perto, fundo, blocos, runas, coroa, raio, frente }, {
+salvarCena("1-10/2", "Ninho da Hidra", { ceu, longe, torres, perto, fundo, blocos, runas, coroa, raio, frente }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "imagem", arquivo: "coroa", soma: true, pulso: [0.45, 1, 5] },
@@ -135,3 +137,30 @@ salvarCena("1-10", "Ninho da Hidra", { ceu, longe, torres, perto, fundo, blocos,
     { tipo: "imagem", arquivo: "frente", corre: 9 },
   ],
 });
+
+// ============================================================ o primeiro andar: as colunas quebradas
+{
+  const P = pisos("1-10/1"), f = new Tela(W, H), b = new Tela(W, H), rubro = ceuEmFaixas(new Tela(W, H), CEU, { y1: 380, curva: 1.3, semente: 1301, clarao: [330, 300, 150, 0.24] });
+  estrelado(rubro, 80, ["#e6b295", "#d7a8ff"], { semente: 1302, y1: 170 });
+  // o esqueleto da avó da hidra, meio enterrado nas nuvens: costelas e um crânio de lado
+  const osso = new Tela(W, H), viga = (pontos) => curva(pontos).forEach(([x, y, g]) => { for (let v = -g; v <= g; v += 0.5) for (let u = -g; u <= g; u += 0.5) if (u * u + v * v <= g * g) osso.px(x + u, y + v, tom(SANGUE, clamp(0.42 - 0.2 * ((u + v) / g) * 0.7 + 0.04 * noise2(x / 5, y / 5, 1303)))); });
+  for (let i = 0; i < 9; i++) { const x = 128 + i * 29, a = 128 * Math.sin((Math.PI * (i + 1.6)) / 11.4); viga([[x, 306 - 30 * Math.sin(i / 2.4), 5], [x - 24, 306 - a * 0.7, 4.4], [x - 6, 306 - a, 3.4], [x + 22, 306 - a * 0.92, 2]]); }
+  viga([[80, 300, 9], [180, 268, 10], [290, 272, 9], [380, 306, 7], [470, 340, 5]]);
+  for (let y = -30; y < 40; y++) for (let x = -62; x < 50; x++) { const u = x / (x < 0 ? 62 : 48), v = y / (30 + 10 * u), boca = x < -8 && Math.abs(y - 12 + x * 0.06) < 3.4 + (x % 9 === 0 ? -3 : 0), olho = Math.hypot(x - 8, y + 6) < 8, nariz = Math.hypot(x + 46, y + 4) < 3; if (u * u + v * v < 1 && !boca) osso.px(78 + x, 262 + y, olho || nariz ? SANGUE[1] : tom(SANGUE, clamp(0.52 - 0.18 * v - 0.12 * u + 0.05 * noise2(x / 5, y / 5, 1304)))); }
+  osso.cada((x, y, c) => void (c && f.px(x, y, mix(c, rubro.ler(x, y), 0.5 + 0.3 * smooth(200, 330, y)))));
+  const morto = new Tela(W, H); marDeNuvens(morto, SANGUE, [[306, 34, -0.18], [332, 34, -0.04]], 1311);
+  // colunas partidas que boiam, com pedaços soltos em volta
+  const caco = (x, y, l, a, s) => rochas(f, [x - l, y - 2, x + l, y + a + 4], pendente(x - l / 2, x + l / 2, y, a, s), { semente: s, pedra: FRIA, tam: [8, 7], base: 0.42, luz: pedraLuz });
+  for (const [x, topo, base, g] of [[170, 190, 300, 9], [286, 60, 210, 11], [404, 116, 330, 12], [30, 150, 290, 8], [450, 30, 120, 8]]) { for (let y = topo; y < base; y++) for (let u = -g; u < g; u++) { if (y < topo + 5 * noise(u / 3, x) + 4 || y > base - 6 - 5 * noise(u / 4, x + 1)) continue; const q = (u + g) / (2 * g), tambor = (y - topo) % 34 < 2; f.px(x + u, y, tom(FRIA, clamp(0.2 + 0.36 * Math.sin(Math.PI * clamp(q * 0.9 + 0.05)) * (0.6 + 0.6 * q) + ((u + g) % 4 === 0 ? -0.1 : 0) - (tambor ? 0.18 : 0) + 0.05 * noise2(u, y / 4, x)))); } caco(x, base + 6, g * 1.4, 12, x); }
+  for (let i = 0; i < 26; i++) caco(rand(i, 1321) * W, 20 + rand(i, 1322) * 280, 3 + 8 * rand(i, 1323), 4 + 9 * rand(i, 1324), 1330 + i);
+  P.forEach((p, i) => { ilha(b, f, p, { pedra: PEDRA, topo: ERVA, semente: 1341 + i * 5, ponta: 28, claro: 0.52, lamina: 4 }); if (p.x1 - p.x0 > 60) { const x = i % 2 ? p.x0 + 12 : p.x1 - 12, h = 20 + 14 * rand(i, 1351); for (let v = 0; v < h; v++) for (let u = -5; u < 5; u++) if (v < h - 4 - 3 * noise(u / 2, i)) f.px(x + u, p.y - v, tom(PEDRA, clamp(0.66 - 0.05 * (u + 5) + ((u + 5) % 3 === 0 ? -0.1 : 0) + (v < 4 ? 0.16 : 0)))); } });
+  salvarCena("1-10/1", "Ninho da Hidra", { ceu: rubro, longe, fundo: f, morto, blocos: b, raio, frente }, {
+    atras: [
+      { tipo: "imagem", arquivo: "ceu" }, { tipo: "quadros", arquivo: "raio", quadros: 6, colunas: 6, porSegundo: 12, em: [[120, 60, 0]], voo: { x: 0, y: 0, dura: 0.5, pausa: 8 } },
+      { tipo: "quadros", arquivo: "raio", quadros: 6, colunas: 6, porSegundo: 12, em: [[360, 40, 3]], voo: { x: 0, y: 0, dura: 0.5, pausa: 11 } },
+      { tipo: "imagem", arquivo: "fundo" }, { tipo: "imagem", arquivo: "morto", corre: 4 }, { tipo: "imagem", arquivo: "blocos" },
+      { tipo: "particulas", n: 34, semente: 104, area: [0, 60, 480, 300], vx: 5, vy: -14, balanco: [7, 0.5], tamanho: [1, 2], cores: ["ffb070", "ff7a5a", "d7a8ff"], pisca: 0.8, halo: 5, forca: 0.8, soma: true },
+    ],
+    frente: [],
+  });
+}

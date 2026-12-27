@@ -10,7 +10,7 @@ const AMETISTA = rampa("#241048", "#3c1a70", "#582a98", "#7a44bc", "#a06cd8", "#
 const AGATA = rampa("#0c1430", "#142450", "#1e3c78", "#2c5ca0", "#4884c0", "#84b8dc", "#c8e4f0", "#f4fcff");
 const ROSA = rampa("#7a1c74", "#b43498", "#ec5cbc", "#ff94d8", "#ffd0f0", "#ffffff");
 
-const solido = mapa("3-8-direita"), MEIO = [236, 176], R = new Rng(2701);
+const solido = mapa("3-8-direita/1"), MEIO = [236, 176], R = new Rng(2701);
 const beira = (a) => 1 + 0.05 * noise(a * 5, 2702) + 0.03 * noise(a * 13, 2703);
 const longe = (x, y) => Math.hypot((x - MEIO[0]) / 226, (y - MEIO[1]) / 172) / beira(Math.atan2(y - MEIO[1], x - MEIO[0]));
 
@@ -49,7 +49,7 @@ const coracao = folhaDeQuadros(12, 12, [0, 0, 56, 92], (i) => {
 });
 const raios = new Tela(W, H).cada((x, y) => { const dx = x - MEIO[0], dy = y - MEIO[1], d = Math.hypot(dx, dy), f = clamp(0.5 * Math.sin(Math.atan2(dy, dx) * 9) + 0.3 * noise(Math.atan2(dy, dx) * 6, 2741)) * smooth(210, 30, d), g = degrau(f, 6, x, y); return g > 0 ? rgba(hex("#ffd8ff"), 0.4 * g) : 0; });
 
-salvarCena("3-8-direita", "Coração do Geodo", { fundo, raios, coracao, blocos, cristais }, {
+salvarCena("3-8-direita/1", "Coração do Geodo", { fundo, raios, coracao, blocos, cristais }, {
   pista: "Uma das ilhas suspensas é oca. Repare no brilho que sai dela, à direita",
   atras: [
     { tipo: "imagem", arquivo: "fundo" },

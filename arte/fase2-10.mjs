@@ -3,10 +3,12 @@
 //   node arte/fase2-10.mjs previa.png grava também uma prévia
 
 import {
-  H, TAU, Tela, W, aduelas, alvenaria, clamp, degrau, fbm, folhaDeQuadros, hera, hex, iluminar, lerp, mix, noise, noise2, nuvem, rampa, rand, rgba,
-  salvarCena, smooth, tom, vao,
+  aduelas, alvenaria, cabo, clamp, degrau, desenho, fbm, folhaDeQuadros, H, hera, hex, iluminar, lerp, mix, noise, noise2, nuvem, pisos, rampa, rand,
+  rgba, salvarCena, smooth, TAU, Tela, tom, vao, W,
 } from "./pincel.mjs";
+import { chama, velas } from "./encanto.mjs";
 import { elipse, esculpe } from "./escultura.mjs";
+import { estrelado, prancha, sombraDe } from "./pecas.mjs";
 
 const CEU = rampa("#0c0a26", "#140f3a", "#1f164f", "#2e2068", "#432c80", "#5f3b97", "#824fa9", "#aa6cb8", "#d293c4", "#f2c0d2", "#ffe6e4");
 const NUVEM = rampa("#1d1748", "#2d2262", "#43317e", "#614699", "#8662b0", "#b087c4", "#dab4d8", "#f6dfe8");
@@ -100,7 +102,7 @@ const mar = (lista, sombra) => { const t = new Tela(W, H); for (const [x, base, 
 const nuvensLonge = mar([[40, 372, 200, 80, 1331], [170, 376, 210, 64, 1332], [310, 374, 210, 76, 1333], [440, 372, 200, 88, 1334]], 0.12), nuvensPerto = mar([[90, 392, 230, 66, 1335], [250, 396, 220, 56, 1336], [410, 392, 240, 70, 1337]], -0.06);
 const flamula = folhaDeQuadros(8, 8, [0, 0, 26, 42], (i) => { const t = new Tela(26, 42), f = (TAU * i) / 8; for (let y = 0; y < 42; y++) for (let u = -10; u <= 10; u++) { if (y - 33 > Math.abs(u) * 0.8) continue; t.px(13 + u + 1.6 * Math.sin(y / 9 - f) * (y / 42), y, tom(CEU, 0.34 + 0.16 * Math.sin(u / 3 + y / 12 - f) + (Math.abs(u) > 8 || y < 2 ? 0.42 : 0))); } for (const [u, v] of [[0, 9], [-1, 12], [0, 12], [1, 12], [-4, 13], [-3, 13], [-2, 13], [2, 13], [3, 13], [4, 13], [-1, 13], [0, 13], [1, 13], [-2, 14], [-1, 14], [0, 14], [1, 14], [2, 14], [-1, 15], [0, 15], [1, 15], [-2, 16], [2, 16], [-3, 17], [3, 17], [0, 10], [0, 11]]) t.px(13 + u + 1.6 * Math.sin(v / 9 - f) * (v / 42), v + 2, BRONZE[6]); return t; });
 
-salvarCena("2-10", "Observatório das Estrelas", { ceu, nuvensLonge, fundo, giroAtras, giroFrente, blocos, cadente, flamula, nuvensPerto }, {
+salvarCena("2-10/2", "Observatório das Estrelas", { ceu, nuvensLonge, fundo, giroAtras, giroFrente, blocos, cadente, flamula, nuvensPerto }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "particulas", n: 40, semente: 101, area: [0, 0, 480, 300], vx: 0, vy: 0, balanco: [0, 0], tamanho: [1, 2], cores: ["ffffff", "d8f0ff", "ffe6e4"], pisca: 3 },
@@ -119,3 +121,34 @@ salvarCena("2-10", "Observatório das Estrelas", { ceu, nuvensLonge, fundo, giro
     { tipo: "particulas", n: 22, semente: 102, area: [0, 40, 480, 320], vx: 2, vy: -5, balanco: [10, 6], tamanho: [1, 1], cores: ["f2c0d2", "d8f0ff"], pisca: 4, halo: 6, forca: 0.7, soma: true },
   ],
 });
+
+// ============================================================ o primeiro andar: a biblioteca das estrelas
+{
+  const P = pisos("2-10/1"), f = new Tela(W, H), b = new Tela(W, H), janelao = vao(240, 132, 84, 92, 300), CAPAS = [rampa("#1a1030", "#3a2060", "#6a3a90", "#a86cc0"), rampa("#101a3a", "#20386a", "#3a62a0", "#7aa4d0"), rampa("#2a1020", "#5a2030", "#94383c", "#cf6a50"), rampa("#10262a", "#1f4a4a", "#3a7a6c", "#80b894"), BRONZE.slice(1, 6)];
+  // a noite do outro lado da janela, com a faixa de leite e as constelações riscadas no vidro
+  const noite = new Tela(W, H).cada((x, y) => tom(CEU, degrau(clamp(0.16 + 0.34 * faixaDeLeite(x, y) + 0.1 * smooth(100, 300, y)), 22, x, y))); estrelado(noite, 260, ["#ffffff", "#f2c0d2", "#ced8e4"], { semente: 2401, y1: 300, grandes: 0.12 });
+  for (const lig of [[[186, 96], [204, 78], [228, 88], [246, 70], [272, 84], [284, 108]], [[196, 190], [214, 176], [240, 186], [262, 170], [288, 180]], [[210, 236], [236, 222], [262, 240]]]) lig.forEach(([x, y], i) => { if (i) cabo(noite, ...lig[i - 1], x, y, mix(CEU[6], LUME[3], 0.4)); estrela(noite, x, y, 4); });
+  alvenaria(f, [0, 0, W, H], (x, y) => !janelao(x, y), { semente: 2411, pedra: PEDRA, fria: FRIA, base: 0.28, alto: [9, 12], largo: [15, 25], luz: (x, y) => 0.1 * Math.exp(-(((x - 240) / 150) ** 2)) - 0.1 * smooth(240, H, y) });
+  aduelas(f, 240, 132, 84, 92, 10, 19, { semente: 2412, pedra: BRONZE, base: 0.5 }); for (let y = 36; y < 300; y++) for (let x = 154; x < 326; x++) if (janelao(x, y) && (Math.abs(x - 240) < 2 || Math.abs(x - 198) < 1 || Math.abs(x - 282) < 1 || y === 132 || y === 133 || y === 216 || y === 217)) f.px(x, y, tom(BRONZE, 0.42)); for (let v = 0; v < 8; v++) for (let x = 146; x < 334; x++) f.px(x, 300 + v, tom(BRONZE, [0.8, 0.66, 0.54, 0.4, 0.3, 0.24, 0.18, 0.1][v]));
+  // estantes até o teto, dos dois lados, com livros de toda cor
+  const estante = (x0, x1, s) => { for (let y = 0; y < H; y++) for (let x = x0; x < x1; x++) { const v = (y + 14) % 36, u = (x - x0) % 45; if (v < 4) f.px(x, y, tom(BRONZE, [0.6, 0.5, 0.36, 0.16][v])); else if (u < 4 || x >= x1 - 4) f.px(x, y, tom(BRONZE, 0.44 - 0.07 * (u < 4 ? u : x - x1 + 4))); else f.px(x, y, tom(PEDRA, 0.06)); }
+    for (let j = 0; j < 11; j++) for (let k = 0; k * 45 < x1 - x0 - 8; k++) { let x = x0 + k * 45 + 4; const fim = Math.min(x1 - 4, x0 + (k + 1) * 45), chao2 = j * 36 + 22; for (let i = 0; x < fim - 2; i++) { const q = rand(i * 7 + k, j, s), l = 3 + Math.floor(q * 4), a = 18 + Math.floor(12 * rand(i, j + k * 13, s + 1)), r = CAPAS[Math.floor(rand(i, j + k, s + 2) * CAPAS.length)]; if (q < 0.1) { x += 7; continue; } for (let v = 0; v < a; v++) for (let u = 0; u < l && x + u < fim; u++) f.px(x + u, chao2 - 1 - v, tom(r, clamp((u === 0 ? 0.8 : u === l - 1 ? 0.3 : 0.56) - (v === a - 1 ? -0.1 : 0) + ((v === 4 || v === a - 5) && l > 3 ? 0.24 : 0)))); x += l; } } };
+  estante(0, 134, 2421); estante(346, W, 2422);
+  for (const [x, y0] of [[118, 40], [366, 90]]) { for (let y = y0; y < H; y++) for (const u of [0, 1, 14, 15]) f.px(x + u - Math.round((y - y0) * 0.05) * (x < 240 ? -1 : 1), y, tom(BRONZE, u % 2 ? 0.36 : 0.72)); for (let y = y0 + 8; y < H; y += 11) for (let u = 2; u < 14; u++) for (let v = 0; v < 2; v++) f.px(x + u - Math.round((y - y0) * 0.05) * (x < 240 ? -1 : 1), y + v, tom(BRONZE, 0.66 - 0.2 * v)); }
+  // onde se pisa: prateleiras grossas de bronze, com luneta, globo, livros abertos e velas
+  P.forEach((p, i) => { prancha(b, f, p, { madeira: BRONZE, semente: 2431 + i, corda: i === 0 || i === 2 ? undefined : BRONZE.slice(3), luz: -0.04 }); sombraDe(f, p, 0.4, 14, PEDRA[0]); });
+  const globo = (x, y, r) => { for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) if (u * u + v * v < r * r) f.px(x + u, y - r - 5 + v, tom(noise2(u / 4 + x, v / 4, 2441) > 0.05 ? BRONZE.slice(3) : FRIA.slice(2), clamp(0.6 - (0.3 * u) / r - (0.3 * v) / r))); for (let a = -0.6; a < 3.6; a += 0.05) f.px(x + (r + 2) * Math.cos(a), y - r - 5 + (r + 2) * Math.sin(a), BRONZE[5]); for (let u = -4; u <= 4; u++) f.px(x + u, y - 1, BRONZE[4]); for (let v = 0; v < 4; v++) f.px(x, y - 2 - v, BRONZE[5]); };
+  globo(P[0].x0 + 18, P[0].y, 11); globo(P[3].x1 - 14, P[3].y, 8); desenho(f, ["...........ooo", ".......oooobbo", "...ooobbbbbbo.", "obbbbbbbooo...", "obbbooo.k.....", ".oo....kkk....", "......k.k.k...", ".....k..k..k.."], { o: BRONZE[5], b: BRONZE[3], k: BRONZE[2] }, P[2].x0 + 44, P[2].y - 8);
+  const livro = (x, y) => desenho(f, [".ww....ww.", "wwwww.wwww", "wllwwwwllw", "wwwwwwwwww", "bbbbbbbbbb"], { w: LUME[4], l: LUME[1], b: CAPAS[2][1] }, x, y - 5); livro(P[1].x0 + 44, P[1].y); livro(P[4].x0 + 48, P[4].y);
+  const CHAMAS2 = [...velas(f, P[1].x0 + 14, P[1].y, [9, 6], LUME), ...velas(f, P[2].x0 + 16, P[2].y, [7, 11, 6], LUME), ...velas(f, P[4].x0 + 16, P[4].y, [10, 7], LUME), ...velas(f, P[0].x0 + 58, P[0].y, [8, 5], LUME)];
+  for (const p of P) { iluminar(f, p.x0 + 24, p.y - 12, 70, hex("#ffb858"), 0.5, { base: 0.12 }); iluminar(b, p.x0 + 24, p.y - 6, 60, hex("#ffb858"), 0.3, { base: 0.1 }); }
+  salvarCena("2-10/1", "Observatório das Estrelas", { noite, fundo: f, blocos: b, cadente, chama: chama(["#e09038", "#ffc858", "#ffeea4", "#fffce6"]) }, {
+    atras: [
+      { tipo: "imagem", arquivo: "noite" }, { tipo: "quadros", arquivo: "cadente", quadros: 1, porSegundo: 1, em: [[130, 20, 5]], voo: { x: 200, y: 110, dura: 0.8, pausa: 8.4 } },
+      { tipo: "imagem", arquivo: "fundo" }, { tipo: "imagem", arquivo: "blocos" }, { tipo: "quadros", arquivo: "chama", quadros: 4, porSegundo: 8, em: CHAMAS2.map(([x, y], i) => [x - 2, y - 6, i * 0.31]) },
+      { tipo: "luzes", cor: "ffb858", forca: 0.34, treme: 0.18, em: P.map((p) => [p.x0 + 24, p.y - 12, 50]) },
+      { tipo: "particulas", soma: true, n: 34, semente: 160, area: [20, 20, 440, 320], vx: 2, vy: -4, balanco: [12, 8], tamanho: [1, 1], cores: ["fff0b8", "f2c0d2"], pisca: 5, halo: 4, forca: 0.7 },
+    ],
+    frente: [],
+  });
+}

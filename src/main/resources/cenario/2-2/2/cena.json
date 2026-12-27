@@ -1,0 +1,12 @@
+{
+  "nome": "Bosque do Vulto",
+  "atras": [
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"particulas","soma":true,"n":26,"semente":144,"area":[20,40,440,300],"vx":2,"vy":-3,"balanco":[18,12],"tamanho":[1,2],"cores":["a5eac6","d2fadf"],"pisca":5,"halo":7,"forca":0.7},
+    {"tipo":"quadros","arquivo":"coruja","quadros":10,"porSegundo":1.4,"em":[[96,4,0]]},
+    {"tipo":"imagem","arquivo":"blocos"}
+  ],
+  "frente": [
+    {"tipo":"imagem","arquivo":"perto"}
+  ]
+}

@@ -3,9 +3,11 @@
 //   node arte/fase1-9.mjs previa.png grava também uma prévia
 
 import {
-  H, Rng, Tela, W, alvenaria, clamp, degrau, fbm, folhaDeQuadros, hex, iluminar, mapa, massa, mix, noise, noise2,
-  nuvem, rampa, rand, rgba, rochas, salvarCena, smooth, tom,
+  aduelas, alvenaria, cabo, clamp, degrau, fbm, folhaDeQuadros, H, hex, iluminar, mapa, massa, mix, noise, noise2, nuvem, pisos, rampa, rand, rgba,
+  Rng, rochas, salvarCena, smooth, Tela, tom, vao, W,
 } from "./pincel.mjs";
+import { achata, espelho } from "./encanto.mjs";
+import { ceuEmFaixas, laje, sombraDe } from "./pecas.mjs";
 
 const CEU = rampa("#1b3354", "#26415f", "#364f6c", "#4a5b75", "#5f637a", "#756a7c", "#8d7480", "#ab8688", "#c69089", "#dc9f8c");
 const BRASA = rampa("#3f3d52", "#5b5266", "#7b6875", "#a07c80", "#c48f88", "#e2a68f", "#f6c4a0", "#ffdfb8");
@@ -19,7 +21,7 @@ const OURO = rampa("#3a1f1a", "#6b3f24", "#a86c30", "#dea344", "#ffd878", "#fff3
 const VELUDO = rampa("#22081a", "#3f0f28", "#66183a", "#902949", "#b8455c");
 const FOGO = { y: hex("#ffd45a"), w: hex("#fffbe0"), o: hex("#ffae3c"), r: hex("#e2701f") };
 
-const solido = mapa("1-9"), chao = massa(solido, { semente: 29, lado: 1.6, desce: 3, come: 2.5 });
+const solido = mapa("1-9/2"), chao = massa(solido, { semente: 29, lado: 1.6, desce: 3, come: 2.5 });
 
 // ------------------------------------------------------------ 1. o céu
 const ceu = new Tela(W, H).cada((x, y) => {
@@ -185,7 +187,7 @@ const morcego = folhaDeQuadros(4, 4, [0, 0, 11, 8], (i) => {
 });
 const ENXAME = [[0, 0], [15, 7], [-16, 5], [28, -4], [-27, 14], [8, 18]].map(([x, y], i) => [500 + x, 104 + y, +(i * 0.31).toFixed(2)]);
 
-salvarCena("1-9", "Castelo do Rei Recursivo", { ceu, brasas, fumaca, vale, fundo, blocos, chama, mar, morcego }, {
+salvarCena("1-9/2", "Castelo do Rei Recursivo", { ceu, brasas, fumaca, vale, fundo, blocos, chama, mar, morcego }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "imagem", arquivo: "brasas", corre: 4 },
@@ -201,3 +203,37 @@ salvarCena("1-9", "Castelo do Rei Recursivo", { ceu, brasas, fumaca, vale, fundo
   ],
   frente: [{ tipo: "particulas", soma: true, n: 9, semente: 70, area: [0, 0, 480, 360], vx: -14, vy: -22, balanco: [14, 6], tamanho: [1, 2], cores: ["ffb35a", "ffd99a"], pisca: 3, halo: 6, forca: 0.8 }],
 });
+
+// ============================================================ o primeiro andar: o fosso e a ponte levadiça
+{
+  const [ultimo, segundo, torreao, esquerda, direita, primeiro] = pisos("1-9/1"), b = new Tela(W, H), f = fundo, AGUA_Y = 322, t0 = TOCHAS.length, l0 = LUZES.length;
+  f.cada(() => 0); // a mesma tela do andar de cima, limpa: as torres são pintadas nela
+  const nevoeiro = ceuEmFaixas(new Tela(W, H), [...CEU.slice(0, 1), ...NEVOA.slice(1)], { y1: 420, semente: 1201, ruido: 0.12, clarao: [230, 210, 130, 0.3] });
+  // o castelo na névoa, do outro lado do fosso
+  for (const [cx, m, topo, o] of [[70, 22, 96, { longe: 0.62, agulha: 80 }], [34, 14, 150, { longe: 0.6, agulha: 50 }], [116, 13, 142, { longe: 0.58, agulha: 56 }], [260, 30, 60, { longe: 0.6, agulha: 100 }], [216, 15, 130, { longe: 0.52, agulha: 60 }], [306, 15, 122, { longe: 0.5, agulha: 60 }], [446, 24, 80, { longe: 0.6, agulha: 86 }], [414, 13, 150, { longe: 0.55, agulha: 52 }]]) torre(cx, m, topo, AGUA_Y - 16, { passo: 7, janelas: 0.3, s: cx, ...o });
+  alvenaria(f, [0, 226, W, AGUA_Y], (x, y) => y > 238 + (Math.floor(x / 9) % 2) * 6, { semente: 1211, pedra: AZUL, fria: AZUL, base: 0.36, alto: [8, 10], largo: [12, 20], luz: (x, y) => -0.18 * smooth(250, AGUA_Y, y) });
+  // o portão fechado, com a ponte levadiça erguida pelas correntes
+  const portal = vao(222, 262, 27, 28, AGUA_Y); aduelas(f, 222, 262, 27, 28, 8, 11, { semente: 1212, pedra: PEDRA, base: 0.56 }); for (let y = 230; y < AGUA_Y; y++) for (let x = 190; x < 254; x++) if (portal(x, y)) f.px(x, y, (x - 195) % 9 < 2 || (y - 230) % 14 < 2 ? tom(OURO, 0.3) : tom(QUENTE, 0.16 + 0.1 * noise2(x / 9, y / 2, 1213)));
+  for (const x of [190, 254]) cabo(f, x, 240, x + (x < 222 ? 14 : -14), 292, (i) => tom(PEDRA, i % 4 < 2 ? 0.7 : 0.2));
+  // a água parada espelha tudo, em riscos
+  const inteiro = achata(nevoeiro, f), agua = new Tela(W, H); espelho(agua, AGUA_Y, H, (x, y) => inteiro.ler(x, y), NEVOA[1], { semente: 1221, forca: 0.5, treme: 3 }); for (let x = 0; x < W; x++) agua.px(x, AGUA_Y, mix(agua.ler(x, AGUA_Y), NEVOA[6], 0.5));
+  // o que segura o jogador: um torreão inteiro e lajes que sobraram da ponte
+  alvenaria(b, [torreao.x0, torreao.y, torreao.x1, H], () => true, { semente: 1231, pedra: PEDRA, fria: PEDRA, base: 0.5, alto: [9, 12], largo: [14, 22], luz: (x, y) => 0.14 - 0.34 * smooth(torreao.x0 + 16, torreao.x1, x) - 0.12 * smooth(260, H, y) });
+  for (const [y, k] of [[torreao.y, 0.96], [torreao.y + 24, 0.74], [torreao.y + 124, 0.7]]) for (let v = 0; v < 6; v++) for (let x = torreao.x0; x < torreao.x1; x++) b.px(x, y + v, tom(PEDRA, k - [0, 0.1, 0.2, 0.32, 0.6, 0.66][v] - 0.2 * smooth(torreao.x0 + 20, torreao.x1, x)));
+  for (const [x, y] of [[346, 186], [378, 186], [362, 232], [346, 290], [378, 290]]) { for (let v = 0; v < 20; v++) for (let u = -4; u <= 4; u++) if (v > 4 || Math.hypot(u, v - 4) < 4.5) b.px(x + u, y + v, Math.abs(u) === 4 ? PEDRA[1] : u === 0 || v === 11 ? PEDRA[2] : tom(OURO, 0.92 - v * 0.022)); LUZES.push([x, y + 9, 34]); }
+  for (let x = torreao.x0; x < torreao.x1; x++) for (let v = 0; v < 8; v++) if (Math.floor((x - torreao.x0) / 6) % 2) f.px(x, torreao.y + 228 + v, PEDRA[1]);
+  for (const [p, s] of [[ultimo, 1241], [segundo, 1242], [esquerda, 1243], [direita, 1244], [primeiro, 1245]]) { laje(b, f, p, { pedra: PEDRA, semente: s, claro: 0.52, luz: () => 0.05, misulas: p !== primeiro }); sombraDe(f, p, 0.35, 12, CEU[0]); }
+  const viva = fundo; tocha(24, esquerda.y); tocha(218, ultimo.y); tocha(466, direita.y); tocha(140, segundo.y);
+  for (const [x, y, s] of [[60, 240, 1], [204, 60, 2]]) for (let k = 0; k < 5; k++) for (let v = 0; v < 20 + 9 * k; v++) f.px(x + 3 - k * 4 + noise(v / 5, s + k), y + v, tom(PEDRA, 0.2));
+  LUZES.slice(l0).forEach(([x, y, r]) => { iluminar(b, x, y, r * 1.2, hex("#ff8c3a"), 0.5); iluminar(viva, x, y, r * 1.2, hex("#ff8c3a"), 0.4); });
+  salvarCena("1-9/1", "Castelo do Rei Recursivo", { ceu: nevoeiro, vale, fundo: f, agua, blocos: b, chama, morcego, mar }, {
+    atras: [
+      { tipo: "imagem", arquivo: "ceu" }, { tipo: "imagem", arquivo: "fundo" }, { tipo: "imagem", arquivo: "agua" },
+      { tipo: "quadros", arquivo: "morcego", quadros: 4, porSegundo: 11, em: ENXAME.slice(0, 5), voo: { x: -620, y: -70, dura: 15, pausa: 9, balanco: 12 } },
+      { tipo: "imagem", arquivo: "blocos" }, { tipo: "quadros", arquivo: "chama", quadros: 6, porSegundo: 9, em: TOCHAS.slice(t0) },
+      { tipo: "luzes", cor: "ff8c3a", forca: 0.34, treme: 0.28, em: LUZES.slice(l0) },
+      { tipo: "particulas", soma: true, n: 20, semente: 109, area: [0, 100, 480, 220], vx: -9, vy: -10, balanco: [12, 5], tamanho: [1, 2], cores: ["ffb35a", "ff8a3c", "ffd99a"], pisca: 4, halo: 5, forca: 0.8 },
+    ],
+    frente: [{ tipo: "imagem", arquivo: "mar", corre: -9, y: 18 }],
+  });
+}

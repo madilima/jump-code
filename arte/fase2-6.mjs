@@ -2,8 +2,13 @@
 //   node arte/fase2-6.mjs            grava as camadas em src/main/resources/cenario/2-6
 //   node arte/fase2-6.mjs previa.png grava também uma prévia
 
-import { H, TAU, Tela, W, cabo, clamp, degrau, fbm, folhaDeQuadros, hex, iluminar, lerp, mapa, mix, moita, noise, noise2, nuvem, rampa, rand, rgba, rochas, salvarCena, smooth, tom } from "./pincel.mjs";
+import {
+  cabo, clamp, degrau, fbm, folhaDeQuadros, H, hex, iluminar, lerp, mapa, mix, moita, musgo, noise, noise2, nuvem, pisos, rampa, rand, rgba, rochas,
+  salvarCena, smooth, TAU, Tela, tom, W,
+} from "./pincel.mjs";
+import { achata, espelho } from "./encanto.mjs";
 import { cascaDe, galhada, pintaGalhos } from "./mata.mjs";
+import { ceuEmFaixas, cordilheira, disco, prancha, recorte, sombraDe } from "./pecas.mjs";
 
 const CEU = rampa("#b8506e", "#cf5c70", "#e26c72", "#ee7f76", "#f6957e", "#fbac8a", "#fdc49b", "#fedab0", "#fff0cc");
 const NUVEM = rampa("#c25a76", "#d96d7a", "#ec8480", "#f79f8a", "#fcbb9b", "#ffd9b8");
@@ -16,7 +21,7 @@ const ROCHA = rampa("#10091a", "#1c1129", "#2c1b3a", "#40294c", "#5a3c5e", "#7c5
 const FLOR = rampa("#6a2456", "#96356a", "#c04d80", "#e26d96", "#f796b2", "#ffc3d0", "#ffe8e8");
 const CASCA = rampa("#140a16", "#241422", "#3a2130", "#56333f", "#784a50", "#9f6a66");
 
-const solido = mapa("2-6"), SOL = [214, 128];
+const solido = mapa("2-6/2"), SOL = [214, 128];
 
 // ------------------------------------------------------------ 1. o sol enorme, as nuvens e os picos
 const ceu = new Tela(W, H).cada((x, y) => {
@@ -103,7 +108,7 @@ cabo(fundo, 60, 186, 122, 246, TELHA[2], 12);
 const petalas = new Tela(W, H);
 for (let i = 0; i < 60; i++) { const x = rand(i, 871) * W, y = 340 + 20 * rand(i, 872); petalas.px(x, y, tom(FLOR, 0.5 + 0.5 * rand(i, 873))); }
 
-salvarCena("2-6", "Castelo das Lanternas", { ceu, nuvens, picos, nevoa, fundo, blocos, lanterna, petalas }, {
+salvarCena("2-6/2", "Castelo das Lanternas", { ceu, nuvens, picos, nevoa, fundo, blocos, lanterna, petalas }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "imagem", arquivo: "nuvens", corre: -2 },
@@ -120,3 +125,37 @@ salvarCena("2-6", "Castelo das Lanternas", { ceu, nuvens, picos, nevoa, fundo, b
     { tipo: "imagem", arquivo: "petalas" },
   ],
 });
+
+// ============================================================ o primeiro andar: o portal sobre a água
+{
+  const [ultimo, segundo, penhasco, direita, primeiro] = pisos("2-6/1"), f = fundo, b = blocos, MAR = 300, n0 = LUZES.length;
+  f.cada(() => 0); b.cada(() => 0); // as mesmas telas do andar de cima, limpas: telhados e cerejeiras são pintados nelas
+  const tarde = ceuEmFaixas(new Tela(W, H), CEU, { y1: 330, semente: 2001, clarao: [262, 250, 130, 0.3] }); disco(tarde, 262, 232, 44, CEU.slice(5), { semente: 2002, halo: 2.4, forca: 0.5, manchas: 0 });
+  cordilheira(f, recorte(262, 96, 2011, 64), LONGE, { semente: 2012, y1: MAR, nevoa: 0.75, fundo: 80 });
+  for (const [x, a, l] of [[404, 74, 30], [150, 50, 22]]) for (let i = 0; i < 4; i++) { const y = MAR - 10 - (i * a) / 4, m = l * (1 - i * 0.17); for (let v = 0; v < 6; v++) for (let u = -m - (v > 3 ? 3 : 0); u <= m + (v > 3 ? 3 : 0); u++) f.px(x + u, y - a / 4 + v, mix(TELHA[3], LONGE[1], 0.6)); for (let v = 6; v < a / 4; v++) for (let u = -m * 0.7; u <= m * 0.7; u++) f.px(x + u, y - a / 4 + v, mix(LACA[3], LONGE[2], 0.62)); }
+  // o portal vermelho, de pé dentro d'água
+  const px = 262, larg = 66, topo = 158; for (const d of [-1, 1]) for (let y = topo; y < MAR + 16; y++) for (let u = -6; u < 6; u++) f.px(px + d * larg + u - d * (y - topo) * 0.05 * -1, y, tom(LACA, clamp(0.62 - 0.05 * (u + 6) + 0.05 * noise2(u, y / 7, 2021) + (y > MAR - 4 ? -0.3 : 0))));
+  for (let y = topo + 30; y < topo + 40; y++) for (let x = px - larg - 16; x < px + larg + 16; x++) f.px(x, y, tom(LACA, 0.66 - 0.05 * (y - topo - 30)));
+  for (let x = px - larg - 30; x <= px + larg + 30; x++) { const u = (x - px) / (larg + 30), sobe = 9 * u ** 4 + 3 * u * u; for (let v = 0; v < 17; v++) f.px(x, topo - sobe + v, v < 6 ? tom(TELHA, 0.66 - 0.09 * v) : tom(LACA, 0.72 - 0.05 * (v - 6))); }
+  for (let y = topo + 16; y < topo + 31; y++) for (let x = px - 8; x < px + 9; x++) f.px(x, y, Math.abs(x - px) === 8 || y === topo + 16 || y === topo + 30 ? LACA[2] : tom(OURO, 0.62 + 0.1 * ((x + y) % 5 === 0)));
+  // a costa: um penhasco com cerejeiras, a ponte curva e o cais
+  rochas(b, [0, penhasco.y, penhasco.x1, H], (x, y) => x < penhasco.x1 - 1 + 2 * noise(y / 9, 2031), { semente: 2032, pedra: ROCHA, tam: [17, 14], base: 0.5, luz: (x, y) => 0.18 * smooth(70, 106, x) + 0.12 * smooth(200, 182, y) - 0.14 * smooth(240, H, y) }); musgo(b, 0, penhasco.x1, penhasco.y, FLOR.slice(0, 5), { semente: 2033, grosso: 3, fios: 0.05 });
+  cerejeira(26, penhasco.y + 4, -1.3, 46, 9, 2041, 0.62); cerejeira(86, penhasco.y + 4, -1.9, 30, 6, 2042, 0.6); cerejeira(474, 210, -2.3, 60, 10, 2043, 0.55);
+  rochas(f, [430, 190, W, H], (x, y) => x > 452 + 9 * noise(y / 17, 2034), { semente: 2035, pedra: ROCHA, tam: [15, 13], base: 0.4 });
+  const madeiras = [[ultimo, 2051], [segundo, 2052], [direita, 2053], [primeiro, 2054]]; for (const [p, s] of madeiras) { prancha(b, f, p, { madeira: LACA, semente: s, corda: p === primeiro || p === direita ? undefined : OURO.slice(0, 4), ate: p === segundo ? 60 : -1 }); sombraDe(f, p, 0.3, 12, ROCHA[0]); }
+  for (const x of [primeiro.x0 + 10, primeiro.x1 - 16]) for (let y = primeiro.base; y < H; y++) for (let u = 0; u < 6; u++) f.px(x + u, y, tom(LACA, 0.5 - 0.06 * u)); for (const x of [direita.x0 + 8, direita.x1 - 14]) for (let y = direita.base; y < 330; y++) for (let u = 0; u < 5; u++) f.px(x + u, y, tom(LACA, 0.44 - 0.06 * u));
+  cabo(f, penhasco.x1, 130, 196, 176, TELHA[1], 16); cabo(f, 328, 176, 480, 120, TELHA[1], 18); const novas = [[132, 158, 0.2], [168, 172, 0.9], [360, 170, 0.5], [404, 166, 1.2], [446, 146, 0.1]];
+  const tudo = achata(tarde, f), agua = new Tela(W, H); espelho(agua, MAR, H, (x, y) => tudo.ler(x, y), CEU.slice(0, 5), { semente: 2061, forca: 0.62, treme: 3.4 }); for (let x = 0; x < W; x++) agua.px(x, MAR, tom(CEU, 0.95)); for (let i = 0; i < 120; i++) { const x = rand(i, 2062) * W, y = MAR + 3 + rand(i, 2063) * 56, l = 4 + 14 * rand(i, 2064); for (let u = 0; u < l; u++) agua.px(x + u, y, mix(agua.ler(x + u, y) || CEU[4], CEU[8], 0.5)); }
+  // os pés do portal continuam dentro d'água, cada vez mais apagados
+  for (const d of [-1, 1]) for (let y = MAR; y < MAR + 16; y++) for (let u = -6; u < 6; u++) { const x = Math.round(px + d * larg + u + d * (y - topo) * 0.05); agua.px(x, y, mix(tom(LACA, clamp(0.5 - 0.05 * (u + 6))), agua.ler(x, y), 0.25 + (0.75 * (y - MAR)) / 16)); }
+  salvarCena("2-6/1", "Castelo das Lanternas", { ceu: tarde, nuvens, fundo: f, agua, blocos: b, lanterna, petalas }, {
+    atras: [
+      { tipo: "imagem", arquivo: "ceu" }, { tipo: "imagem", arquivo: "nuvens", corre: -2 }, { tipo: "imagem", arquivo: "fundo" }, { tipo: "imagem", arquivo: "agua" },
+      { tipo: "quadros", arquivo: "lanterna", quadros: 8, colunas: 8, porSegundo: 5, em: novas.map(([x, y, a]) => [x - 13, y, a]) }, { tipo: "imagem", arquivo: "blocos" },
+      { tipo: "luzes", cor: "ffb04a", forca: 0.36, treme: 0.14, em: novas.map(([x, y]) => [x, y + 14, 34]) },
+      { tipo: "particulas", n: 26, semente: 156, area: [0, 0, 480, 330], vx: -11, vy: 13, balanco: [16, 5], tamanho: [1, 2], cores: ["f796b2", "ffc3d0", "ffe8e8"] },
+    ],
+    frente: [{ tipo: "particulas", n: 9, semente: 186, area: [0, 0, 480, 360], vx: -18, vy: 20, balanco: [18, 6], tamanho: [2, 2], cores: ["f796b2", "ffc3d0"] }],
+  });
+  void n0;
+}

@@ -115,7 +115,7 @@ public class Jogo extends ApplicationAdapter {
         portalEm = -99;
         jogador = null;
         for (Torre t : mundos) {
-            for (int tela = 0; tela < t.telas(); tela++) if (t.nome(tela, 0).equals(comeco)) comecar(t, tela);
+            for (int fase = 0; fase < t.fases(); fase++) if (t.nome(fase, 0).equals(comeco)) comecar(t, t.primeira(fase));
         }
         if (jogador == null) throw new IllegalArgumentException("Não existe a fase " + comeco);
         observar();
@@ -140,6 +140,8 @@ public class Jogo extends ApplicationAdapter {
         passosAoChegar = passos;
         combate.entrar(t);
         if (companheiro != null) companheiro.entrar(t, novo);
+        for (Cenario c : cenarios) if (c != cenario()) c.soltar();
+        cenario().carregar();
     }
 
     /** As teclas de andar e pular são lidas a cada passo da física; as outras chegam por aqui. */
@@ -295,8 +297,8 @@ public class Jogo extends ApplicationAdapter {
     /** Vê se o cavaleiro chegou a um lugar novo ou achou alguma coisa. */
     private void observar() {
         int tela = jogador.tela(), lado = jogador.lado();
-        if (progresso.visitar(torre.mundo(), tela, lado)) {
-            avisar(lado == 0 ? "Fase " + torre.nome(tela, 0) : "Sala secreta", cenario().nome(tela, lado));
+        if (progresso.visitar(torre, tela, lado)) {
+            avisar(lado == 0 ? "Fase " + torre.nome(torre.fase(tela), 0) : "Sala secreta", cenario().nome(tela, lado));
         }
         if (progresso.recolher(jogador)) {
             avisar("Você achou um pergaminho", "Vale uma dica contra um chefe");
@@ -320,7 +322,7 @@ public class Jogo extends ApplicationAdapter {
         if (antes && travessia >= TRAVESSIA / 2) {
             Torre proxima = mundos.get(torre.mundo());
             entrar(proxima, new Jogador(proxima, jogador));
-            progresso.visitar(proxima.mundo(), 0, 0);
+            progresso.visitar(proxima, 0, 0);
             mapa.apresentar(proxima);
             mapaAberto = true;
             avisar("Fase " + proxima.nome(0, 0), cenario().nome(0, 0));
@@ -375,7 +377,7 @@ public class Jogo extends ApplicationAdapter {
     }
 
     private void desenharJogo() {
-        // A câmera não segue o jogador: troca de tela inteira quando ele muda de tela.
+        // A câmera não segue o jogador: troca de tela inteira quando ele muda de andar ou de fase.
         int tela = jogador.tela(), lado = jogador.lado();
         visao.apply();
         visao.getCamera().position.set((lado + 0.5f) * Torre.LARGURA, (tela + 0.5f) * Torre.ALTURA_TELA, 0);
@@ -383,6 +385,7 @@ public class Jogo extends ApplicationAdapter {
         lote.setProjectionMatrix(visao.getCamera().combined);
         lote.begin();
         cenario().desenharAtras(lote, tela, lado, relogio);
+        cenario().desenharVento(lote, tela, lado, relogio);
         desenharObjetos(torre);
         // A física anda em passos; entre um e outro, tudo é desenhado no meio do caminho.
         float t = (float) (sobra / Jogador.PASSO);
@@ -393,7 +396,7 @@ public class Jogo extends ApplicationAdapter {
         }
         if (companheiro != null) bichos.desenhar(lote, companheiro, t);
         desenharJogador(x, y);
-        criaturas.efeitos(lote, combate, jogador, x, y, t, relogio);
+        criaturas.efeitos(lote, combate, jogador, torre.mundo(), x, y, t, relogio);
         cenario().desenharNaFrente(lote, tela, lado, relogio);
         lote.end();
 
@@ -409,6 +412,7 @@ public class Jogo extends ApplicationAdapter {
     private void desenharNoMapa(Torre t, int tela, int lado) {
         Cenario c = cenarios.get(t.mundo() - 1);
         c.desenharAtras(lote, tela, lado, relogio);
+        c.desenharVento(lote, tela, lado, relogio);
         desenharObjetos(t);
         if (t == torre && companheiro != null) bichos.desenhar(lote, companheiro, 1);
         if (t == torre && jogador.tela() == tela && jogador.lado() == lado) desenharJogador((float) jogador.x, (float) jogador.y);
@@ -546,7 +550,7 @@ public class Jogo extends ApplicationAdapter {
     }
 
     private String placar() {
-        return String.format(Locale.ROOT, "%s  %s  Pulos %d  Quedas %d", torre.nome(jogador.tela(), 0), tempo(),
+        return String.format(Locale.ROOT, "%s  %s  Pulos %d  Quedas %d", torre.nome(torre.fase(jogador.tela()), 0), tempo(),
             jogador.pulos, jogador.quedas);
     }
 

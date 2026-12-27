@@ -1,0 +1,12 @@
+{
+  "nome": "Geleira dos Ossos",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"sol","soma":true,"pulso":[0.6,1,7]},
+    {"tipo":"imagem","arquivo":"blocos"}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":40,"semente":472,"area":[96,0,288,360],"vx":2,"vy":9,"balanco":[8,5],"tamanho":[1,2],"cores":["ffffff","ffe4d4","80d8ff"],"pisca":3,"halo":4,"forca":0.8}
+  ]
+}

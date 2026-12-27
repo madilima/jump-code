@@ -1,0 +1,17 @@
+{
+  "nome": "Telhados do Fliperama",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"taxi","quadros":2,"porSegundo":9,"em":[[490,176,0]],"voo":{"x":-540,"y":10,"dura":16,"pausa":5,"balanco":1}},
+    {"tipo":"quadros","arquivo":"carpa","quadros":8,"colunas":4,"porSegundo":7,"soma":true,"em":[[130,16,0]],"voo":{"x":-44,"y":10,"dura":18,"pausa":0,"balanco":5}},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.42,"treme":0.06,"em":[[18,214,54],[36,170,54],[30,242,43],[72,314,35]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.42,"treme":0.06,"em":[[31,134,26],[180,290,70],[84,122,35]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.42,"treme":0.06,"em":[[302,116,60],[414,206,70],[282,314,26]]},
+    {"tipo":"luzes","cor":"64f07c","forca":0.42,"treme":0.06,"em":[[299,262,72],[216,38,17]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","soma":true,"n":34,"semente":521,"area":[-10,0,500,360],"vx":3,"vy":-8,"balanco":[9,5],"tamanho":[1,2],"cores":["4ee8ec","ff6cc0","a8faf6"],"pisca":2.4,"halo":5,"forca":0.7}
+  ]
+}

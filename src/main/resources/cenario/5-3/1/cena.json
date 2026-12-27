@@ -1,0 +1,17 @@
+{
+  "nome": "Linha do Fim",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"pas","quadros":8,"colunas":4,"porSegundo":10,"em":[[148,80,0]]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"vapor","quadros":6,"porSegundo":8,"em":[[118,250,0],[336,252,0.4]]},
+    {"tipo":"quadros","arquivo":"lodo","quadros":6,"porSegundo":8,"em":[[160,36,0],[318,36,0.4],[334,344,0.2]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.42,"treme":0.06,"em":[[216,158,17],[102,314,26]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.42,"treme":0.06,"em":[[246,50,26],[306,206,26]]},
+    {"tipo":"luzes","cor":"64f07c","forca":0.42,"treme":0.06,"em":[[64,202,50],[416,202,50],[48,40,44],[431,40,44],[48,130,44],[431,130,44],[48,220,44],[431,220,44],[48,310,44],[431,310,44],[162,122,26],[222,242,26]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","soma":true,"n":30,"semente":531,"area":[48,0,384,360],"vx":2,"vy":-9,"balanco":[10,4],"tamanho":[1,2],"cores":["64f07c","b4ffb8","ffbe48"],"pisca":2.2,"halo":5,"forca":0.6}
+  ]
+}

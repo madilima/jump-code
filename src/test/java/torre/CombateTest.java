@@ -21,15 +21,22 @@ class CombateTest {
 
     /** Uma sala só com chão, o jogador numa coluna e inimigos em outras: "g20" é uma gosma na coluna 20, a partir de 0. */
     private void sala(int coluna, String... inimigos) {
+        sala(1, coluna, 1, inimigos);
+    }
+
+    /** Uma sala de um certo mundo, com os inimigos algumas linhas acima do chão. */
+    private void sala(int mundo, int coluna, int altura, String... inimigos) {
         char[] linha = ".".repeat(Torre.COLUNAS).toCharArray();
         linha[coluna] = 'P';
-        for (String i : inimigos) linha[Integer.parseInt(i.substring(1))] = i.charAt(0);
+        char[] noAr = altura == 1 ? linha : ".".repeat(Torre.COLUNAS).toCharArray();
+        for (String i : inimigos) noAr[Integer.parseInt(i.substring(1))] = i.charAt(0);
         List<String> tela = new ArrayList<>();
         for (int i = 0; i < Torre.LINHAS - 2; i++) tela.add(".".repeat(Torre.COLUNAS));
         tela.set(0, "B" + ".".repeat(Torre.COLUNAS - 1));
         tela.add(new String(linha));
         tela.add("#".repeat(Torre.COLUNAS));
-        Torre torre = new Torre(List.of(tela));
+        if (altura > 1) tela.set(Torre.LINHAS - 1 - altura, new String(noAr));
+        Torre torre = new Torre(mundo, List.of(tela));
         jogador = new Jogador(torre);
         combate.entrar(torre);
     }
@@ -61,7 +68,7 @@ class CombateTest {
     @Test
     void asFolhasTemOsQuadrosQueOJogoEspera() throws Exception {
         for (Especie e : Especie.values()) conferir("inimigos/" + e.imagem, e.quadros, Criaturas.CORES);
-        for (Efeito e : Efeito.values()) conferir("efeitos/" + e.imagem, e.quadros, 1);
+        for (Efeito e : Efeito.values()) conferir("efeitos/" + e.imagem, e.quadros, e == Efeito.ORBE ? 3 : 1);
         for (Poder p : Poder.values()) List.of(p.nome, p.efeito).forEach(FonteTest::conferir);
     }
 
@@ -76,12 +83,12 @@ class CombateTest {
     void cadaFaseTemInimigosLongeDosLugaresImportantes() {
         for (Torre torre : MUNDOS) {
             List<Integer> comInimigo = torre.ninhos().stream().map(Torre.Ninho::tela).distinct().sorted().toList();
-            assertEquals(torre.telas(), comInimigo.size(), "o mundo " + torre.mundo() + " tem fases sem inimigos");
+            assertEquals(torre.telas(), comInimigo.size(), "o mundo " + torre.mundo() + " tem andares sem inimigos");
             for (Torre.Ninho n : torre.ninhos()) {
-                double[] z = new Inimigo(torre, n).zona();
-                String onde = n.especie() + " da fase " + torre.nome(n.tela(), 0);
-                assertEquals(n.tela(), (int) (z[1] + 3) / Torre.ALTURA_TELA, onde + " desce para outra fase");
-                assertEquals(n.tela(), (int) (z[3] - 1) / Torre.ALTURA_TELA, onde + " sobe para outra fase");
+                double[] z = new Inimigo(torre, n).perigo();
+                String onde = n.especie() + " da fase " + torre.nome(torre.fase(n.tela()), 0);
+                assertEquals(n.tela(), (int) (z[1] + 3) / Torre.ALTURA_TELA, onde + " desce para outra tela");
+                assertEquals(n.tela(), (int) (z[3] - 1) / Torre.ALTURA_TELA, onde + " sobe para outra tela");
                 for (Torre.Covil c : torre.covis()) assertFalse(alcanca(z, c.x0(), c.x1(), c.y()), onde + " alcança o chefe");
                 for (Torre.Ponto p : new Torre.Ponto[] {torre.inicio(), torre.bandeira(), torre.portal()}) {
                     if (p != null) assertFalse(alcanca(z, p.x() - 30, p.x() + 40, p.y()), onde + " alcança o começo ou o fim do mundo");
@@ -113,7 +120,7 @@ class CombateTest {
                     i.passo(j);
                     double[] c = i.corpo();
                     assertTrue(c[0] >= z[0] && c[1] >= z[1] && c[2] <= z[2] && c[3] <= z[3],
-                        n.especie() + " saiu do lugar na fase " + torre.nome(n.tela(), 0));
+                        n.especie() + " saiu do lugar na fase " + torre.nome(torre.fase(n.tela()), 0));
                 }
             }
         }
@@ -326,5 +333,121 @@ class CombateTest {
         assertTrue(jogador.noChao, "com o escudo não há tranco");
         passar(400, NADA);
         assertEquals(0, combate.escudo());
+    }
+
+    // ---- a partir do mundo 3
+
+    @Test
+    void osInimigosFicamMaisDurosAPartirDoMundo3() {
+        Rigor facil = Rigor.doMundo(2), antes = facil;
+        for (int mundo = 3; mundo <= MUNDOS.size(); mundo++) {
+            Rigor r = Rigor.doMundo(mundo);
+            assertTrue(r.ritmo() > antes.ritmo() && r.tranco() > antes.tranco() && r.vida() >= antes.vida() && r.atira(), "mundo " + mundo);
+            antes = r;
+        }
+        assertTrue(antes.vida() > facil.vida() && !facil.atira());
+
+        double[] longe = new double[2];
+        for (int i = 0; i < 2; i++) {
+            sala(1 + 3 * i, 5, 1, "g20");
+            double x = 0;
+            while (!combate.protegido()) {
+                deFrente(0, 12);
+                x = jogador.x;
+                passar(1, NADA);
+            }
+            while (!jogador.noChao) passar(1, NADA);
+            longe[i] = Math.abs(jogador.x - x);
+        }
+        assertTrue(longe[1] > longe[0] * 1.2, "no mundo 4 o tranco leva mais longe");
+    }
+
+    /** Espera o olho mirar e atirar. */
+    private void esperarOTiro() {
+        boolean mirou = false;
+        for (int i = 0; i < 900 && combate.disparos().isEmpty(); i++) {
+            jogador.x = inimigo(0).x - 90;
+            jogador.olhando = 1;
+            passar(1, NADA);
+            mirou |= inimigo(0).pontaria() > 0;
+        }
+        assertEquals(1, combate.disparos().size(), "o olho não atirou");
+        assertTrue(mirou, "atirou sem mirar antes");
+    }
+
+    @Test
+    void oOlhoAtiraEOTiroEmpurra() {
+        sala(2, 5, 3, "o20");
+        for (int i = 0; i < 900; i++) {
+            jogador.x = inimigo(0).x - 90;
+            passar(1, NADA);
+            assertTrue(combate.disparos().isEmpty(), "no mundo 2 ele ainda não atira");
+        }
+        sala(3, 5, 3, "o20");
+        esperarOTiro();
+        for (int i = 0; i < 60 && !combate.protegido(); i++) passar(1, NADA);
+        assertTrue(combate.protegido() && !jogador.noChao, "o tiro não empurrou ninguém");
+        assertTrue(jogador.vx < 0, "empurra para longe do olho");
+        assertTrue(combate.disparos().isEmpty());
+    }
+
+    @Test
+    void aEspadaMandaOTiroDeVolta() {
+        sala(3, 5, 3, "o20");
+        esperarOTiro();
+        for (int i = 0; i < 180 && !combate.disparos().isEmpty(); i++) {
+            Combate.Disparo tiro = combate.disparos().get(0);
+            if (!tiro.rebatido && tiro.x - jogador.x < 60) combate.golpear(jogador);
+            passar(1, NADA);
+        }
+        assertTrue(inimigo(0).tonta() || !inimigo(0).viva(), "o tiro rebatido não acertou o olho");
+        assertFalse(combate.protegido());
+    }
+
+    @Test
+    void oEscudoSeguraOTiro() {
+        sala(3, 5, 3, "o20");
+        for (int chefe = 0; chefe < 4; chefe++) ganhar(chefe);
+        esperarOTiro();
+        combate.usarPoder(jogador);
+        for (int i = 0; i < 90 && !combate.disparos().isEmpty(); i++) passar(1, NADA);
+        assertTrue(jogador.noChao && !combate.protegido() && combate.disparos().isEmpty());
+    }
+
+    @Test
+    void oPassaroMergulhaEmQuemPassaEmbaixo() {
+        sala(4, 5, 8, "p20");
+        jogador.x = 0;
+        double alto = 0;
+        for (int i = 0; i < 300; i++) {
+            passar(1, NADA);
+            alto = Math.max(alto, inimigo(0).y);
+        }
+        assertEquals(alto, inimigo(0).y, 1e-6, "sem ninguém embaixo, fica no alto");
+        double baixo = alto;
+        for (int i = 0; i < 200; i++) {
+            jogador.x = inimigo(0).x - Jogador.LARGURA / 2.0;
+            passar(1, NADA);
+            baixo = Math.min(baixo, inimigo(0).y);
+        }
+        assertTrue(baixo < alto - 50);
+    }
+
+    @Test
+    void aCentelhaDaAVoltaNoQuadrado() {
+        sala(5, 5, 12, "e20");
+        double[] z = inimigo(0).zona(), visto = {1e9, 1e9, 0, 0};
+        double x = inimigo(0).x, y = inimigo(0).y, maior = 0;
+        for (int i = 0; i < 900; i++) {
+            passar(1, NADA);
+            Inimigo c = inimigo(0);
+            maior = Math.max(maior, i == 0 ? 0 : Math.hypot(c.x - x, c.y - y));
+            x = c.x;
+            y = c.y;
+            visto = new double[] {Math.min(visto[0], c.corpo()[0]), Math.min(visto[1], c.corpo()[1]),
+                Math.max(visto[2], c.corpo()[2]), Math.max(visto[3], c.corpo()[3])};
+        }
+        assertArrayEquals(z, visto, 3, "passa pelos quatro lados");
+        assertTrue(maior < 3, "e nunca pula de um lugar para outro");
     }
 }

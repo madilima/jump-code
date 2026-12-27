@@ -3,9 +3,10 @@
 //   node arte/fase1-2.mjs previa.png grava também uma prévia
 
 import {
-  H, Rng, TAU, Tela, W, alvenaria, aoLongo, casca, cipo, clamp, degrau, fbm, folhaDeQuadros, hera, hex, iluminar, lamina,
-  lerp, luma, mapa, massa, mix, moita, noise, noise2, rampa, rand, rgba, salvarCena, smooth, tom, vao,
+  alvenaria, aoLongo, casca, cipo, clamp, degrau, fbm, folhaDeQuadros, H, hera, hex, iluminar, lamina, lerp, mapa, massa, mix, moita, musgo, noise,
+  noise2, pisos, rampa, rand, relevo, rgba, Rng, salvarCena, smooth, TAU, Tela, tom, vao, W,
 } from "./pincel.mjs";
+import { elos, feixes, laje, prancha, sombraDe, vinheta } from "./pecas.mjs";
 
 const LIMA = rampa("#2f6a3a", "#488043", "#65a645", "#77b755", "#8acb60", "#9cdc6b", "#a9f279", "#b8f993", "#cdfcae");
 const PAREDE = rampa("#010f0b", "#021811", "#042219", "#062c22", "#08362c", "#0a4035", "#0d4b3e", "#125848", "#1a6754", "#267a61");
@@ -15,7 +16,7 @@ const LAJE = rampa("#0b2c1d", "#14452a", "#275f39", "#437a49", "#6a9a5a", "#93b8
 const FOLHA = rampa("#021f19", "#043329", "#074a3a", "#0a6150", "#0f7864", "#189076", "#2fae84", "#62cf93", "#a5eda4");
 const MUSGO = rampa("#0a2c16", "#14451c", "#236326", "#3a8430", "#5ca83c", "#86cb4b", "#b4ea66", "#dcfb95");
 
-const solido = mapa("1-2"), chao = massa(solido, { semente: 21, desce: 3, come: 3 });
+const solido = mapa("1-2/1"), chao = massa(solido, { semente: 21, desce: 3, come: 3 });
 
 // ------------------------------------------------------------ 1. a mata do lado de fora
 // Troncos chapados, um atrás do outro: quanto mais perto, mais escuros.
@@ -194,7 +195,7 @@ const raios = new Tela(W, H).cada((x, y) => {
 });
 
 const poeira = (n, semente) => ({ tipo: "particulas", soma: true, n, semente, area: [10, 20, 460, 330], vx: 2, vy: -5, balanco: [14, 6], tamanho: [1, 2], cores: ["c8ff8a", "8df06a", "e8ffc0"], pisca: 6, halo: 6, forca: 0.8 });
-salvarCena("1-2", "Estufa Abandonada", { fundo, raios, blocos, vasos, frente }, {
+salvarCena("1-2/1", "Estufa Abandonada", { fundo, raios, blocos, vasos, frente }, {
   atras: [
     { tipo: "imagem", arquivo: "fundo" },
     { tipo: "imagem", arquivo: "raios", soma: true, pulso: [0.55, 1, 11] },
@@ -209,3 +210,43 @@ salvarCena("1-2", "Estufa Abandonada", { fundo, raios, blocos, vasos, frente }, 
     { tipo: "particulas", n: 5, semente: 50, area: [0, -10, 480, 380], vx: -6, vy: 13, balanco: [16, 3], tamanho: [2, 2], cores: ["5ca83c", "86cb4b", "3a8430"] },
   ],
 });
+
+// ============================================================ o segundo andar: a cúpula de vidro
+{
+  const P = pisos("1-2/2"), f = new Tela(W, H), b = new Tela(W, H), perto = new Tela(W, H), meia = (y) => 74 + 206 * Math.sqrt(clamp((y + 26) / 386)), ANEIS = [34, 104, 188, 286];
+  // a cúpula: gomos de ferro que se abrem do alto, com a mata do outro lado do vidro
+  const gomo = (x, y) => (x + 0.5 - 240) / meia(y), anel = (u, y) => y + 26 * u * u;
+  f.cada((x, y) => {
+    const u = gomo(x, y), v = anel(u, y);
+    if (Math.abs(u) > 1) return PAREDE[1];
+    const g = (u + 1) * 5, i = Math.floor(g), j = ANEIS.findIndex((a) => v < a), d = Math.min(g - i, i + 1 - g) * (meia(y) / 5), e = Math.min(...ANEIS.map((a) => Math.abs(v - a)));
+    if (d < 1.9 || e < 2.2) return tom(PAREDE, 0.3 + (d < 0.7 || (e < 0.8 && v < y + 40) ? 0.4 : 0.12) - 0.2 * Math.abs(u));
+    const q = rand(i, j, 501), quebra = q < 0.2 && noise2(x / 7, y / 7, 502 + i) > -0.15, suja = 0.14 * noise2(x / 12, y / 16, 503) + 0.16 * (rand(i, j, 504) - 0.5);
+    const risco = Math.abs(((x + y * 0.6 + 40 * q) % 46) - 6) < 3 && q > 0.45 ? 0.16 : 0, c = mata(x, y);
+    return quebra ? c : mix(c, tom(LIMA, clamp(0.3 + suja + risco)), 0.52);
+  });
+  const parede = (x, y) => Math.abs(gomo(x, y)) > 1;
+  alvenaria(f, [0, 0, W, H], (x, y) => Math.abs(gomo(x, y)) > 1.02, { semente: 511, pedra: PAREDE, fria: PAREDE, base: 0.42, alto: [8, 11], largo: [14, 22], luz: (x, y) => 0.24 * smooth(1.3, 1.02, Math.abs(gomo(x, y))) - 0.14 * smooth(240, H, y) });
+  hera(f, [0, 0, W, H], (x, y) => (parede(x, y) ? 0.1 : -0.42) + 0.5 * noise2(x / 34, y / 44, 512) + 0.3 * smooth(60, 0, y), FOLHA, { semente: 513, base: 0.36, tufo: [2.4, 5] });
+  // a árvore atravessa o vidro e sai pelo alto
+  const tronco = (pontos, s, escuro = 0) => casca(f, [0, 0, W, H], aoLongo(pontos), LENHO, { semente: s, claro: (u) => redondo(u) - escuro, luz: (x, y) => 0.08 * smooth(330, 200, x) - 0.1 * smooth(270, H, y) });
+  tronco([[318, 150, 22], [350, 96, 16], [398, 66, 11], [452, 58, 6]], 521); tronco([[306, 190, 20], [262, 120, 14], [214, 96, 9], [186, 60, 6]], 522); tronco([[372, H + 10, 74], [336, 280, 58], [312, 190, 46], [318, 96, 34], [292, 30, 26], [300, -14, 22]], 523);
+  tronco([[330, 268, 24], [276, 262, 15], [232, 286, 9], [210, 300, 5]], 524, 0.04);
+  for (const [x, y, rx, ry, s] of [[300, 12, 74, 26, 531], [404, 54, 40, 18, 532], [452, 60, 30, 20, 533], [206, 70, 26, 14, 534], [356, 8, 60, 20, 535]]) moita(pinta(f, FOLHA, -0.06), x, y, rx, ry, { n: Math.round(rx * 1.1), semente: s, tufo: [5, 9] });
+  // canteiros pendurados e duas lajes presas na parede
+  P.forEach((p, i) => {
+    const pedra = p.x0 < 60;
+    if (pedra) laje(b, f, p, { pedra: LAJE, semente: 541 + i, claro: 0.42 }); else prancha(b, f, p, { madeira: LENHO.slice(1), semente: 541 + i, corda: LAJE.slice(0, 5), luz: 0.12 });
+    sombraDe(f, p, 0.4); musgo(b, p.x0, p.x1, p.y, MUSGO, { semente: 551 + i, grosso: 2.6, fios: 0.2 });
+    for (let k = 0; k < 7; k++) { const s = 560 + i * 9 + k; lamina(pinta(f, FOLHA, 0.06), p.x0 + 4 + (k / 6) * (p.x1 - p.x0 - 8), p.y + 1, -1.57 + 1.1 * (rand(s, 1) - 0.5), 12 + 15 * rand(s, 2), 3.4, 1.5 * (rand(s, 3) - 0.5), 0.36); }
+    for (const x of [p.x0 + 3, p.x1 - 5]) cipo(b, x, p.base - 1, 12 + 20 * rand(i, x), MUSGO, i + x, 0.5);
+  });
+  for (const [x, y] of [[452, 128], [420, 220], [70, 236]]) { elos(f, x, 0, y, PAREDE.slice(3)); relevo(f, [x - 13, y, x + 14, y + 16], (X, Y) => (Math.abs(X - x) < 12 - (Y - y) * 0.4 ? 0.5 - (Y - y) * 0.02 : undefined), LAJE); for (let k = 0; k < 9; k++) lamina(pinta(f, FOLHA, 0.1), x - 8 + k * 2, y + 2, -1.57 + (k - 4) * 0.28, 15 + 6 * rand(k, x), 3, (k - 4) * 0.35, 0.4); }
+  for (const [x, y, rx, ry, s] of [[0, 352, 60, 30, 571], [474, 346, 54, 36, 572], [-4, 14, 34, 30, 573]]) moita(pinta(perto, BREU, 0.1), x, y, rx, ry, { n: 40, semente: s, tufo: [6, 10] });
+  for (let k = 0; k < 16; k++) lamina(pinta(perto, BREU, 0.2), [30, 452][k % 2] + 26 * (rand(k, 574) - 0.5), 346, -1.57 + 1.3 * (rand(k, 575) - 0.5), 24 + 26 * rand(k, 576), 4.6, 1.6 * (rand(k, 577) - 0.5), 0.3);
+  vinheta(f, PAREDE[0], 0.5, [230, 150]);
+  salvarCena("1-2/2", "Estufa Abandonada", { fundo: f, raios: feixes([250, -90], [[-0.62, 0.1, 0.8], [-0.36, 0.07, 1], [-0.1, 0.08, 0.7], [0.2, 0.09, 0.9], [0.5, 0.07, 0.8]], hex("#d8ffb0"), { alcance: 520, forca: 0.2, semente: 581 }), blocos: b, frente: perto }, {
+    atras: [{ tipo: "imagem", arquivo: "fundo" }, { tipo: "imagem", arquivo: "raios", soma: true, pulso: [0.5, 1, 12] }, { tipo: "imagem", arquivo: "blocos" }, poeira(26, 100)],
+    frente: [{ tipo: "imagem", arquivo: "frente" }, poeira(8, 130), { tipo: "particulas", n: 7, semente: 150, area: [0, -10, 480, 380], vx: -6, vy: 13, balanco: [16, 3], tamanho: [2, 2], cores: ["5ca83c", "86cb4b", "3a8430"] }],
+  });
+}

@@ -157,7 +157,7 @@ export function pinheiro(pinta, x, y, alto, larg, s, { lado = -1, neve = 0 } = {
  * Parede de pedras irregulares em fileiras. dentro(x, y) diz onde há parede; luz(x, y) soma ao tom.
  * Algumas pedras usam a rampa fria, para a parede não ficar de uma cor só.
  */
-export function alvenaria(t, [x0, y0, x1, y1], dentro, { semente, pedra, fria, base = 0.52, alto = [7, 11], largo = [10, 21], junta = 0.1, luz = () => 0 }) {
+export function alvenaria(t, [x0, y0, x1, y1], dentro, { semente, pedra, fria = pedra, base = 0.52, alto = [7, 11], largo = [10, 21], junta = 0.1, luz = () => 0 }) {
   const R = new Rng(semente);
   for (let y = y0; y < y1; ) {
     const h = R.int(...alto);
@@ -356,10 +356,30 @@ export function desenho(t, linhas, cores, x, y, espelho = false) {
 
 // ---------------------------------------------------------------- a tela do jogo
 
-/** O mapa da tela n, como "1-3" ou "1-2-direita": a função devolvida diz se o pixel (x, y) da imagem cai num bloco sólido. */
-export function mapa(n) {
-  const linhas = readFileSync(join(RECURSOS, `mapas/${n}.txt`), "utf8").split("\n").filter((l) => l.trim());
-  return (x, y) => linhas[Math.floor(clamp(y, 0, H - 1) / BLOCO)][Math.floor(clamp(x, 0, W - 1) / BLOCO)] === "#";
+/** As 30 linhas do mapa de um andar, como "1-3/2", o segundo da fase 1-3, contando de baixo, ou "1-2-direita/1". */
+export function linhasDoMapa(andar) {
+  const [n, k] = andar.split("/"), linhas = readFileSync(join(RECURSOS, `mapas/${n}.txt`), "utf8").split("\n").filter((l) => l.trim());
+  return linhas.slice(linhas.length - 30 * k, linhas.length - 30 * (k - 1));
+}
+
+/** O mapa de um andar: a função devolvida diz se o pixel (x, y) da imagem cai num bloco sólido, de pedra (#) ou de gelo (=). */
+export function mapa(andar, blocos = "#=") {
+  const linhas = linhasDoMapa(andar);
+  return (x, y) => blocos.includes(linhas[Math.floor(clamp(y, 0, H - 1) / BLOCO)][Math.floor(clamp(x, 0, W - 1) / BLOCO)]);
+}
+
+/** As plataformas de um andar, em pixels: { x0, x1, y, base }, do alto para baixo. base é onde o bloco acaba embaixo. */
+export function pisos(andar) {
+  const linhas = linhasDoMapa(andar), cheio = (c, l) => l >= 0 && l < 30 && c >= 0 && c < 40 && "#=".includes(linhas[l][c]), lista = [];
+  for (let l = 1; l < 30; l++) for (let c = 0; c < 40; c++) {
+    if (!cheio(c, l) || cheio(c, l - 1)) continue;
+    const c0 = c;
+    let base = l;
+    while (cheio(c + 1, l) && !cheio(c + 1, l - 1)) c++;
+    while (cheio(c0, base)) base++;
+    lista.push({ x0: c0 * BLOCO, x1: (c + 1) * BLOCO, y: l * BLOCO, base: base * BLOCO });
+  }
+  return lista;
 }
 
 /**
@@ -488,19 +508,30 @@ const halo = () => new Tela(128, 128).cada((x, y) => {
 });
 
 /**
- * Grava as imagens da tela n, o nome do lugar e a lista de camadas que o jogo lê (ver Pintura.java). Uma sala secreta
- * leva também uma pista, que o mapa mostra enquanto ninguém a encontra. Com um nome de arquivo na linha de comando,
- * grava uma prévia com as imagens paradas, uma sobre a outra.
+ * Grava as imagens de um andar, como "1-3/2", o nome do lugar e a lista de camadas que o jogo lê (ver Pintura.java). Uma
+ * sala secreta leva também uma pista, que o mapa mostra enquanto ninguém a encontra. Com um nome de arquivo na linha de
+ * comando, como previa.png, grava também uma prévia parada de cada andar: previa-1.png, previa-2.png...
  */
-export function salvarCena(n, nome, imagens, { pista, atras, frente }) {
-  const pasta = join(RECURSOS, `cenario/${n}`), lista = (camadas) => camadas.map((c) => `    ${JSON.stringify(c)}`).join(",\n");
+export function salvarCena(andar, nome, imagens, { pista, atras, frente }) {
+  const pasta = join(RECURSOS, `cenario/${andar}`), lista = (camadas) => camadas.map((c) => `    ${JSON.stringify(c)}`).join(",\n");
   for (const [arquivo, t] of Object.entries(imagens)) t.salvar(join(pasta, `${arquivo}.png`));
-  halo().salvar(join(pasta, "../halo.png"));
+  halo().salvar(join(RECURSOS, "cenario/halo.png"));
   writeFileSync(join(pasta, "cena.json"), `{\n  "nome": ${JSON.stringify(nome)},\n${pista ? `  "pista": ${JSON.stringify(pista)},\n` : ""}  "atras": [\n${lista(atras)}\n  ],\n  "frente": [\n${lista(frente)}\n  ]\n}\n`);
   if (!process.argv[2]) return;
   const previa = new Tela(W, H);
-  for (const c of [...atras, ...frente]) if (c.tipo === "imagem" && !c.soma) previa.colar(imagens[c.arquivo], c.x ?? 0, c.y ?? 0);
-  previa.salvar(process.argv[2]);
+  for (const c of [...atras, ...frente]) {
+    const t = imagens[c.arquivo], colunas = c.colunas ?? c.quadros ?? 1;
+    if (t) for (const [x, y] of c.em ?? [[c.x ?? 0, c.y ?? 0]]) sobrepor(previa, t, x, y, t.w / colunas, t.h / Math.ceil((c.quadros ?? 1) / colunas), c.soma);
+  }
+  previa.salvar(process.argv[2].replace(/\.png$/, `-${andar.split("/")[1]}.png`));
+}
+
+/** Cobre t com o primeiro quadro de uma imagem, respeitando a transparência, ou soma a luz dela. */
+function sobrepor(t, imagem, x0, y0, l, a, soma) {
+  for (let y = 0; y < a; y++) for (let x = 0; x < l; x++) {
+    const c = imagem.ler(x, y), f = (c >>> 24) / 255, X = Math.round(x0) + x, Y = Math.round(y0) + y, d = t.ler(X, Y) || 0xff000000;
+    if (f > 0) t.px(X, Y, soma ? rgb(Math.min(255, red(d) + red(c) * f), Math.min(255, green(d) + green(c) * f), Math.min(255, blue(d) + blue(c) * f)) : mix(d, (c | 0xff000000) >>> 0, f));
+  }
 }
 
 /** Uma cor com transparência. */

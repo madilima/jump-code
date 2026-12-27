@@ -1,0 +1,17 @@
+{
+  "nome": "Pôr do Sol Vetorial",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"risco","quadros":1,"porSegundo":1,"em":[[-70,90,0],[80,50,5]],"voo":{"x":620,"y":-174,"dura":1.6,"pausa":9,"balanco":0}},
+    {"tipo":"quadros","arquivo":"chao","quadros":6,"colunas":2,"porSegundo":10,"em":[[0,252,0]]},
+    {"tipo":"quadros","arquivo":"traseira","quadros":2,"porSegundo":10,"em":[[180,296,0]],"voo":{"x":60,"y":-6,"dura":7,"pausa":0,"balanco":1}},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.42,"treme":0.06,"em":[[186,74,26],[198,242,26]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.42,"treme":0.06,"em":[[294,62,26],[300,182,17]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.42,"treme":0.06,"em":[[90,134,26],[90,314,26]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","soma":true,"n":30,"semente":571,"area":[-10,0,500,360],"vx":3,"vy":-7,"balanco":[9,5],"tamanho":[1,2],"cores":["ff6cc0","ffbe48","a8faf6"],"pisca":2.4,"halo":5,"forca":0.7}
+  ]
+}

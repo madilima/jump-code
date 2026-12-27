@@ -1,0 +1,17 @@
+{
+  "nome": "Rio de Dados",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"acesa","soma":true,"pulso":[0,0.9,2.4]},
+    {"tipo":"quadros","arquivo":"numeros","quadros":4,"porSegundo":6,"soma":true,"em":[[26,90,0],[120,90,4],[160,90,7],[240,90,2],[330,90,5.4],[410,90,8.6]],"voo":{"x":0,"y":290,"dura":10,"pausa":0,"balanco":0}},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.42,"treme":0.06,"em":[[462,158,40],[384,278,17]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.42,"treme":0.06,"em":[[40,170,60],[130,170,60],[220,170,60],[282,314,26]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.42,"treme":0.06,"em":[[114,86,26]]},
+    {"tipo":"luzes","cor":"64f07c","forca":0.42,"treme":0.06,"em":[[228,74,17]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","soma":true,"n":34,"semente":562,"area":[0,0,440,360],"vx":2,"vy":-9,"balanco":[8,5],"tamanho":[1,2],"cores":["4ee8ec","ff6cc0","a8faf6"],"pisca":2.2,"halo":5,"forca":0.7}
+  ]
+}

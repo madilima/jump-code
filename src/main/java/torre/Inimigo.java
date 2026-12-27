@@ -4,11 +4,14 @@ package torre;
 final class Inimigo {
     private static final int TONTO = 24, CONGELADO = 300, VOLTA = 1500; // em passos
     private static final int FOLGA = 2; // pixels do cavaleiro que podem raspar numa criatura sem problema
+    private static final int MIRA = 40, RECARGA = 130, MERGULHO = 84; // em passos
+    /** Até onde vai o tiro de um olho, em pixels. */
+    static final int ALCANCE_DO_TIRO = 150;
 
     final Especie especie;
     final Torre.Ninho ninho;
     private final Torre torre;
-    private final double ritmo; // tudo fica um pouco mais rápido a cada mundo
+    private final Rigor rigor;
     private double x0, x1, y0, y1; // até onde vai a origem do desenho: os pés de quem anda, o meio de quem voa
 
     double x, y, antesX, antesY; // antes: no passo anterior, para o desenho não andar aos trancos
@@ -18,20 +21,23 @@ final class Inimigo {
     private double tempo; // em segundos: move as asas, os pulos e o voo
     private int volta; // quantas vezes a animação já se repetiu
     private int vida, tonto, gelo, sumido;
+    private int mira, recarga; // de quem atira: quantos passos faltam para o tiro sair, e para poder mirar de novo
+    private int mergulho; // do pássaro: quantos passos faltam para ele voltar ao alto
 
     Inimigo(Torre torre, Torre.Ninho ninho) {
         this.torre = torre;
         this.ninho = ninho;
         especie = ninho.especie();
-        ritmo = 1 + 0.1 * (torre.mundo() - 1);
+        rigor = Rigor.doMundo(torre.mundo());
         if (especie.anda) medirPlataforma();
         else medirCeu();
         nascer();
     }
 
     private void nascer() {
-        vida = especie.vida;
-        tonto = gelo = sumido = 0;
+        vida = especie.vida + rigor.vida();
+        tonto = gelo = sumido = mira = mergulho = 0;
+        recarga = RECARGA / 2;
         recuo = impulso = 0;
         // Cada uma começa num ponto diferente da animação, para não andarem juntas.
         volta = 0;
@@ -53,8 +59,12 @@ final class Inimigo {
         double alcance = especie == Especie.COBRA ? 96 : 66;
         x0 = Math.max(a * Torre.BLOCO + lado, meio - alcance);
         x1 = Math.min((b + 1) * Torre.BLOCO - lado, meio + alcance);
-        if (x0 > x1) throw new IllegalArgumentException(torre.nome(ninho.tela(), 0) + ": a plataforma é estreita demais para " + especie);
+        if (x0 > x1) throw new IllegalArgumentException(fase() + ": a plataforma é estreita demais para " + especie);
         y0 = y1 = linha * Torre.BLOCO;
+    }
+
+    private String fase() {
+        return torre.nome(torre.fase(ninho.tela()), 0);
     }
 
     private boolean pisa(int coluna, int linha) {
@@ -65,13 +75,15 @@ final class Inimigo {
     private void medirCeu() {
         x0 = x1 = (ninho.coluna() + 0.5) * Torre.BLOCO;
         y0 = y1 = (ninho.linha() + 0.5) * Torre.BLOCO;
-        if (!cabe()) throw new IllegalArgumentException(torre.nome(ninho.tela(), 0) + ": não há espaço para " + especie + " em volta do ninho");
+        if (!cabe()) throw new IllegalArgumentException(fase() + ": não há espaço para " + especie + " em volta do ninho");
         int[] alcance = switch (especie) { // para os lados, para cima e para baixo
             case MORCEGO -> new int[] {84, 14};
             case FANTASMA -> new int[] {66, 40};
             case OLHO -> new int[] {54, 36};
             case CAVEIRA -> new int[] {78, 30};
             case AGUAVIVA -> new int[] {10, 48};
+            case PASSARO -> new int[] {90, 34};
+            case CENTELHA -> new int[] {46, 46};
             default -> new int[] {40, 30};
         };
         boolean deLadoAntes = especie != Especie.AGUAVIVA;
@@ -93,7 +105,7 @@ final class Inimigo {
         }
     }
 
-    /** Se tudo o que ela alcança está livre e dentro da fase. O fantasma atravessa as paredes. */
+    /** Se tudo o que ela alcança está livre e dentro da tela. O fantasma atravessa as paredes. */
     private boolean cabe() {
         double[] z = zona();
         double chao = ninho.tela() * Torre.ALTURA_TELA;
@@ -105,6 +117,18 @@ final class Inimigo {
     double[] zona() {
         int[] e = especie.espaco();
         return new double[] {x0 + e[0], y0 + e[1], x1 + e[2], y1 + e[3]};
+    }
+
+    /** Todo lugar em que ela pode acertar alguém: onde o corpo chega e, se ela atira, até onde vai o tiro. */
+    double[] perigo() {
+        double[] z = zona();
+        if (!atira()) return z;
+        double longe = ALCANCE_DO_TIRO + Combate.Disparo.RAIO;
+        return new double[] {Math.max(0, x0 - longe), z[1], Math.min(Torre.LARGURA, x1 + longe), z[3]};
+    }
+
+    private boolean atira() {
+        return especie == Especie.OLHO && rigor.atira();
     }
 
     // ---- o que ela faz
@@ -126,12 +150,40 @@ final class Inimigo {
         impulso *= 0.8;
         if (tonto > 0) {
             tonto--;
+            mira = 0;
         } else {
-            tempo += Jogador.PASSO * ritmo;
-            mover(j, naTela);
+            tempo += Jogador.PASSO * rigor.ritmo();
+            if (!mirar(j, naTela)) mover(j, naTela);
         }
         x = Math.max(x0, Math.min(x1, base + recuo));
         y = Math.max(y0, Math.min(y1, altura));
+    }
+
+    /** Quem atira para e encara o cavaleiro antes de cada tiro. Devolve se está fazendo isso. */
+    private boolean mirar(Jogador j, boolean naTela) {
+        if (!atira()) return false;
+        if (mira > 0) {
+            mira--;
+            return true;
+        }
+        if (recarga > 0) recarga--;
+        double longe = j.x + Jogador.LARGURA / 2.0 - x;
+        boolean naFrente = naTela && y > j.y && y < j.y + Jogador.ALTURA && Math.abs(longe) > 30 && Math.abs(longe) < ALCANCE_DO_TIRO;
+        if (recarga > 0 || !naFrente) return false;
+        olhando = longe < 0 ? -1 : 1;
+        mira = MIRA;
+        recarga = (int) (RECARGA / rigor.ritmo());
+        return true;
+    }
+
+    /** Se o tiro sai neste passo, para o lado em que ela olha. */
+    boolean disparou() {
+        return mira == 1 && gelo == 0 && tonto == 0;
+    }
+
+    /** Quanto falta para o tiro sair, de 0, quando começa a mirar, a 1. */
+    double pontaria() {
+        return mira == 0 ? 0 : 1 - (double) mira / MIRA;
     }
 
     private void mover(Jogador j, boolean naTela) {
@@ -155,14 +207,14 @@ final class Inimigo {
                 boolean caca = noChaoDela && Math.abs(acima) < 14;
                 if (caca && Math.abs(longe) > 10) olhando = longe < 0 ? -1 : 1;
                 else if (!caca && semEspaco(1)) olhando = -olhando;
-                base += olhando * ritmo * (caca ? 1 : 0.45);
+                base += olhando * rigor.ritmo() * (caca ? 1 : 0.45);
                 if (caca) tempo += Jogador.PASSO;
             }
             case MORCEGO -> voar(meio + ax * Math.sin(tempo * 1.3), meioY + ay * Math.sin(tempo * 2.9));
             case FANTASMA -> {
                 boolean persegue = naTela && Math.abs(longe) < 150 && Math.abs(acima) < 120;
                 double dx = persegue ? longe : meio - base, dy = (persegue ? j.y + Jogador.ALTURA / 2.0 : meioY) - altura;
-                double d = Math.hypot(dx, dy), v = Math.min(d, 0.42 * ritmo);
+                double d = Math.hypot(dx, dy), v = Math.min(d, 0.42 * rigor.ritmo());
                 if (d > 1) voar(base + dx / d * v, altura + dy / d * v);
             }
             case OLHO -> {
@@ -172,6 +224,19 @@ final class Inimigo {
             case CAVEIRA -> voar(meio + ax * Math.sin(tempo * 1.05), meioY + ay * Math.sin(tempo * 3.3));
             case AGUAVIVA -> voar(meio + ax * Math.sin(tempo * 0.5), meioY + ay * Math.sin(tempo * 1.1));
             case BOITATA -> voar(meio + ax * Math.cos(tempo * 1.9), meioY + ay * Math.sin(tempo * 1.9));
+            case PASSARO -> {
+                // Passeia no alto e mergulha quando o cavaleiro passa embaixo.
+                if (mergulho > 0) mergulho--;
+                else if (naTela && Math.abs(longe) < 50 && acima < 0) mergulho = MERGULHO;
+                voar(meio + ax * Math.sin(tempo * 0.9), y1 - 2 * ay * Math.sin(Math.PI * mergulho / MERGULHO));
+            }
+            case CENTELHA -> {
+                // Dá a volta no quadrado que ela guarda, sempre na mesma velocidade.
+                double lados = 4 * (ax + ay), onde = tempo * 62 % Math.max(1, lados);
+                double x = Math.min(onde, 2 * ax) - Math.max(0, Math.min(onde - 2 * ax - 2 * ay, 2 * ax));
+                double y = Math.max(0, Math.min(onde - 2 * ax, 2 * ay)) - Math.max(0, onde - 4 * ax - 2 * ay);
+                voar(x0 + x, y0 + y);
+            }
         }
         base = Math.max(x0, Math.min(x1, base));
         altura = Math.max(y0, Math.min(y1, altura));
@@ -245,5 +310,6 @@ final class Inimigo {
 
     void congelar() {
         gelo = CONGELADO;
+        mira = 0;
     }
 }

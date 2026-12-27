@@ -14,7 +14,7 @@ const PEDRA = rampa("#04120f", "#08201b", "#0e3029", "#17463a", "#245f4d", "#377
 const TERRA = rampa("#020705", "#05100b", "#0a1c12", "#122e1a", "#1d4726", "#2c6833");
 const OURO = rampa("#4a3410", "#8a6418", "#cc9a2c", "#f4cc50", "#fff0a0");
 
-const solido = mapa("3-2-direita"), LUZ = 214;
+const solido = mapa("3-2-direita/1"), LUZ = 214;
 
 // ------------------------------------------------------------ 1. a água, com a luz que desce em feixes
 const feixe = (x, y) => { const u = x - LUZ - (y - 20) * 0.16; let k = 0; for (const [c, l, f] of [[-96, 15, 0.5], [-40, 26, 0.9], [22, 18, 0.7], [78, 30, 0.8], [140, 14, 0.4]]) k = Math.max(k, f * smooth(l * (0.7 + y / 420), l * 0.3, Math.abs(u - c * (0.5 + y / 380)))); return k * smooth(330, 60, y); };
@@ -55,7 +55,7 @@ iluminar(blocos, LUZ + 10, 40, 330, hex("#5cee92"), 0.3, { base: 0.08 });
 const bolhas = folhaDeQuadros(1, 1, [0, 0, 9, 9], () => { const t = new Tela(9, 9); for (let a = 0; a < TAU; a += 0.1) t.px(4.5 + 3.6 * Math.cos(a), 4.5 + 3.6 * Math.sin(a), rgba(AGUA[8], 0.8)); t.px(3, 3, AGUA[8]); t.px(4, 2, AGUA[8]); return t; });
 const veu = new Tela(W, H).cada((x, y) => rgba(AGUA[4], 0.14 + 0.1 * degrau(feixe(x, y), 6, x, y)));
 
-salvarCena("3-2-direita", "Fundo do Lago", { agua: fundoDaAgua, fundo, blocos, plantas, bolhas, alma: assombracao(AGUA.slice(3), 1761), veu }, {
+salvarCena("3-2-direita/1", "Fundo do Lago", { agua: fundoDaAgua, fundo, blocos, plantas, bolhas, alma: assombracao(AGUA.slice(3), 1761), veu }, {
   pista: "Desça até a água, embaixo do aqueduto, e procure uma porta à direita",
   atras: [
     { tipo: "imagem", arquivo: "agua" },

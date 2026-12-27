@@ -15,7 +15,7 @@ const PRATA = rampa("#23283c", "#434c64", "#6d7890", "#a0abba", "#d3dbdf", "#fff
 const CORVO = rampa("#06050c", "#0f0d1a", "#1b182c", "#2d2944", "#474264", "#6f6a90", "#a09cc0");
 const JOIAS = [["#5a0f24", "#c42a42", "#ff8f8a"], ["#0f3a5a", "#2a86c4", "#a8e6ff"], ["#134a2c", "#2ea866", "#b4ffc4"], ["#3c1660", "#8a46c8", "#e6bcff"]].map((c) => c.map(hex));
 
-const solido = mapa("2-8-direita"), SOL = [214, 40];
+const solido = mapa("2-8-direita/1"), SOL = [214, 40];
 
 // ------------------------------------------------------------ 1. a boca do ninho, aberta para o fim da tarde
 const ceu = new Tela(W, H).cada((x, y) => {
@@ -99,7 +99,7 @@ const rei = folhaDeQuadros(8, 8, [0, 0, 36, 40], (i) => {
 const brilho = folhaDeQuadros(8, 8, [0, 0, 11, 11], (i) => { const t = new Tela(11, 11), l = [0, 1, 2, 4, 5, 3, 1, 0][i]; for (let k = -l; k <= l; k++) { t.px(5 + k, 5, PRATA[Math.abs(k) > 2 ? 4 : 5]); t.px(5, 5 + k, PRATA[Math.abs(k) > 2 ? 4 : 5]); } return t; });
 const BRILHOS = [[40, 296], [100, 300], [148, 268], [196, 290], [300, 288], [330, 270], [390, 262], [430, 292], [62, 262], [352, 240], [186, 306], [276, 306]].map(([x, y], i) => [x - 5, y - 5, i * 1.37]);
 
-salvarCena("2-8-direita", "Ninho dos Corvos", { ceu, fora, parede, fundo, blocos, rei, brilho }, {
+salvarCena("2-8-direita/1", "Ninho dos Corvos", { ceu, fora, parede, fundo, blocos, rei, brilho }, {
   pista: "Na colina, um galho sai da tela. O que brilha acaba lá.",
   atras: [
     { tipo: "imagem", arquivo: "ceu" },

@@ -15,7 +15,7 @@ const OURO = rampa("#33200f", "#66421a", "#a4742a", "#dcae48", "#fbe08c");
 const OSSO = rampa("#3e3c4c", "#6c6a74", "#a09e9c", "#cecbbc", "#f2efdc");
 const HERA = rampa("#0a1a1e", "#132c30", "#204644", "#346458", "#548870", "#88b492");
 
-const solido = mapa("2-5-direita"), TOCHAS = [[78, 214], [226, 176], [340, 190], [452, 222]], LUZ = [226, 44];
+const solido = mapa("2-5-direita/1"), TOCHAS = [[78, 214], [226, 176], [340, 190], [452, 222]], LUZ = [226, 44];
 
 // ------------------------------------------------------------ 1. a parede do fundo, com nichos e uma claraboia
 const fundo = new Tela(W, H), nichos = [[104, 226, 34, 62, 312], [226, 226, 0, 0, 0], [350, 236, 34, 62, 312]].filter(([, , m]) => m), abobada = (x) => 66 - 40 * Math.sqrt(Math.max(0, 1 - (((x + 10) % 122) / 61 - 1) ** 2));
@@ -94,7 +94,7 @@ const fantasma = folhaDeQuadros(8, 8, [0, 0, 40, 46], (i) => {
 });
 fundo.cada((x, y, c) => (casca(x, y) ? undefined : mix(c, PEDRA[0], 0.12)));
 
-salvarCena("2-5-direita", "Cripta Esquecida", { fundo, luar, blocos, tocha, fantasma, nevoa }, {
+salvarCena("2-5-direita/1", "Cripta Esquecida", { fundo, luar, blocos, tocha, fantasma, nevoa }, {
   pista: "No cemitério, a porta de grades está só encostada. Desça.",
   atras: [
     { tipo: "imagem", arquivo: "fundo" },

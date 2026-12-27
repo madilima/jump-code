@@ -1,0 +1,18 @@
+{
+  "nome": "Rio de Dados",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"carregando","quadros":12,"colunas":6,"porSegundo":9,"em":[[274,46,0]]},
+    {"tipo":"quadros","arquivo":"numeros","quadros":4,"porSegundo":6,"soma":true,"em":[[31.165649524889886,-110,0],[72.95691771712154,-110,1.7],[126.10950463823974,-110,3.4],[182.53464228939265,-110,5.1],[250.93798926658928,-110,6.8],[291.5056788381189,-110,8.5],[358.47159977350384,-110,10.2],[414.70932264253497,-110,11.9],[468.0128111084923,-110,13.6]],"voo":{"x":0,"y":480,"dura":11,"pausa":0,"balanco":0}},
+    {"tipo":"quadros","arquivo":"rio","quadros":6,"colunas":2,"porSegundo":9,"em":[[0,306,0]]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.42,"treme":0.06,"em":[[150,74,26],[252,266,35]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.42,"treme":0.06,"em":[[330,50,26],[144,206,35]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.42,"treme":0.06,"em":[[318,170,26]]},
+    {"tipo":"luzes","cor":"64f07c","forca":0.42,"treme":0.06,"em":[[432,122,35],[108,314,35]]}
+  ],
+  "frente": [
+    {"tipo":"quadros","arquivo":"vento","quadros":4,"colunas":2,"porSegundo":10,"em":[[0,0,0]]}
+  ]
+}

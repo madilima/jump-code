@@ -111,6 +111,20 @@ class JogadorTest {
     }
 
     @Test
+    void naQuinaDeUmBlocoEncostadoNaParedeFicaDePe() {
+        // Entre a parede e o bloco falta espaço para escorregar: ele não pode ficar tremendo entre cair e pousar.
+        Jogador j = caindo(1, 0, 200, new int[] {1, 10}, new int[] {2, 10});
+        while (!j.noChao) j.passo(NADA);
+        assertEquals(11 * Torre.BLOCO, j.y);
+        for (int i = 0; i < 60; i++) {
+            j.passo(NADA);
+            assertTrue(j.noChao);
+        }
+        for (int i = 0; i < 20; i++) j.passo(PULO);
+        assertEquals(20, j.carga, "dali também dá para pular");
+    }
+
+    @Test
     void andandoPelaBeiradaCaiQuandoOMeioDoCorpoFicaSemApoio() {
         Jogador j = ateParar(caindo(1, 20 * Torre.BLOCO, 300, new int[][] {{20, 15}, {21, 15}}));
         double beirada = 22 * Torre.BLOCO;
@@ -163,5 +177,67 @@ class JogadorTest {
         for (int i = 0; i < 100; i++) andando.passo(DIREITA);
         assertEquals(Torre.LARGURA - Jogador.LARGURA, andando.x);
         assertEquals(0, andando.quiques);
+    }
+
+    // ---- gelo e vento
+
+    /** Um salão com o chão deste material e, no resto, este símbolo. */
+    private static Jogador emSalao(char chao, char ar) {
+        List<String> tela = new ArrayList<>();
+        for (int i = 0; i < Torre.LINHAS - 2; i++) tela.add(String.valueOf(ar).repeat(Torre.COLUNAS));
+        tela.set(0, "B" + ".".repeat(Torre.COLUNAS - 1));
+        tela.add(String.valueOf(ar).repeat(10) + "P" + String.valueOf(ar).repeat(Torre.COLUNAS - 11));
+        tela.add(String.valueOf(chao).repeat(Torre.COLUNAS));
+        return new Jogador(new Torre(List.of(tela)));
+    }
+
+    @Test
+    void noGeloEleDemoraParaPegarEParaPerderVelocidade() {
+        Jogador gelo = emSalao('=', '.'), pedra = emSalao('#', '.');
+        for (int i = 0; i < 30; i++) {
+            gelo.passo(DIREITA);
+            pedra.passo(DIREITA);
+        }
+        assertTrue(gelo.x < pedra.x && gelo.x > 10 * Torre.BLOCO);
+        double solto = gelo.x;
+        pedra.passo(NADA);
+        assertTrue(pedra.parado());
+        gelo.passo(NADA);
+        assertFalse(gelo.parado(), "ele ainda escorrega");
+        for (int i = 0; i < 120 && !gelo.parado(); i++) gelo.passo(NADA);
+        assertTrue(gelo.parado() && gelo.x > solto + 8, "e para sozinho mais adiante");
+    }
+
+    @Test
+    void quemPousaNoGeloEscorregaMasPodeCarregarUmPulo() {
+        Jogador j = emSalao('=', '.');
+        for (int i = 0; i < 20; i++) j.passo(PULO);
+        j.passo(DIREITA);
+        while (!j.noChao) j.passo(NADA);
+        double pousou = j.x;
+        assertTrue(j.vx > 0);
+        for (int i = 0; i < 10; i++) j.passo(PULO);
+        assertEquals(10, j.carga);
+        assertTrue(j.x > pousou);
+    }
+
+    @Test
+    void oVentoSoEmpurraQuemEstaNoAr() {
+        Jogador vento = emSalao('#', '>'), calmo = emSalao('#', '.');
+        double x = vento.x;
+        for (int i = 0; i < 60; i++) vento.passo(NADA);
+        assertEquals(x, vento.x, "de pé, o vento não o leva");
+        for (int i = 0; i < 20; i++) {
+            vento.passo(PULO);
+            calmo.passo(PULO);
+        }
+        do {
+            vento.passo(NADA);
+            calmo.passo(NADA);
+            assertTrue(vento.vx <= Jogador.VENTO_MAX + 5);
+        } while (!vento.noChao);
+        assertEquals(x, calmo.x);
+        assertTrue(vento.x > x + 20);
+        assertTrue(vento.parado(), "e ele para ao pousar");
     }
 }

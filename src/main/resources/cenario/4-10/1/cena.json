@@ -1,0 +1,14 @@
+{
+  "nome": "Olho da Nevasca",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"giro","quadros":12,"colunas":6,"porSegundo":8,"em":[[256,48,0]]},
+    {"tipo":"quadros","arquivo":"volta","quadros":12,"colunas":6,"porSegundo":7,"em":[[38,182,0]]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"}
+  ],
+  "frente": [
+    {"tipo":"quadros","arquivo":"vento","quadros":4,"colunas":2,"porSegundo":12,"em":[[0,0,0]]},
+    {"tipo":"particulas","n":50,"semente":4101,"area":[-20,-10,520,380],"vx":40,"vy":12,"balanco":[10,5],"tamanho":[1,2],"cores":["ffffff","d6e8f6","aecae6"]}
+  ]
+}

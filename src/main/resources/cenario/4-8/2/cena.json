@@ -1,0 +1,13 @@
+{
+  "nome": "Pico do Teleférico",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"longe","quadros":4,"colunas":2,"porSegundo":8,"em":[[0,0,0]]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"}
+  ],
+  "frente": [
+    {"tipo":"quadros","arquivo":"vento","quadros":4,"colunas":2,"porSegundo":13,"em":[[0,0,0]]},
+    {"tipo":"particulas","n":60,"semente":482,"area":[-20,-10,520,380],"vx":60,"vy":20,"balanco":[10,5],"tamanho":[1,2],"cores":["ffffff","d6e8f6","aecae6"]}
+  ]
+}

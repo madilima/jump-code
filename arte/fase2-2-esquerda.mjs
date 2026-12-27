@@ -15,7 +15,7 @@ const MUSGO = rampa("#0c1c18", "#143028", "#204a38", "#346a48", "#54905a", "#86b
 const LUME = rampa("#7a3418", "#c46a24", "#f2a43c", "#ffd46c", "#fff3bc", "#fffdf2");
 const CAPAS = [rampa("#3a1018", "#6e1e28", "#a83a38", "#d8705a"), rampa("#10243e", "#1e4468", "#346e96", "#6aa6c4"), rampa("#12301e", "#22563a", "#3c8258", "#7ab886"), rampa("#3a2408", "#6e4a14", "#a87a28", "#deb45a"), rampa("#2a1440", "#4a2a6a", "#74509a", "#a888c8")];
 
-const solido = mapa("2-2-esquerda"), VELA = [186, 268], JANELA = [392, 78];
+const solido = mapa("2-2-esquerda/1"), VELA = [186, 268], JANELA = [392, 78];
 
 // ------------------------------------------------------------ 1. a madeira por dentro, com os nós e uma janela para a mata
 const NOS = [[300, 60, 30], [196, 96, 20], [330, 214, 24], [30, 60, 22]];
@@ -102,7 +102,7 @@ const coruja = folhaDeQuadros(8, 8, [0, 0, 30, 36], (i) => {
 });
 const chama = folhaDeQuadros(4, 4, [0, 0, 9, 12], (i) => { const t = new Tela(9, 12), o = [0, 1, 0, -1][i]; for (let v = 0; v < 10; v++) { const l = 2.6 * Math.sin((Math.PI * (v + 1.4)) / 12) + 0.4; for (let u = -Math.round(l); u <= l; u++) t.px(4 + u + (v > 5 ? o * (v - 5) * 0.3 : 0), 11 - v, tom(LUME, 0.98 - 0.07 * v - 0.12 * Math.abs(u))); } return t; });
 
-salvarCena("2-2-esquerda", "Oco da Árvore", { fundo, raios, blocos, coruja, chama }, {
+salvarCena("2-2-esquerda/1", "Oco da Árvore", { fundo, raios, blocos, coruja, chama }, {
   pista: "No bosque, a árvore mais velha é oca. Quem mora lá lê muito.",
   atras: [
     { tipo: "imagem", arquivo: "fundo" },

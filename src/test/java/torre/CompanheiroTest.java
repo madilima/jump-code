@@ -178,11 +178,11 @@ class CompanheiroTest {
             sorte = new Random(n);
             torre = MUNDOS.get(n % MUNDOS.size());
             j = new Jogador(torre);
-            int fase = n / MUNDOS.size() % torre.telas();
-            j.x = torre.chao(fase).x();
-            j.y = torre.chao(fase).y();
+            int tela = n / MUNDOS.size() % torre.telas();
+            j.x = torre.chao(tela).x();
+            j.y = torre.chao(tela).y();
             c = new Companheiro(n % 2 == 0 ? Bicho.BIT : Bicho.BYTE, torre, j);
-            onde = "partida " + n + ", a partir da fase " + torre.nome(fase, 0);
+            onde = "partida " + n + ", a partir da fase " + torre.nome(torre.fase(tela), 0);
         }
 
         void jogar() {

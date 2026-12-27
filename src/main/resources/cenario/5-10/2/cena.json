@@ -1,0 +1,17 @@
+{
+  "nome": "O Núcleo",
+  "atras": [
+    {"tipo":"imagem","arquivo":"sala"},
+    {"tipo":"luzes","cor":"2450e4","forca":0.5,"treme":0.3,"em":[[208,104,170]]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.42,"treme":0.06,"em":[[114,266,26]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.42,"treme":0.06,"em":[[190,206,54],[280,206,54],[370,206,54]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.42,"treme":0.06,"em":[[270,314,26]]},
+    {"tipo":"imagem","arquivo":"raio","soma":true,"pulso":[0.7,1,6]}
+  ],
+  "frente": [
+    {"tipo":"quadros","arquivo":"vento","quadros":4,"colunas":2,"porSegundo":9,"em":[[0,0,0]]},
+    {"tipo":"particulas","n":40,"semente":5102,"area":[-10,-10,500,380],"vx":-6,"vy":-5,"balanco":[10,6],"tamanho":[1,2],"cores":["ffecc0","ffd4a0","b0ccff"],"pisca":2.4,"halo":5,"forca":0.8}
+  ]
+}

@@ -19,24 +19,23 @@ import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
 /**
- * Cada tela é uma pintura, e quem segura o jogador é o mapa. Se um dos dois mudar sozinho, aparecem paredes
+ * Cada fase é uma pintura, e quem segura o jogador é o mapa. Se um dos dois mudar sozinho, aparecem paredes
  * invisíveis ou blocos que não seguram ninguém: estes testes comparam os dois em todo lugar que o jogador alcança.
- * Telas sem pintura ficam de fora, porque o jogo as desenha a partir do próprio mapa.
  */
 class CenarioPintadoTest {
     private static final List<Torre> MUNDOS = Torre.carregar();
 
-    /** O nome de cada tela de um mundo, incluindo as salas secretas. */
-    private static List<String> telas(Torre torre) {
-        List<String> nomes = new ArrayList<>();
+    /** A pasta da pintura de cada andar de um mundo e de cada sala secreta. */
+    private static List<String> lugares(Torre torre) {
+        List<String> lugares = new ArrayList<>();
         for (int tela = 0; tela < torre.telas(); tela++) {
-            for (int lado = -1; lado <= 1; lado++) if (torre.existe(tela, lado)) nomes.add(torre.nome(tela, lado));
+            for (int lado = -1; lado <= 1; lado++) if (torre.existe(tela, lado)) lugares.add(torre.pintura(tela, lado));
         }
-        return nomes;
+        return lugares;
     }
 
-    private static List<String> telas() {
-        return MUNDOS.stream().flatMap(t -> telas(t).stream()).toList();
+    private static List<String> lugares() {
+        return MUNDOS.stream().flatMap(t -> lugares(t).stream()).toList();
     }
 
     @Test
@@ -49,13 +48,13 @@ class CenarioPintadoTest {
 
     private static void comparar(Torre torre, List<String> erros) throws IOException {
         Map<String, BufferedImage> pinturas = new HashMap<>();
-        for (String tela : telas(torre)) {
-            URL imagem = recurso(tela, "blocos.png");
-            if (imagem == null) continue;
+        for (String lugar : lugares(torre)) {
+            URL imagem = recurso(lugar, "blocos.png");
+            assertNotNull(imagem, "falta pintar " + lugar + ": veja a seção A arte do README");
             BufferedImage pintura = ImageIO.read(imagem);
             assertEquals(Torre.LARGURA, pintura.getWidth(), imagem.toString());
             assertEquals(Torre.ALTURA_TELA, pintura.getHeight(), imagem.toString());
-            pinturas.put(tela, pintura);
+            pinturas.put(lugar, pintura);
         }
 
         Set<List<Integer>> visto = new HashSet<>();
@@ -66,15 +65,14 @@ class CenarioPintadoTest {
             int coluna = lugar.get(0), linha = lugar.get(1);
             int lado = Math.floorDiv(coluna, Torre.COLUNAS), tela = Math.floorDiv(linha, Torre.LINHAS);
             if (!torre.existe(tela, Math.abs(lado) > 1 ? 9 : lado) || !visto.add(lugar)) continue;
-            String nome = torre.nome(tela, lado);
             int daEsquerda = coluna - lado * Torre.COLUNAS, doTopo = Torre.LINHAS - 1 - linha % Torre.LINHAS;
             boolean solido = torre.solido(coluna, linha);
-            if (pinturas.containsKey(nome)) {
-                double cheio = pintado(pinturas.get(nome), daEsquerda, doTopo);
-                String onde = nome + ".txt, linha " + (doTopo + 1) + ", coluna " + (daEsquerda + 1) + ": ";
-                if (solido && cheio < 0.7) erros.add(onde + "segura o jogador no mapa, mas está quase sem pintura");
-                if (!solido && cheio > 0.35) erros.add(onde + "é vazio no mapa, mas está pintado como se fosse sólido");
-            }
+            double cheio = pintado(pinturas.get(torre.pintura(tela, lado)), daEsquerda, doTopo);
+            int acima = torre.primeira(torre.fase(tela) + 1) - 1 - tela; // andares da fase por cima deste
+            String onde = torre.nome(torre.fase(tela), lado) + ".txt, linha " + (acima * Torre.LINHAS + doTopo + 1) + ", coluna "
+                + (daEsquerda + 1) + ": ";
+            if (solido && cheio < 0.7) erros.add(onde + "segura o jogador no mapa, mas está quase sem pintura");
+            if (!solido && cheio > 0.35) erros.add(onde + "é vazio no mapa, mas está pintado como se fosse sólido");
             if (solido) continue;
             fila.add(List.of(coluna + 1, linha));
             fila.add(List.of(coluna - 1, linha));
@@ -85,14 +83,13 @@ class CenarioPintadoTest {
 
     @Test
     void asCenasPedemImagensQueExistem() throws IOException {
-        for (String tela : telas()) {
-            JsonValue cena = cena(tela);
-            if (cena == null) continue;
+        for (String lugar : lugares()) {
+            JsonValue cena = cena(lugar);
             for (String parte : List.of("atras", "frente")) {
                 for (JsonValue camada : cena.get(parte)) {
                     if (!camada.has("arquivo")) continue;
-                    String nome = camada.getString("arquivo") + ".png", onde = tela + "/" + nome;
-                    URL imagem = recurso(tela, nome);
+                    String nome = camada.getString("arquivo") + ".png", onde = lugar + "/" + nome;
+                    URL imagem = recurso(lugar, nome);
                     assertNotNull(imagem, "cena.json pede uma imagem que não existe: " + onde);
                     if (!camada.getString("tipo").equals("quadros")) continue;
                     BufferedImage folha = ImageIO.read(imagem);
@@ -107,29 +104,26 @@ class CenarioPintadoTest {
 
     @Test
     void asSalasSecretasTemUmaPistaParaOMapa() throws IOException {
-        for (String tela : telas()) {
-            JsonValue cena = cena(tela);
-            if (cena == null) continue;
-            assertFalse(cena.getString("nome").isBlank(), tela);
+        for (String lugar : lugares()) {
+            JsonValue cena = cena(lugar);
+            assertFalse(cena.getString("nome").isBlank(), lugar);
             FonteTest.conferir(cena.getString("nome"));
-            if (!tela.endsWith("-esquerda") && !tela.endsWith("-direita")) continue;
+            if (!lugar.contains("-esquerda") && !lugar.contains("-direita")) continue;
             String pista = cena.getString("pista", "");
-            assertFalse(pista.isBlank(), tela + "/cena.json: falta a pista");
-            assertTrue(Letras.quebrar(pista, MapaDaTorre.COLUNAS_DA_PISTA).size() <= 5, tela + ": pista comprida demais");
+            assertFalse(pista.isBlank(), lugar + "/cena.json: falta a pista");
+            assertTrue(Letras.quebrar(pista, MapaDaTorre.COLUNAS_DA_PISTA).size() <= 5, lugar + ": pista comprida demais");
             FonteTest.conferir(pista);
         }
     }
 
-    private static JsonValue cena(String tela) throws IOException {
-        URL cena = recurso(tela, "cena.json");
-        if (cena == null) return null;
-        try (InputStream arquivo = cena.openStream()) {
+    private static JsonValue cena(String lugar) throws IOException {
+        try (InputStream arquivo = recurso(lugar, "cena.json").openStream()) {
             return new JsonReader().parse(arquivo);
         }
     }
 
-    private static URL recurso(String tela, String nome) {
-        return CenarioPintadoTest.class.getResource("/cenario/" + tela + "/" + nome);
+    private static URL recurso(String lugar, String nome) {
+        return CenarioPintadoTest.class.getResource("/cenario/" + lugar + "/" + nome);
     }
 
     /** Quanto da célula tem pintura opaca, de 0 a 1. */

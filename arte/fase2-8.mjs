@@ -2,8 +2,12 @@
 //   node arte/fase2-8.mjs            grava as camadas em src/main/resources/cenario/2-8
 //   node arte/fase2-8.mjs previa.png grava também uma prévia
 
-import { H, Tela, W, clamp, degrau, desenho, fbm, folhaDeQuadros, hex, iluminar, lerp, mix, noise, noise2, poligono, rampa, rand, salvarCena, smooth, tom } from "./pincel.mjs";
+import {
+  clamp, degrau, desenho, fbm, folhaDeQuadros, H, hex, iluminar, lerp, mix, noise, noise2, nuvem, pisos, poligono, rampa, rand, salvarCena, smooth,
+  Tela, tom, W,
+} from "./pincel.mjs";
 import { cascaDe, fileira, galhada, mato, ninho, pintaGalhos, poda } from "./mata.mjs";
+import { ceuEmFaixas, disco } from "./pecas.mjs";
 
 const CEU = rampa("#8a3a12", "#a94a14", "#c65d17", "#dd741c", "#ee8b24", "#f8a432", "#fdbd48", "#ffd467", "#ffe794");
 const CASCA = rampa("#070508", "#100a0c", "#1b1111", "#2a1915", "#40251b", "#5f3922", "#8a572d", "#c08440");
@@ -74,7 +78,7 @@ const pousado = folhaDeQuadros(8, 8, [0, 0, 12, 10], (i) => { const t = new Tela
 const frente = new Tela(W, H);
 mato(frente, 0, W, () => H + 2, 28, () => hex("#0c0608"), { semente: 1061, falha: 0.2, tufo: 21 });
 
-salvarCena("2-8", "Colina dos Corvos", { ceu, mata, fundo, blocos, corvo, pousado, frente }, {
+salvarCena("2-8/1", "Colina dos Corvos", { ceu, mata, fundo, blocos, corvo, pousado, frente }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "luzes", cor: "ffb03a", forca: 0.4, treme: 0.03, em: [[...SOL, 150]] },
@@ -90,3 +94,29 @@ salvarCena("2-8", "Colina dos Corvos", { ceu, mata, fundo, blocos, corvo, pousad
     { tipo: "imagem", arquivo: "frente" },
   ],
 });
+
+// ============================================================ o segundo andar: os ninhos mais altos
+{
+  const P = pisos("2-8/2"), [alto, direita, meio, esquerda, baixo] = P, f = new Tela(W, H), b = new Tela(W, H), frente2 = new Tela(W, H), sol = [196, 168, 104];
+  const brasa = ceuEmFaixas(new Tela(W, H), CEU, { y1: 460, semente: 2201, ruido: 0.08, clarao: [sol[0], sol[1], 170, 0.6] }); disco(brasa, sol[0], sol[1], sol[2], CEU.slice(5), { semente: 2202, halo: 1.6, forca: 0.5, manchas: 0.1 });
+  for (const [cx, y, l, a, s] of [[90, 210, 240, 16, 2203], [330, 178, 260, 14, 2204], [220, 250, 300, 18, 2205], [420, 96, 180, 12, 2206]]) nuvem((X, Y, k, q) => { if (q > 0.1) brasa.px(X, Y, mix(brasa.ler(X, Y) || CEU[5], tom(CEU, 0.18 + 0.4 * k), 0.6)); }, cx, y, l, a, { n: 15, semente: s });
+  const vapor = (k) => (u, v, x, y) => mix(tom(CEU, k), CEU[7], degrau(0.3 * Math.exp(-Math.hypot(x - sol[0], y - sol[1]) / 120), 7, x, y));
+  fileira(f, vapor(0.24), { semente: 2211, n: 9, base: 410, raio: [6, 12], comp: [80, 120], nivel: 5 });
+  const velha = (g, s, lado) => pintaGalhos(f, g, cascaDe(CASCA, { semente: s, lado, base: 0.2, forca: 0.3 }));
+  velha(galhada(402, 400, -1.62, 120, 27, { semente: 2221, nivel: 6, torto: 0.45 }), 2222, -1); velha(galhada(60, 420, -1.4, 110, 20, { semente: 2223, nivel: 6, torto: 0.5 }), 2224, 1);
+  // um galho grosso até embaixo de cada ninho
+  for (const [pts, s] of [[[[392, 250, 13], [368, 140, 10], [348, 70, 7]], 2231], [[[402, 220, 13], [428, 150, 9], [438, 110, 6]], 2232], [[[394, 290, 12], [350, 236, 9], [302, 208, 7]], 2233], [[[62, 360, 12], [84, 310, 9], [112, 280, 7]], 2234], [[[396, 350, 12], [330, 340, 9], [262, 316, 7]], 2235]]) velha(pts.slice(1).map(([x1, y1, r1], i) => [...pts[i], x1, y1, r1]), s, -1);
+  P.forEach((p, i) => { ninho(b, [p.x0, p.y, p.x1, p.base], GRAVETO, 2241 + i); });
+  for (const [x, y, n] of [[p1(alto), alto.y, 2], [p1(meio), meio.y, 3], [p1(esquerda), esquerda.y, 2]]) for (let i = 0; i < n; i++) for (let v = -5; v <= 4; v++) for (let u = -4; u <= 4; u++) if ((u / 4) ** 2 + (v / (v < 0 ? 5.4 : 4)) ** 2 < 1) f.px(x + i * 8 + u, y - 3 + v, tom(CEU, clamp(0.9 - 0.06 * (u + 4) - 0.03 * (v + 5))));
+  function p1(p) { return (p.x0 + p.x1) / 2 - 8; }
+  for (const [x, y, e] of [[direita.x0 + 40, direita.y, true], [baixo.x0 + 6, baixo.y, false], [120, 252, false]]) desenho(f, ["..kk.......", ".kkkk......", "gkokkk.....", "..kkkkkk...", "..kkkkkkkk.", "...kkkkkkkk", "....kkk..kk", "....g.g...."], { k: CORVO[1], o: CEU[7], g: CORVO[3] }, x, y - 8, e);
+  for (const [x, a, c, s] of [[-14, 0.2, 80, 2251], [496, 2.9, 70, 2252]]) pintaGalhos(frente2, galhada(x, x < 0 ? 26 : 330, a, c, 9, { semente: s, nivel: 5 }), () => CASCA[0]);
+  salvarCena("2-8/2", "Colina dos Corvos", { ceu: brasa, fundo: f, blocos: b, corvo, frente: frente2 }, {
+    atras: [
+      { tipo: "imagem", arquivo: "ceu" }, { tipo: "quadros", arquivo: "corvo", quadros: 6, colunas: 6, porSegundo: 8, em: [[-30, 210, 3], [-52, 224, 3.4], [-44, 194, 3.9], [-74, 206, 4.3], [-90, 230, 4.9]], voo: { x: 580, y: -120, dura: 12, pausa: 6, balanco: 10 } },
+      { tipo: "imagem", arquivo: "fundo" }, { tipo: "imagem", arquivo: "blocos" },
+      { tipo: "particulas", n: 16, semente: 158, area: [0, 0, 480, 360], vx: 12, vy: 14, balanco: [18, 6], tamanho: [1, 2], cores: ["341d14", "ee8b24", "744726"] },
+    ],
+    frente: [{ tipo: "imagem", arquivo: "frente" }],
+  });
+}

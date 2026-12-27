@@ -1,0 +1,12 @@
+{
+  "nome": "Caverna do Mamute",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"raio","soma":true,"pulso":[0.5,1,7]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":40,"semente":421,"area":[60,0,360,360],"vx":1,"vy":7,"balanco":[8,5],"tamanho":[1,1],"cores":["ffffff","bfeaff","5cc0e8"],"pisca":3,"halo":4,"forca":0.8}
+  ]
+}

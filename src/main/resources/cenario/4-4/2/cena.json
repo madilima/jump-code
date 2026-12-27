@@ -1,0 +1,12 @@
+{
+  "nome": "Pinheiral Calado",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"coruja","quadros":8,"porSegundo":2,"em":[[424,181,0]]},
+    {"tipo":"imagem","arquivo":"blocos"}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":70,"semente":432,"area":[-20,-10,520,380],"vx":-6,"vy":14,"balanco":[10,5],"tamanho":[1,2],"cores":["ffffff","d6e8f6","aecae6"]}
+  ]
+}

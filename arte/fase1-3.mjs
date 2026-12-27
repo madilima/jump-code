@@ -3,16 +3,17 @@
 //   node arte/fase1-3.mjs previa.png grava também uma prévia
 
 import {
-  H, Rng, TAU, Tela, W, alvenaria, cabo, clamp, curva, degrau, fbm, folhaDeQuadros, hex, iluminar, lerp, mapa, massa, mix,
-  noise, noise2, ogiva, poligono, rampa, rand, rgba, salvarCena, smooth, tom,
+  alvenaria, cabo, clamp, curva, degrau, desenho, fbm, folhaDeQuadros, H, hex, iluminar, lerp, mapa, massa, noise, noise2, ogiva, pisos, poligono,
+  rampa, rand, relevo, rgba, Rng, salvarCena, smooth, TAU, Tela, tom, W,
 } from "./pincel.mjs";
+import { elos, feixes, laje, sombraDe, vinheta } from "./pecas.mjs";
 
 const CEU = rampa("#a85f20", "#bd6f26", "#cf812c", "#dd9033", "#e89d38", "#f2a83e", "#f8b244", "#fcbd4c", "#ffc95c", "#ffd878");
 const TIJOLO = rampa("#0b0503", "#150b07", "#20140d", "#2d1d13", "#3d2819", "#523620", "#6b4626", "#87592c", "#a66f36", "#c78c48");
 const FERRO = rampa("#050201", "#0c0604", "#170d08", "#26180f", "#3a2617", "#573a20", "#80562b", "#b57c3a", "#ecb158", "#ffdf9a");
 const CERA = rampa("#7a5a34", "#b48c52", "#dcbc7c", "#f4dfa8", "#fff6d6");
 
-const solido = mapa("1-3"), chao = massa(solido, { semente: 22, lado: 0, desce: 0, come: 0 });
+const solido = mapa("1-3/2"), chao = massa(solido, { semente: 22, lado: 0, desce: 0, come: 0 });
 
 // ------------------------------------------------------------ 1. o céu e a cidade ao longe
 const ceu = new Tela(W, H).cada((x, y) => {
@@ -262,7 +263,7 @@ const raios = new Tela(W, H).cada((x, y) => {
 });
 
 const cinza = (n, semente) => ({ tipo: "particulas", soma: true, n, semente, area: [0, 30, 480, 320], vx: -3, vy: -7, balanco: [10, 5], tamanho: [1, 2], cores: ["ffc65a", "ff9c3a", "ffe6a8"], pisca: 5, halo: 5, forca: 0.75 });
-salvarCena("1-3", "Catedral do Dragão", { ceu, nuvens, dragao, fundo, raios, blocos, chama }, {
+salvarCena("1-3/2", "Catedral do Dragão", { ceu, nuvens, dragao, fundo, raios, blocos, chama }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "imagem", arquivo: "nuvens", corre: -3 },
@@ -276,3 +277,32 @@ salvarCena("1-3", "Catedral do Dragão", { ceu, nuvens, dragao, fundo, raios, bl
   ],
   frente: [cinza(8, 40)],
 });
+
+// ============================================================ o primeiro andar: a cripta embaixo da catedral
+{
+  const P = pisos("1-3/1").filter((p) => p.x0 >= 48 && p.x1 <= 432), dentro = mapa("1-3/1"), f = new Tela(W, H), b = new Tela(W, H), v0 = VELAS.length, c0 = CLAROES.length;
+  const NICHOS = [[110, 128, 38, 58, 330], [240, 112, 46, 72, 330], [370, 128, 38, 58, 330]], ogivas = NICHOS.map(([cx, cy, m, a, y1]) => ogiva(cx, cy, m, a, y1)), nicho = (x, y) => ogivas.findIndex((o) => o(x, y));
+  alvenaria(f, [0, 0, W, H], (x, y) => nicho(x, y) < 0, { semente: 601, pedra: TIJOLO, fria: TIJOLO, base: 0.36, alto: [9, 11], largo: [15, 24], luz: (x, y) => 0.16 * Math.exp(-(((x - 246) / 130) ** 2) - (y / 190) ** 2) - 0.2 * smooth(230, H, y) });
+  // o fundo dos nichos: parede escura, ossos nas prateleiras e um túmulo com a estátua deitada
+  f.cada((x, y, c) => { const i = nicho(x, y); if (i < 0) return c; const [cx, cy, m] = NICHOS[i], u = (x - cx) / m, est = i !== 1 && y > 132 && y < 262 ? (y - 132) % 32 : 99; return tom(TIJOLO, clamp(0.09 + 0.08 * (1 - Math.abs(u)) + 0.05 * noise2(x / 5, y / 7, 602) + (est < 3 ? [0.28, 0.2, 0.08][est] : 0) - (u < -0.72 ? 0.05 : 0))); });
+  for (const i of [0, 2]) for (let j = 0; j < 4; j++) for (let k = 0; k < 7; k++) { const x = NICHOS[i][0] - 30 + k * 9 + Math.floor(3 * rand(k, j, 603)), y = 131 + j * 32; if (rand(k, j + i * 9, 604) < 0.24 || nicho(x, y - 7) < 0 || nicho(x + 6, y - 7) < 0) continue; desenho(f, [".aaaa.", "aabbaa", "akbkba", "aabbaa", ".akak."], { a: TIJOLO[6], b: TIJOLO[7], k: TIJOLO[1] }, x, y - 5); }
+  NICHOS.forEach(([cx, cy, m, a, y1], i) => { for (let y = 0; y < y1; y++) for (let x = cx - m - 12; x < cx + m + 12; x++) if (nicho(x, y) < 0 && (ogiva(cx, cy, m + 9, a + 11, y1)(x, y))) { const e = ogiva(cx, cy, m + 2, a + 3, y1)(x, y), g = ogiva(cx, cy, m + 6, a + 7, y1)(x, y); f.px(x, y, tom(TIJOLO, clamp((e ? 0.24 : g ? 0.62 : 0.44) + (x < cx ? 0.06 : -0.08) - 0.24 * smooth(200, H, y)))); } });
+  relevo(f, [204, 250, 276, 330], (x, y) => (y >= 262 || (y >= 254 && x > 200 && x < 280) ? (y < 262 ? 0.6 - (y - 254) * 0.04 : 0.34 + ((x - 204) % 18 < 2 ? -0.16 : 0) + (y > 270 && y < 272 ? 0.12 : 0)) : undefined), TIJOLO);
+  for (let x = 208; x < 272; x++) { const u = (x - 208) / 64, h = u < 0.16 ? 9 : u < 0.2 ? 5 : u < 0.62 ? 8 - 3 * Math.abs(u - 0.4) * 4 : 5 - 4 * (u - 0.62); for (let v = 0; v < h; v++) f.px(x, 253 - v, tom(TIJOLO, 0.72 - 0.05 * (h - v) - 0.16 * u + (v > h - 2 ? 0.14 : 0))); }
+  // as nervuras do teto e a grade por onde entra a luz da catedral
+  for (const [x, s] of [[175, 1], [305, -1]]) { for (let y = 0; y < H; y++) for (let u = -7; u < 7; u++) f.px(x + u, y, tom(TIJOLO, clamp(0.52 - 0.034 * (u + 7) * 1 + (u === -7 || u === 6 ? -0.2 : 0) + (Math.abs(u) === 3 ? -0.14 : 0) - 0.28 * smooth(150, H, y) + (y % 58 < 2 ? -0.2 : 0)))); for (let v = 0; v < 12; v++) for (let u = -10 - (v < 4 ? 2 : 0); u < 10 + (v < 4 ? 2 : 0); u++) f.px(x + u, 118 + v, tom(TIJOLO, 0.7 - 0.05 * v - 0.016 * (u + 10))); }
+  alvenaria(b, [0, 0, W, H], (x, y) => dentro(x, y) && (x < 48 || x >= 432), { semente: 611, pedra: TIJOLO, fria: TIJOLO, base: 0.42, alto: [11, 12], largo: [17, 27], luz: (x, y) => 0.16 * smooth(30, 47, x < 240 ? x : 479 - x) - 0.2 * smooth(120, 264, y) });
+  for (const [x0, x1, y] of [[0, 48, 252], [432, 480, 228]]) for (let v = 0; v < 12; v++) for (let x = x0; x < x1; x++) b.px(x, y + v, tom(TIJOLO, [0.7, 0.6, 0.5, 0.2, 0.36, 0.34, 0.32, 0.3, 0.26, 0.2, 0.14, 0.08][v] + 0.04 * noise(x / 4, y)));
+  P.forEach((p, i) => { laje(b, f, p, { pedra: TIJOLO, semente: 621 + i, claro: 0.5, luz: () => 0.06 }); sombraDe(f, p, 0.5); velas(f, p.x0 + 5, i % 2 ? p.x0 + 18 : p.x1 - 6, p.y, i % 2 ? 3 : 5, 631 + i, 44); });
+  velas(f, 210, 226, 254, 3, 641, 40); velas(f, 254, 270, 254, 3, 642, 40); velas(f, 84, 136, 324, 7, 643, 60); velas(f, 344, 398, 324, 7, 644, 60);
+  for (const [x, y] of [[70, 70], [410, 96], [306, 60]]) { elos(f, x, 0, y, FERRO.slice(3)); for (let a = 0; a < TAU; a += 0.05) f.px(x + 11 * Math.cos(a), y + 5 + 4 * Math.sin(a), tom(FERRO, 0.6 - 0.2 * Math.cos(a))); velas(f, x - 9, x + 9, y + 3, 4, x, 50); }
+  CLAROES.slice(c0).forEach(([x, y, r]) => { iluminar(f, x, y, r * 1.3, hex("#ff9c3a"), 0.5, { base: 0.12 }); iluminar(b, x, y, r, hex("#ff9c3a"), 0.4, { base: 0.1 }); });
+  vinheta(f, TIJOLO[0], 0.6, [240, 130]);
+  salvarCena("1-3/1", "Catedral do Dragão", { fundo: f, raios: feixes([262, -120], [[-0.26, 0.05, 1], [-0.08, 0.06, 1], [0.12, 0.05, 0.9], [0.3, 0.05, 0.7]], hex("#ffc060"), { alcance: 440, forca: 0.26, semente: 651 }), blocos: b, chama }, {
+    atras: [
+      { tipo: "imagem", arquivo: "fundo" }, { tipo: "imagem", arquivo: "raios", soma: true, pulso: [0.6, 1, 13] }, { tipo: "imagem", arquivo: "blocos" },
+      { tipo: "quadros", arquivo: "chama", quadros: 6, porSegundo: 9, em: VELAS.slice(v0) }, { tipo: "luzes", cor: "ff9c3a", forca: 0.3, em: CLAROES.slice(c0) }, cinza(22, 60),
+    ],
+    frente: [cinza(8, 90)],
+  });
+}

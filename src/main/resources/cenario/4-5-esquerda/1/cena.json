@@ -1,0 +1,15 @@
+{
+  "nome": "Cozinha da Padaria",
+  "pista": "Na vila, a padaria deixou a porta aberta: é a do toldo, no alto, à esquerda",
+  "atras": [
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"quadros","arquivo":"fogo","quadros":4,"porSegundo":9,"em":[[32,292,0],[48,288,0.3],[64,290,0.6],[80,292,0.1],[56,294,0.5]]},
+    {"tipo":"quadros","arquivo":"gato","quadros":8,"porSegundo":4,"em":[[122,291,0]]},
+    {"tipo":"luzes","cor":"ff9a48","forca":0.5,"treme":0.2,"em":[[56,272,90],[180,80,50],[400,80,50]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","soma":true,"n":22,"semente":451,"area":[20,190,90,110],"vx":3,"vy":-16,"balanco":[5,2],"tamanho":[1,1],"cores":["ffb03a","ff7a2a","fff2a8"],"pisca":1.6,"halo":4,"forca":0.7},
+    {"tipo":"particulas","n":24,"semente":452,"area":[14,10,452,310],"vx":2,"vy":3,"balanco":[9,6],"tamanho":[1,1],"cores":["fff2d4","ffdcac"],"pisca":4}
+  ]
+}

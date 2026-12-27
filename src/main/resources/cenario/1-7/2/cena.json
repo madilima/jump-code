@@ -1,0 +1,16 @@
+{
+  "nome": "Ponte do Crepúsculo",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"particulas","n":26,"semente":90,"area":[0,0,480,210],"tamanho":[1,1],"cores":["ffffff","cfe0ff"],"pisca":3,"halo":4,"forca":0.9},
+    {"tipo":"quadros","arquivo":"ponto","quadros":1,"porSegundo":1,"em":[[90,20,4],[87,19,4],[84,18,4],[81,17,4]],"voo":{"x":190,"y":66,"dura":0.8,"pausa":13}},
+    {"tipo":"quadros","arquivo":"ave","quadros":4,"porSegundo":6,"em":[[-60,176,0],[-49,181,0.17],[-72,182,0.34]],"voo":{"x":620,"y":-50,"dura":30,"pausa":12,"balanco":3}},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ffa03c","forca":0.42,"treme":0.16,"em":[[436,69,46],[178,165,46],[424,225,46],[214,321,46]]},
+    {"tipo":"particulas","soma":true,"n":18,"semente":107,"area":[0,150,480,200],"vx":3,"vy":-3,"balanco":[14,9],"tamanho":[1,1],"cores":["ffd27a","ffb35a","ffe9b0"],"pisca":6,"halo":6,"forca":0.8}
+  ],
+  "frente": [
+
+  ]
+}

@@ -3,9 +3,10 @@
 //   node arte/fase1-6.mjs previa.png grava também uma prévia
 
 import {
-  H, Rng, TAU, Tela, W, alvenaria, clamp, degrau, fbm, folhaDeQuadros, hex, iluminar, lerp, mapa, massa, mix, noise, noise2, nuvem,
-  pinheiro, poligono, rampa, rand, relevo, rgba, rochas, salvarCena, smooth, tom,
+  aduelas, alvenaria, clamp, degrau, fbm, folhaDeQuadros, H, hex, iluminar, mapa, massa, mix, noise, noise2, nuvem, pinheiro, pisos, poligono, rampa,
+  rand, rgba, Rng, rochas, salvarCena, smooth, Tela, tom, vao, W,
 } from "./pincel.mjs";
+import { ceuEmFaixas, cordilheira, estrelado, ilha, recorte } from "./pecas.mjs";
 
 const CEU = rampa("#5f55a8", "#6f60b2", "#816cbb", "#947ac3", "#a988ca", "#be96cd", "#d2a5cc", "#e4b5c9", "#f1c5c6", "#f9d5c8");
 const NUVEM = rampa("#a383c2", "#b993c6", "#cfa4c8", "#e3b7c8", "#f2cac8", "#fbdecb", "#fff0d8");
@@ -19,7 +20,7 @@ const PINHO = rampa("#070c2a", "#0e1639", "#17224a", "#22305c", "#304170", "#435
 const FOGO = rampa("#a8502c", "#d97a35", "#f4a64a", "#ffcb6a", "#ffeaa6");
 const BRUMA = hex("#a48cc8");
 
-const solido = mapa("1-6"), chao = massa(solido, { semente: 26, lado: 1.8, desce: 3.5, come: 3 });
+const solido = mapa("1-6/2"), chao = massa(solido, { semente: 26, lado: 1.8, desce: 3.5, come: 3 });
 const LUA = [270, 62, 35];
 
 // ------------------------------------------------------------ 1. céu, lua, nuvens e montanhas
@@ -203,7 +204,7 @@ while (estrelas.length < 15) {
 }
 
 const flocos = (n, semente, tamanho, vy, vx) => ({ tipo: "particulas", n, semente, area: [0, -6, 480, 372], vx, vy, balanco: [9, 0], tamanho, cores: ["ffffff", "e6eaff", "cfd6f8"] });
-salvarCena("1-6", "Castelo na Neve", { ceu, ponto, estrela, cadente, nuvens, serras, mar, fundo, blocos }, {
+salvarCena("1-6/2", "Castelo na Neve", { ceu, ponto, estrela, cadente, nuvens, serras, mar, fundo, blocos }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "quadros", arquivo: "ponto", quadros: 6, porSegundo: 1.6, em: pontos },
@@ -219,3 +220,36 @@ salvarCena("1-6", "Castelo na Neve", { ceu, ponto, estrela, cadente, nuvens, ser
   ],
   frente: [flocos(26, 90, [1, 2], 30, -11)],
 });
+
+// ============================================================ o primeiro andar: a encosta e o portão
+{
+  const [ultimo, segundo, penhasco, terceiro, direita, primeiro] = pisos("1-6/1"), f = new Tela(W, H), b = new Tela(W, H), noAlto = ceuEmFaixas(new Tela(W, H), CEU, { y1: 300, semente: 901, clarao: [250, 250, 130, 0.25] });
+  estrelado(noAlto, 60, ["#ffffff", "#f1c5c6"], { semente: 902, y1: 140 });
+  cordilheira(f, recorte(208, 92, 911, 58), LONGE, { semente: 912, nevoa: 0.6, fundo: 90, neve: [NEVE.slice(3), 26] }); cordilheira(f, recorte(252, 70, 913, 40), MEIO, { semente: 914, nevoa: 0.55, fundo: 80, neve: [NEVE.slice(2), 18] });
+  // a muralha do castelo com o portão aceso, no fim do caminho que sobe a encosta
+  const muro = (x, y) => (x >= 214 && x < 398 && y >= 196 + (Math.floor(x / 7) % 2) * 5) || (x >= 236 && x < 262 && y >= 168 + (Math.floor(x / 5) % 2) * 4) || (x >= 344 && x < 370 && y >= 168 + (Math.floor(x / 5) % 2) * 4), porta = vao(303, 246, 17, 22, 300), castelo = new Tela(W, H);
+  alvenaria(castelo, [210, 160, 402, 300], (x, y) => muro(x, y) && !porta(x, y), { semente: 921, pedra: MURO, fria: MURO, base: 0.5, alto: [6, 8], largo: [9, 15], luz: (x, y) => -0.12 * smooth(210, 300, y) + ((x > 254 && x < 262) || (x > 362 && x < 370) ? -0.12 : 0) });
+  aduelas(castelo, 303, 246, 17, 22, 6, 9, { semente: 922, pedra: MURO, base: 0.66 }); for (let y = 224; y < 300; y++) for (let x = 286; x < 320; x++) if (porta(x, y)) castelo.px(x, y, (x - 286) % 7 < 2 || (y - 224) % 9 < 2 ? MURO[1] : tom(FOGO, clamp(0.9 - (y - 224) / 90)));
+  for (const cx of [249, 357]) { for (let v = 0; v < 30; v++) for (let u = -(v / 30) * 17; u <= (v / 30) * 17; u++) castelo.px(cx + u, 140 + v, tom(TELHA, 0.62 - (0.3 * u) / 17 + (v % 5 === 0 ? -0.14 : 0))); for (const [u, v] of [[-3, 188], [-3, 212]]) for (let k = 0; k < 11; k++) for (let w = 0; w < 5; w++) castelo.px(cx + u + w, v + k, tom(FOGO, 0.9 - k * 0.05)); }
+  for (let x = 210; x < 402; x++) { let y = 140; while (y < 300 && !castelo.ler(x, y)) y++; for (let v = 0; v < 3; v++) if (y < 300) castelo.px(x, y + v - 1, tom(NEVE, 0.9 - 0.2 * v)); }
+  castelo.cada((x, y, c) => void (c && f.px(x, y, mix(c, hex("#b99ed4"), 0.26 + 0.3 * smooth(230, 300, y)))));
+  // as rampas de neve, com pinheiros, e a trilha até o portão
+  const rampaDe = (y0, a, s, r, luzes) => { const alto = (x) => y0 + a * Math.sin(x / 74 + s) + 4 * noise(x / 21, s); for (let x = 0; x < W; x++) for (let y = Math.round(alto(x)); y < H; y++) { const v = y - alto(x), dobra = noise2(x / 38 + v / 40, v / 11, s); f.px(x, y, tom(r, clamp(0.86 - 0.005 * v + 0.1 * dobra - (v < 1 ? -0.1 : 0) - 0.1 * smooth(260, W, x) * luzes, 0, 0.999))); } return alto; };
+  const longeN = rampaDe(276, 9, 931, NEVE.slice(1, 6), 1); for (let i = 0; i < 17; i++) { const x = 12 + i * 29 + 12 * rand(i, 932); if (x > 268 && x < 338) continue; nevado(f, x, longeN(x) + 5, 30 + 20 * rand(i, 933), 17 + 8 * rand(i, 934), 935 + i, { bruma: 0.36 }); }
+  const pertoN = rampaDe(322, 12, 941.7, NEVE, 1); for (let v = 0; v < 60; v++) { const w = 4 + v * 0.34, x = 303 - 20 * Math.sin(v / 19); for (let u = -w; u < w; u++) f.tinge(x + u, 296 + v, MEIO[3], 0.4 + 0.2 * noise2(u / 3, v / 3, 942)); }
+  for (const [x, a, l, s] of [[126, 86, 40, 951], [160, 60, 30, 952], [398, 78, 38, 953], [450, 104, 46, 954], [246, 40, 22, 955], [356, 46, 24, 956]]) nevado(f, x, pertoN(x) + 8, a, l, s);
+  // o penhasco da esquerda e as pedras cobertas de neve
+  rochas(b, [0, penhasco.y, penhasco.x1, H], (x, y) => x < penhasco.x1 - 1 + 2 * noise(y / 8, 961), { semente: 962, pedra: ROCHA, tam: [18, 15], base: 0.5, luz: (x, y) => 0.18 * smooth(70, 96, x) - 0.16 * smooth(220, H, y) });
+  for (const [x, y, l] of [[70, 208, 24], [10, 236, 30], [58, 270, 30], [8, 306, 40], [62, 330, 32]]) for (let u = 0; u < l; u++) for (let v = 0; v < 3 + 2 * noise(u / 4, x); v++) b.px(x + u, y + v + Math.round(noise(u / 5, y)), tom(NEVE, 0.8 - 0.16 * v));
+  for (const [p, s, a] of [[ultimo, 971, 30], [segundo, 972, 36], [terceiro, 973, 26], [direita, 974, 24], [primeiro, 975, 26]]) { ilha(b, f, p, { pedra: ROCHA, semente: s, ponta: a, claro: 0.52 }); }
+  for (const p of [ultimo, segundo, terceiro, direita, primeiro, penhasco]) { neveEm(b, p.x0, p.x1, p.y, p.y, 4); if (p !== penhasco) for (let x = p.x0 + 4; x < p.x1 - 3; x += 5 + Math.floor(5 * rand(x, 981))) { const h = 3 + 8 * rand(x, 982); for (let v = 0; v < h; v++) for (let u = 0; u < (v < h * 0.5 ? 2 : 1); u++) f.px(x + u, p.base + v, tom(NEVE, 0.9 - v * 0.07)); } }
+  nevado(f, 62, penhasco.y + 3, 62, 30, 991); nevado(f, 28, penhasco.y + 3, 84, 38, 992);
+  salvarCena("1-6/1", "Castelo na Neve", { ceu: noAlto, nuvens, fundo: f, blocos: b, mar }, {
+    atras: [
+      { tipo: "imagem", arquivo: "ceu" }, { tipo: "imagem", arquivo: "nuvens", corre: -3 }, { tipo: "imagem", arquivo: "fundo" },
+      { tipo: "luzes", cor: "ff9a48", forca: 0.34, treme: 0.24, em: [[303, 262, 54], [249, 194, 20], [357, 194, 20], [249, 218, 20], [357, 218, 20]] },
+      flocos(56, 211, [1, 1], 17, -6), { tipo: "imagem", arquivo: "blocos" },
+    ],
+    frente: [flocos(26, 290, [1, 2], 30, -11)],
+  });
+}

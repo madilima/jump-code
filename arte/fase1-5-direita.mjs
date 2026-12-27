@@ -18,7 +18,7 @@ const VERDE = rampa("#13202e", "#1d3340", "#2a494f", "#3c625e", "#547d6e", "#739
 const PEDRA = rampa("#170a20", "#261530", "#372441", "#4a3653", "#614c67", "#7a657c", "#968194", "#b5a2ad", "#d6c7c6");
 const OURO = rampa("#7a4a24", "#c98d3a", "#ffd571", "#fff4c4");
 
-const solido = mapa("1-5-direita"), chao = massa(solido, { semente: 35, lado: 1.4, desce: 3, come: 2.5 });
+const solido = mapa("1-5-direita/1"), chao = massa(solido, { semente: 35, lado: 1.4, desce: 3, come: 2.5 });
 
 // ------------------------------------------------------------ 1. o céu, a lua e o vale
 const ceu = new Tela(W, H).cada((x, y) => {
@@ -124,7 +124,7 @@ florada(frente, [[478, 8, 44, 24, 30, 0.34, 141], [462, 356, 34, 10, 14, 0.3, 14
 moita((X, Y, k) => frente.px(X, Y, tom(VERDE, k - 0.16)), 20, 364, 46, 13, { n: 20, semente: 143, tufo: [5, 9], base: 0.3 });
 iluminar(blocos, 100, 116, 46, hex("#8fe4ea"), 0.4, { base: 0.2 });
 
-salvarCena("1-5-direita", "Vale das Cerejeiras", { ceu, nuvens, serras, fundo, blocos, mago, frente }, {
+salvarCena("1-5-direita/1", "Vale das Cerejeiras", { ceu, nuvens, serras, fundo, blocos, mago, frente }, {
   pista: "De onde vêm as pétalas que caem atrás da cachoeira?",
   atras: [
     { tipo: "imagem", arquivo: "ceu" },

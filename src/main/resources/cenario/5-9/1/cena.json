@@ -1,0 +1,17 @@
+{
+  "nome": "A Nuvem",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"satelite","quadros":2,"porSegundo":1,"em":[[-60,60,0]],"voo":{"x":600,"y":-30,"dura":30,"pausa":4,"balanco":3}},
+    {"tipo":"quadros","arquivo":"sobe","quadros":2,"porSegundo":3,"em":[[330,300,0],[60,330,3]],"voo":{"x":0,"y":-330,"dura":8,"pausa":1,"balanco":2}},
+    {"tipo":"quadros","arquivo":"desce","quadros":2,"porSegundo":3,"em":[[190,-30,0],[450,-30,4]],"voo":{"x":0,"y":330,"dura":9,"pausa":1,"balanco":2}},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.3,"treme":0.06,"em":[[174,38,30],[372,158,30],[312,278,30]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.3,"treme":0.06,"em":[[300,62,30],[366,230,30]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.3,"treme":0.06,"em":[[30,122,30],[126,242,30]]}
+  ],
+  "frente": [
+    {"tipo":"quadros","arquivo":"vento","quadros":4,"colunas":2,"porSegundo":11,"em":[[0,0,0]]}
+  ]
+}

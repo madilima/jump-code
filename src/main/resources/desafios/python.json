@@ -492,5 +492,416 @@
     "dica": "É 'conjunto' em inglês, com três letras.",
     "explicacao": "Um set calcula onde cada item mora e olha só ali. Numa lista de um milhão, o in pode precisar de um milhão de passos.",
     "prova": { "saida": "3 True" }
+  },
+  {
+    "nivel": 12,
+    "pergunta": "A função entrega um número de cada vez e continua de onde parou. Que palavra falta?",
+    "codigo": [
+      "def contar():",
+      "    n = 0",
+      "    while True:",
+      "        n += 1",
+      "        ____ n",
+      "",
+      "c = contar()",
+      "print(next(c), next(c), next(c))  # 1 2 3"
+    ],
+    "respostas": ["yield"],
+    "dica": "É 'ceder' ou 'render' em inglês, e fica no lugar do return.",
+    "explicacao": "yield faz da função um gerador: ela pausa ali e só segue quando alguém pede o próximo. Por isso o laço infinito não trava nada.",
+    "prova": { "saida": "1 2 3" }
+  },
+  {
+    "nivel": 12,
+    "pergunta": "O arquivo não cabe na memória. Que opção do read_csv lê de duas em duas linhas?",
+    "codigo": [
+      "import io",
+      "import pandas as pd",
+      "",
+      "arquivo = io.StringIO(\"x\\n1\\n2\\n3\\n4\\n5\")",
+      "partes = pd.read_csv(arquivo, ____=2)",
+      "print(sum(p[\"x\"].sum() for p in partes))  # 15"
+    ],
+    "respostas": ["chunksize"],
+    "dica": "Junte 'pedaço' (chunk) e 'tamanho' (size) em inglês.",
+    "explicacao": "Com chunksize, read_csv devolve um pedaço por vez, e o laço soma aos poucos. Assim dá para ler um arquivo maior que a memória.",
+    "prova": { "saida": "15" }
+  },
+  {
+    "nivel": 12,
+    "pergunta": "enumerate conta a posição, a partir do 0. O que aparece na tela?",
+    "codigo": [
+      "total = 0",
+      "for i, v in enumerate([10, 20, 30]):",
+      "    total += i * v",
+      "print(total)"
+    ],
+    "respostas": ["80"],
+    "dica": "São três voltas: 0 x 10, 1 x 20 e 2 x 30.",
+    "explicacao": "0 + 20 + 60 = 80. enumerate dá a posição e o valor juntos, sem precisar de um contador à parte.",
+    "prova": {}
+  },
+  {
+    "nivel": 13,
+    "pergunta": "Uma tupla não muda. O que aparece na tela?",
+    "codigo": [
+      "a = (1, 2)",
+      "b = a",
+      "a += (3,)",
+      "print(b)"
+    ],
+    "respostas": ["(1, 2)"],
+    "dica": "Se a tupla não muda, a += só pode ter criado outra.",
+    "explicacao": "a += (3,) monta uma tupla nova e a guarda em a. O b continua com a antiga. Com listas, os dois mudariam juntos.",
+    "prova": {}
+  },
+  {
+    "nivel": 13,
+    "pergunta": "Congele a classe: depois de criado, o mamute não muda mais. Que opção falta?",
+    "codigo": [
+      "from dataclasses import dataclass",
+      "",
+      "@dataclass(____=True)",
+      "class Mamute:",
+      "    nome: str",
+      "    peso: int",
+      "",
+      "print(Mamute(\"Ada\", 6000).peso)  # 6000"
+    ],
+    "respostas": ["frozen"],
+    "dica": "É 'congelado' em inglês, como o nome de um filme.",
+    "explicacao": "Com frozen=True, tentar mudar um campo dá erro. De brinde, o objeto pode ser chave de um dicionário.",
+    "prova": { "saida": "6000" }
+  },
+  {
+    "nivel": 13,
+    "pergunta": "A tabela ficou em ordem? O que aparece na tela?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "d = pd.DataFrame({\"peso\": [3, 1, 2]})",
+      "d.sort_values(\"peso\")",
+      "print(list(d[\"peso\"]))"
+    ],
+    "respostas": ["[3, 1, 2]"],
+    "dica": "O método devolveu uma tabela nova. Quem ficou com ela?",
+    "explicacao": "Quase todo método do pandas devolve uma cópia e não mexe na original. O certo seria d = d.sort_values(\"peso\").",
+    "prova": {}
+  },
+  {
+    "nivel": 14,
+    "pergunta": "O Cisne não tem nenhum método seu. O que aparece na tela?",
+    "codigo": [
+      "class Ave:",
+      "    def som(self):",
+      "        return \"piu\"",
+      "",
+      "class Cisne(Ave):",
+      "    pass",
+      "",
+      "print(Cisne().som())"
+    ],
+    "respostas": ["piu"],
+    "dica": "O que uma classe não tem, ela procura em quem está entre parênteses.",
+    "explicacao": "Cisne herda tudo de Ave. Se tivesse o seu próprio som(), ele valeria no lugar do herdado.",
+    "prova": {}
+  },
+  {
+    "nivel": 14,
+    "pergunta": "Um dos valores não é número. Que opção troca o que não dá para converter por NaN?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "s = pd.Series([\"10\", \"cisne\", \"30\"])",
+      "n = pd.to_numeric(s, errors=\"____\")",
+      "print(n.sum())  # 40.0"
+    ],
+    "respostas": ["coerce"],
+    "dica": "É 'coagir' em inglês, bem parecido com a palavra em português.",
+    "explicacao": "errors=\"coerce\" obriga: o que não vira número vira NaN, e a soma o ignora. Sem a opção, a conversão para com um erro.",
+    "prova": { "saida": "40.0" }
+  },
+  {
+    "nivel": 14,
+    "pergunta": "Cada ano é uma coluna. Que método do pandas derrete as colunas em linhas?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "d = pd.DataFrame({\"ave\": [\"pato\", \"cisne\"],",
+      "                  \"2024\": [5, 1],",
+      "                  \"2025\": [4, 7]})",
+      "longa = d.____(id_vars=\"ave\")",
+      "print(len(longa))  # 4"
+    ],
+    "respostas": ["melt"],
+    "dica": "É 'derreter' em inglês.",
+    "explicacao": "melt troca o formato largo pelo longo: uma linha para cada ave e ano. É o que os gráficos e o groupby preferem. A volta é o pivot.",
+    "prova": { "saida": "4" }
+  },
+  {
+    "nivel": 15,
+    "pergunta": "A chave não existe. Que palavra trata o erro, em vez de deixar o programa parar?",
+    "codigo": [
+      "pegadas = {\"urso\": 3}",
+      "try:",
+      "    print(pegadas[\"yeti\"])",
+      "____ KeyError:",
+      "    print(\"404\")  # 404"
+    ],
+    "respostas": ["except"],
+    "dica": "É 'exceto' em inglês. Em Java, seria catch.",
+    "explicacao": "except pega o erro daquele tipo. Diga sempre qual erro espera: um except sozinho esconde também os que você não previu.",
+    "prova": { "saida": "404" }
+  },
+  {
+    "nivel": 15,
+    "pergunta": "Se não houver yeti, devolva 0 sem dar erro. Que método do dicionário faz isso?",
+    "codigo": [
+      "pegadas = {\"urso\": 3}",
+      "print(pegadas.____(\"yeti\", 0))  # 0"
+    ],
+    "respostas": ["get"],
+    "dica": "É 'pegar' em inglês, com três letras.",
+    "explicacao": "get(chave, reserva) devolve a reserva se a chave não existir. Com colchetes, seria um KeyError.",
+    "prova": { "saida": "0" }
+  },
+  {
+    "nivel": 15,
+    "pergunta": "Quantos valores faltam? Que método do pandas marca com True onde não há valor?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "pegadas = pd.Series([3, None, 5, None])",
+      "print(pegadas.____().sum())  # 2"
+    ],
+    "respostas": ["isna", "isnull"],
+    "dica": "'É' em inglês, junto com 'não disponível' abreviado.",
+    "explicacao": "isna() dá True onde falta valor. Como True vale 1 na soma, sum() conta quantos faltam. É a primeira conta a fazer com dados novos.",
+    "prova": { "saida": "2" }
+  },
+  {
+    "nivel": 16,
+    "pergunta": "Empilhe as duas tabelas, uma embaixo da outra. Que função do pandas falta?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "a = pd.DataFrame({\"lobo\": [\"Fen\"]})",
+      "b = pd.DataFrame({\"lobo\": [\"Geri\", \"Hati\"]})",
+      "print(len(pd.____([a, b])))  # 3"
+    ],
+    "respostas": ["concat"],
+    "dica": "É o começo de 'concatenar'.",
+    "explicacao": "concat empilha tabelas que têm as mesmas colunas. merge é outra coisa: casa linhas que têm a mesma chave.",
+    "prova": { "saida": "3" }
+  },
+  {
+    "nivel": 16,
+    "pergunta": "Fique com todas as linhas dos dois lados, com ou sem par. Que tipo de junção falta?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "a = pd.DataFrame({\"id\": [1, 2]})",
+      "b = pd.DataFrame({\"id\": [2, 3]})",
+      "print(len(a.merge(b, how=\"____\")))  # 3"
+    ],
+    "respostas": ["outer"],
+    "dica": "É 'externa' em inglês, o contrário de inner.",
+    "explicacao": "outer guarda os ids 1, 2 e 3, e põe NaN onde falta par. inner ficaria só com o 2. No SQL, é o FULL OUTER JOIN.",
+    "prova": { "saida": "3" }
+  },
+  {
+    "nivel": 16,
+    "pergunta": "| é a união, e & é a interseção. O que aparece na tela?",
+    "codigo": [
+      "a = {1, 2, 3}",
+      "b = {3, 4}",
+      "print(len(a | b), len(a & b))"
+    ],
+    "respostas": ["4 1"],
+    "dica": "Quantos números há ao todo, sem repetir? E quantos estão nos dois?",
+    "explicacao": "A união é {1, 2, 3, 4}, e a interseção é {3}. Conjuntos também têm a - b, com o que só está em a.",
+    "prova": {}
+  },
+  {
+    "nivel": 17,
+    "pergunta": "Crie uma coluna sem parar a corrente de métodos. Que método do pandas faz isso?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "d = (pd.DataFrame({\"carga\": [1, 2, 3]})",
+      "     .____(dobro=lambda t: t[\"carga\"] * 2)",
+      "     .query(\"dobro > 2\"))",
+      "print(len(d))  # 2"
+    ],
+    "respostas": ["assign"],
+    "dica": "É 'atribuir' em inglês.",
+    "explicacao": "assign devolve a tabela com a coluna nova, e a etapa seguinte já pode usá-la. O t da função é a tabela como está naquele ponto.",
+    "prova": { "saida": "2" }
+  },
+  {
+    "nivel": 17,
+    "pergunta": "Fique só com as linhas cheias, com o filtro escrito como texto. Que método do pandas falta?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "d = pd.DataFrame({\"carga\": [5, 20, 30]})",
+      "print(len(d.____(\"carga > 10\")))  # 2"
+    ],
+    "respostas": ["query"],
+    "dica": "É 'consulta' em inglês, o Q de SQL.",
+    "explicacao": "query(\"carga > 10\") faz o mesmo que d[d[\"carga\"] > 10] e encaixa bem no meio de uma corrente.",
+    "prova": { "saida": "2" }
+  },
+  {
+    "nivel": 17,
+    "pergunta": "Agrupe, some e pegue o maior, nessa ordem. O que aparece na tela?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "d = pd.DataFrame({\"linha\": [\"A\", \"B\", \"A\"],",
+      "                  \"carga\": [2, 5, 4]})",
+      "print(d.groupby(\"linha\")[\"carga\"].sum().max())"
+    ],
+    "respostas": ["6"],
+    "dica": "Quanto soma a linha A? E a B?",
+    "explicacao": "O groupby separa, sum() dá A = 6 e B = 5, e max() fica com o 6. Cada etapa trabalha no resultado da anterior.",
+    "prova": {}
+  },
+  {
+    "nivel": 18,
+    "pergunta": "As duas colunas sobem juntas? Que método do pandas mede isso, de -1 a 1?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "d = pd.DataFrame({\"x\": [1, 2, 3],",
+      "                  \"y\": [2, 4, 6]})",
+      "print(round(d[\"x\"].____(d[\"y\"]), 2))  # 1.0"
+    ],
+    "respostas": ["corr"],
+    "dica": "É o começo de 'correlação'.",
+    "explicacao": "Perto de 1, sobem juntas. Perto de -1, uma sobe e a outra desce. Correlação não quer dizer que uma causa a outra.",
+    "prova": { "saida": "1.0" }
+  },
+  {
+    "nivel": 18,
+    "pergunta": "Parte dos dados treina o modelo, e o resto o testa. Que método tira do total as linhas de treino?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "d = pd.DataFrame({\"x\": range(10)})",
+      "treino = d.sample(frac=0.8, random_state=1)",
+      "teste = d.____(treino.index)",
+      "print(len(teste))  # 2"
+    ],
+    "respostas": ["drop"],
+    "dica": "É 'largar' em inglês.",
+    "explicacao": "Teste sempre com dados que o modelo nunca viu. Quem decora o treino vai bem nele e mal no resto: isso é o overfitting.",
+    "prova": { "saida": "2" }
+  },
+  {
+    "nivel": 18,
+    "pergunta": "Ajuste uma reta aos pontos (polinômio de grau 1). Que função do numpy falta?",
+    "codigo": [
+      "import numpy as np",
+      "",
+      "a, b = np.____([0, 1, 2], [1, 3, 5], 1)",
+      "print(round(a), round(b))  # 2 1"
+    ],
+    "respostas": ["polyfit"],
+    "dica": "Junte 'poly', de polinômio, e 'fit', 'ajustar' em inglês.",
+    "explicacao": "A reta é y = 2x + 1. Com um grau alto demais, a curva passa por todos os pontos e erra feio nos novos: é o overfitting.",
+    "prova": { "saida": "2 1" }
+  },
+  {
+    "nivel": 19,
+    "pergunta": "O valor vai separado da consulta. Que símbolo marca o lugar dele no sqlite3?",
+    "codigo": [
+      "import sqlite3",
+      "",
+      "db = sqlite3.connect(\":memory:\")",
+      "sql = \"SELECT 'oi, ' || ____\"",
+      "print(db.execute(sql, (\"ana\",)).fetchone()[0])",
+      "# oi, ana"
+    ],
+    "respostas": ["?"],
+    "dica": "É o mesmo sinal que termina uma pergunta.",
+    "explicacao": "O banco trata o que vem na tupla só como valor. Montar a consulta com f-string ou + abre a porta para a injeção.",
+    "prova": { "saida": "oi, ana" }
+  },
+  {
+    "nivel": 19,
+    "pergunta": "Guarde só o resumo de 256 bits, de onde não se volta ao texto. Que função do hashlib falta?",
+    "codigo": [
+      "import hashlib",
+      "",
+      "resumo = hashlib.____(b\"medusa\").hexdigest()",
+      "print(len(resumo))  # 64"
+    ],
+    "respostas": ["sha256", "sha3_256", "blake2s"],
+    "dica": "Três letras da família SHA e o número de bits.",
+    "explicacao": "A mesma entrada dá sempre o mesmo resumo. Para senhas, some um sal e use uma função lenta, como hashlib.scrypt.",
+    "prova": { "saida": "64" }
+  },
+  {
+    "nivel": 19,
+    "pergunta": "Esconda os nomes: troque cada um por um número. Que função do pandas devolve os códigos?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "s = pd.Series([\"ana\", \"bia\", \"ana\"])",
+      "codigos, nomes = pd.____(s)",
+      "print(codigos)  # [0 1 0]"
+    ],
+    "respostas": ["factorize"],
+    "dica": "'Fatorar' em inglês: é factor com -ize no fim.",
+    "explicacao": "A análise continua possível, porque a mesma pessoa tem sempre o mesmo código. Guarde a lista de nomes em outro lugar.",
+    "prova": { "saida": "[0 1 0]" }
+  },
+  {
+    "nivel": 20,
+    "pergunta": "São duas linhas e três colunas, e a soma desce. O que aparece na tela?",
+    "codigo": [
+      "import numpy as np",
+      "",
+      "m = np.arange(6).reshape(2, 3)",
+      "print(m.sum(axis=0))"
+    ],
+    "respostas": ["[3 5 7]"],
+    "dica": "As linhas são 0 1 2 e 3 4 5.",
+    "explicacao": "axis=0 soma por cima das linhas, e sobra uma soma por coluna: 0 + 3, 1 + 4 e 2 + 5. Com axis=1, seria [3 12].",
+    "prova": {}
+  },
+  {
+    "nivel": 20,
+    "pergunta": "Uma linha para cada mundo e uma coluna para cada chefe. Que método do pandas monta a tabela?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "d = pd.DataFrame({\"m\": [1, 1, 2],",
+      "                  \"c\": [\"x\", \"y\", \"x\"],",
+      "                  \"t\": [3, 4, 5]})",
+      "p = d.____(index=\"m\", columns=\"c\",",
+      "    values=\"t\")",
+      "print(p.loc[2, \"x\"])  # 5.0"
+    ],
+    "respostas": ["pivot_table", "pivot"],
+    "dica": "'Girar' em inglês, com ou sem _table no fim.",
+    "explicacao": "pivot_table é a tabela dinâmica das planilhas: se houver mais de um valor no mesmo lugar, tira a média. Onde não há, põe NaN.",
+    "prova": { "saida": "5.0" }
+  },
+  {
+    "nivel": 20,
+    "pergunta": "Acima de 90 graus, é pane. Que função do numpy escolhe entre dois valores, item por item?",
+    "codigo": [
+      "import numpy as np",
+      "",
+      "t = np.array([70, 95])",
+      "print(np.____(t > 90, \"pane\", \"ok\"))",
+      "# ['ok' 'pane']"
+    ],
+    "respostas": ["where"],
+    "dica": "É 'onde' em inglês. O SQL também tem.",
+    "explicacao": "np.where(condição, se sim, se não) decide o vetor inteiro de uma vez, sem laço. É o SE() das planilhas.",
+    "prova": { "saida": "['ok' 'pane']" }
   }
 ]

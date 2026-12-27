@@ -1,0 +1,13 @@
+{
+  "nome": "Mosteiro do Vento Frio",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"luzes","cor":"ffb860","forca":0.4,"treme":0.1,"em":[[282,132,60],[360,132,60],[438,132,60],[252,98,30],[306,98,30],[408,98,30],[462,98,30]]},
+    {"tipo":"quadros","arquivo":"bandeiras","quadros":8,"colunas":2,"porSegundo":9,"em":[[-6,40,0]]},
+    {"tipo":"imagem","arquivo":"blocos"}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":56,"semente":492,"area":[-20,-10,520,380],"vx":-14,"vy":14,"balanco":[12,5],"tamanho":[1,2],"cores":["ffffff","f2faff","ffb8c8","ff9ab4"]}
+  ]
+}

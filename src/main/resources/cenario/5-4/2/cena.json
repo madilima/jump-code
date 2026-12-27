@@ -1,0 +1,17 @@
+{
+  "nome": "Corredor dos Servidores",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"leds","quadros":4,"colunas":2,"porSegundo":3,"em":[[0,0,0]]},
+    {"tipo":"quadros","arquivo":"robo","quadros":2,"porSegundo":3,"em":[[60,125,0]],"voo":{"x":330,"y":0,"dura":14,"pausa":2,"balanco":0}},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.42,"treme":0.06,"em":[[54,110,26],[138,290,26]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.42,"treme":0.06,"em":[[108,50,17],[210,194,26]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.42,"treme":0.06,"em":[[252,122,17]]},
+    {"tipo":"luzes","cor":"64f07c","forca":0.42,"treme":0.06,"em":[[390,170,26]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":26,"semente":542,"area":[0,0,480,360],"vx":2,"vy":-6,"balanco":[8,5],"tamanho":[1,1],"cores":["90b8f4","d8ecff"],"pisca":3,"halo":4,"forca":0.6}
+  ]
+}

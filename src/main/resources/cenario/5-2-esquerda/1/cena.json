@@ -1,0 +1,20 @@
+{
+  "nome": "Fliperama",
+  "pista": "Nos telhados, o fliperama está fechado, mas a porta rosa ficou acesa, à esquerda",
+  "atras": [
+    {"tipo":"imagem","arquivo":"parede"},
+    {"tipo":"imagem","arquivo":"neon","pulso":[0.84,1,1.7]},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"invasao","quadros":8,"porSegundo":5,"em":[[151,251,1.6894759205169976],[423,251,0.46269430266693234],[33,251,1.1882039532065392]]},
+    {"tipo":"quadros","arquivo":"bolinha","quadros":8,"porSegundo":7,"em":[[191,251,1.9273834736086428],[343,251,2.7890082872472703]]},
+    {"tipo":"quadros","arquivo":"estrada","quadros":8,"porSegundo":9,"em":[[231,251,0.44320055516436696],[383,251,0.6427010502666235]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ff6cc0","forca":0.36,"treme":0.06,"em":[[300,52,44],[366,62,24],[392,62,24],[203,264,36],[435,264,36],[108,296,50],[450,242,43]]},
+    {"tipo":"luzes","cor":"4ee8ec","forca":0.36,"treme":0.06,"em":[[300,116,50],[163,264,36],[395,264,36],[48,86,35]]},
+    {"tipo":"luzes","cor":"ffbe48","forca":0.36,"treme":0.06,"em":[[243,264,36],[45,264,36],[192,158,35]]},
+    {"tipo":"luzes","cor":"64f07c","forca":0.36,"treme":0.06,"em":[[147,60,60],[355,264,36],[47,156,38],[300,284,50]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","soma":true,"n":30,"semente":521,"area":[14,20,452,310],"vx":2,"vy":-3,"balanco":[8,6],"tamanho":[1,1],"cores":["ff6cc0","4ee8ec","ffe49c"],"pisca":2.6,"halo":4,"forca":0.6}
+  ]
+}

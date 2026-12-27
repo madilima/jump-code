@@ -10,7 +10,7 @@ import java.util.Locale;
 enum Especie {
     GOSMA('g', 1, true), RA('r', 1, true), COBRA('c', 2, true),
     MORCEGO('m', 1, false), FANTASMA('f', 2, false), OLHO('o', 2, false), CAVEIRA('v', 2, false), AGUAVIVA('a', 2, false),
-    BOITATA('b', 1, false);
+    BOITATA('b', 1, false), PASSARO('p', 2, false), CENTELHA('e', 2, false);
 
     private static final class Medidas {
         static final JsonValue TODAS = Quadros.ler("/inimigos/inimigos.json");

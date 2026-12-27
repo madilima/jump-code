@@ -1,0 +1,13 @@
+{
+  "nome": "Colina dos Corvos",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"corvo","quadros":6,"colunas":6,"porSegundo":8,"em":[[-30,210,3],[-52,224,3.4],[-44,194,3.9],[-74,206,4.3],[-90,230,4.9]],"voo":{"x":580,"y":-120,"dura":12,"pausa":6,"balanco":10}},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"particulas","n":16,"semente":158,"area":[0,0,480,360],"vx":12,"vy":14,"balanco":[18,6],"tamanho":[1,2],"cores":["341d14","ee8b24","744726"]}
+  ],
+  "frente": [
+    {"tipo":"imagem","arquivo":"frente"}
+  ]
+}

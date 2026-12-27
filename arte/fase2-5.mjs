@@ -3,10 +3,11 @@
 //   node arte/fase2-5.mjs previa.png grava também uma prévia
 
 import {
-  H, Tela, W, aduelas, alvenaria, clamp, degrau, fbm, hera, hex, iluminar, mapa, massa, mix, musgo, noise, noise2, nuvem, poligono, rampa, rand, rgba, rochas,
-  salvarCena, smooth, tom, vao,
+  aduelas, alvenaria, clamp, degrau, desenho, fbm, folhaDeQuadros, H, hera, hex, iluminar, mapa, massa, mix, musgo, noise, noise2, nuvem, pisos,
+  poligono, rampa, rand, rgba, rochas, salvarCena, smooth, TAU, Tela, tom, vao, W,
 } from "./pincel.mjs";
 import { cascaDe, fileira, galhada, mato, pintaGalhos, poda } from "./mata.mjs";
+import { ceuEmFaixas, disco, laje, sino, sombraDe } from "./pecas.mjs";
 
 const AR = rampa("#4a6470", "#5a7880", "#6d8d90", "#83a3a0", "#9bb8b0", "#b4ccc0", "#cbdfd0", "#e0eee0", "#f2f8ee");
 const ROXA = rampa("#0c0812", "#180f1f", "#26182e", "#37233e", "#4a324f", "#614660", "#7e6276", "#a2889a");
@@ -14,7 +15,7 @@ const LAJE = rampa("#0f111a", "#1b1f2b", "#2a303e", "#3d4553", "#535e6a", "#6d7a
 const FRIA = rampa("#12101d", "#211d30", "#332d45", "#48405c", "#605774", "#7e758d", "#a29aac", "#c9c2cc");
 const RELVA = rampa("#0e161a", "#182628", "#253a38", "#365249", "#4e6f5c", "#6f9172", "#98b48c", "#c6d6ae");
 
-const solido = mapa("2-5");
+const solido = mapa("2-5/1");
 
 // ------------------------------------------------------------ 1. a claridade da manhã e as árvores que se apagam nela
 const claro = (x, y) => clamp(0.34 + 0.56 * Math.exp(-(((x - 236) / 170) ** 2) - ((y - 120) / 130) ** 2) + 0.14 * fbm(x / 70, y / 26, 701) - 0.12 * smooth(250, 350, y));
@@ -80,7 +81,7 @@ mato(frente, 0, W, () => H + 2, 22, (k) => tom(RELVA, 0.03 + 0.2 * k), { semente
 const banco = (lista, f) => { const t = new Tela(W, 130); for (const [x, base, l, a, s] of lista) nuvem((X, Y, k, q) => { const x = ((Math.floor(X) % W) + W) % W, y = Math.round(base - (base - Y) * 0.5), n = degrau(clamp(q / 0.7) * smooth(base, base - 16, y) * f, 7, x, y); if (n > (t.ler(x, y) >>> 24) / 255) t.px(x, y, rgba(tom(AR, 0.62 + 0.36 * k), n)); }, x, base, l, a, { n: 13, semente: s }); return t; };
 const nevoaAtras = banco([[70, 112, 230, 70, 771], [240, 122, 240, 60, 772], [410, 110, 220, 74, 773]], 0.8), nevoaFrente = banco([[120, 124, 250, 60, 774], [370, 126, 240, 64, 775]], 0.55);
 
-salvarCena("2-5", "Cemitério na Névoa", { ceu, mata, fundo, blocos, relva, frente, nevoaAtras, nevoaFrente }, {
+salvarCena("2-5/1", "Cemitério na Névoa", { ceu, mata, fundo, blocos, relva, frente, nevoaAtras, nevoaFrente }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "imagem", arquivo: "mata" },
@@ -96,3 +97,33 @@ salvarCena("2-5", "Cemitério na Névoa", { ceu, mata, fundo, blocos, relva, fre
     { tipo: "imagem", arquivo: "nevoaFrente", y: 240, corre: 9 },
   ],
 });
+
+// ============================================================ o segundo andar: a torre da capela
+{
+  const P = pisos("2-5/2"), f = new Tela(W, H), b = new Tela(W, H), frio = ceuEmFaixas(new Tela(W, H), AR, { y1: 560, semente: 1801, ruido: 0.12, clarao: [300, 90, 130, 0.5] });
+  disco(frio, 330, 84, 30, AR.slice(5), { semente: 1802, halo: 2.6, forca: 0.5, manchas: 0.18 });
+  const vapor = (k) => (u, v, x, y) => mix(tom(ROXA, 0.36), tom(AR, 0.42), clamp(k + 0.14 * smooth(180, H, y)));
+  fileira(frio, vapor(0.72), { semente: 1811, n: 10, base: 400, raio: [6, 11], comp: [80, 120], nivel: 5 });
+  // a torre, com o vão do sino, a rosácea e o telhado de ardósia com a cruz
+  const cx = 246, m = 62, sinoVao = vao(cx, 122, 30, 34, 178), roseta = (x, y) => Math.hypot(x - cx, y - 268) < 21, torre = new Tela(W, H);
+  alvenaria(torre, [cx - m, 74, cx + m, H], (x, y) => !sinoVao(x, y) && !roseta(x, y), { semente: 1821, pedra: LAJE, fria: FRIA, base: 0.46, alto: [8, 11], largo: [13, 22], luz: (x, y) => 0.18 * smooth(cx - m, cx + m, x) - 0.12 * smooth(230, H, y) - 0.08 });
+  aduelas(torre, cx, 122, 30, 34, 8, 13, { semente: 1822, pedra: LAJE, base: 0.62 }); for (let a = 0; a < TAU; a += 0.01) for (let d = 21; d < 27; d++) torre.px(cx + d * Math.cos(a), 268 + d * Math.sin(a), tom(LAJE, 0.74 - 0.08 * (d - 21) - 0.1 * Math.sin(a)));
+  for (let y = 246; y < 291; y++) for (let x = cx - 22; x < cx + 23; x++) if (roseta(x, y)) { const a = Math.atan2(y - 268, x - cx), d = Math.hypot(x - cx, y - 268), q = Math.abs(((a / TAU) * 8 + 8) % 1 - 0.5); f.px(x, y, tom(AR, 0.2)); torre.px(x, y, d < 4 || q < 0.07 || Math.abs(d - 12) < 1 ? LAJE[2] : tom(AR, 0.44 + 0.3 * rand(Math.floor((a / TAU) * 8 + 8), d > 12 ? 1 : 0, 1823))); }
+  for (const y of [70, 184, 226, 312]) for (let v = 0; v < 7; v++) for (let x = cx - m - 4; x < cx + m + 4; x++) torre.px(x, y + v, tom(LAJE, [0.94, 0.82, 0.72, 0.5, 0.3, 0.22, 0.14][v] - 0.1 * smooth(cx + 20, cx - m, x)));
+  for (let v = 0; v < 74; v++) { const l = (m + 6) * (v / 74) ** 0.9; for (let u = Math.ceil(-l); u <= l; u++) torre.px(cx + u, v - 4, tom(FRIA, clamp(0.4 + 0.2 * (u / (l + 1)) - (v % 7 === 6 ? 0.16 : 0) - ((u + (Math.floor(v / 7) % 2) * 4 + 400) % 8 === 0 ? 0.1 : 0)))); }
+  hera(torre, [cx - m, 80, cx + m, H], (x, y) => 0.6 * noise2(x / 24, y / 40, 1824) - 0.16 + 0.2 * smooth(cx + 10, cx - m, x), RELVA, { semente: 1825, base: 0.36 }); torre.cada((x, y, c) => void (c && f.px(x, y, mix(c, AR[2], 0.16 + 0.2 * smooth(220, H, y)))));
+  for (const [x, y, a, c, r, s, lado] of [[8, 400, -1.3, 110, 22, 1831, 1], [476, 392, -1.85, 104, 20, 1832, -1]]) pintaGalhos(f, galhada(x, y, a, c, r, { semente: s, nivel: 6, torto: 0.6 }), cascaDe(ROXA, { semente: s, lado, base: 0.3 }));
+  P.forEach((p, i) => { laje(b, f, p, { pedra: LAJE, fria: FRIA, semente: 1841 + i, claro: 0.54, luz: () => 0.05 }); sombraDe(f, p, 0.34, 14, ROXA[0]); musgo(b, p.x0, p.x1, p.y, RELVA, { semente: 1851 + i, grosso: 2.4, fios: 0.14 }); });
+  // gárgulas nas quinas e corvos que descansam
+  for (const [x, y, e] of [[cx - m - 16, 178, false], [cx + m + 1, 178, true]]) desenho(f, ["...aa...........", "..abbaa..aa.....", ".akbbbbaabba....", "abbbbbbbbbbba...", ".aabbbbbbbbbbaa.", "...aabb.abbbbbba", "....ab...ab.abba", "....a....a...aaa"], { a: LAJE[2], b: LAJE[5], k: AR[8] }, x, y, e);
+  for (const [x, y, s] of [[P[1].x0 + 30, P[1].y, 1], [P[4].x0 + 12, P[4].y, 2]]) desenho(f, ["..kk....", ".kkkk...", "ykkkkk..", "..kkkkk.", "..kkkkkk", "...kkk.k", "...k.k.."], { k: ROXA[1], y: LAJE[6] }, x, y - 7, s === 2);
+  const bruma2 = (y0, k, s) => new Tela(W, 130).cada((x, y) => { const q = degrau(clamp(k * smooth(0, 70, y) * (0.6 + 0.8 * noise2(((x / W) * TAU + 9) * 1.6, y / 24, s))), 7, x, y); return q > 0 ? rgba(AR[7], q) : 0; });
+  salvarCena("2-5/2", "Cemitério na Névoa", { ceu: frio, fundo: f, blocos: b, nevoaAtras: bruma2(0, 0.7, 1861), nevoaFrente: bruma2(0, 0.6, 1862), sino: folhaDeQuadros(16, 8, [0, 0, 80, 76], (i) => { const t = new Tela(80, 76); sino(t, 40, 6, 21, 42, LAJE, 0.24 * Math.sin((TAU * i) / 16)); return t; }) }, {
+    atras: [
+      { tipo: "imagem", arquivo: "ceu" }, { tipo: "imagem", arquivo: "fundo" }, { tipo: "quadros", arquivo: "sino", quadros: 16, colunas: 8, porSegundo: 7, em: [[cx - 40, 92, 0]] },
+      { tipo: "imagem", arquivo: "nevoaAtras", y: 236, corre: 5 }, { tipo: "imagem", arquivo: "blocos" },
+      { tipo: "particulas", n: 14, semente: 149, area: [0, 0, 480, 360], vx: 8, vy: 7, balanco: [16, 5], tamanho: [1, 2], cores: ["614660", "4a324f", "98b48c"] },
+    ],
+    frente: [{ tipo: "imagem", arquivo: "nevoaFrente", y: 262, corre: 9 }],
+  });
+}

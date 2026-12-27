@@ -3,9 +3,10 @@
 //   node arte/fase1-7.mjs previa.png grava também uma prévia
 
 import {
-  H, Rng, TAU, Tela, W, cabo, clamp, degrau, fbm, folhaDeQuadros, hex, iluminar, lamina, lerp, mapa, massa, mix, noise, noise2, nuvem,
-  pinheiro, poligono, rampa, rand, rgba, rochas, salvarCena, smooth, tom,
+  cabo, clamp, degrau, fbm, folhaDeQuadros, H, hex, iluminar, lamina, lerp, mapa, massa, mix, musgo, noise, noise2, nuvem, pinheiro, pisos, rampa,
+  rand, rgba, Rng, rochas, salvarCena, smooth, Tela, tom, W,
 } from "./pincel.mjs";
+import { ceuEmFaixas, cordilheira, disco, estrelado, marDeNuvens, prancha, recorte, sombraDe } from "./pecas.mjs";
 
 const CEU = rampa("#1f3c67", "#264775", "#2e507e", "#385c8d", "#45689a", "#5872a0", "#73779f", "#95799a", "#b87d93", "#d6858f", "#ec9490", "#f9ab96", "#fec7a0", "#ffe2b2");
 const ROSA = rampa("#7d6c96", "#a87392", "#d07f90", "#ef9693", "#fbb59c", "#ffd3ac");
@@ -18,7 +19,7 @@ const CORDA = rampa("#1b1419", "#3b2c2b", "#614b3e", "#8f7256", "#c0a077");
 const CAPIM = rampa("#06141d", "#0c242e", "#143a42", "#205457", "#36756e", "#5a9a86", "#92c4a0");
 const FOGO = rampa("#a34a1e", "#dc7f2c", "#f9b448", "#ffdf83", "#fff6cf");
 
-const solido = mapa("1-7"), chao = massa(solido, { semente: 27, lado: 1.6, desce: 3, come: 2.5 });
+const solido = mapa("1-7/1"), chao = massa(solido, { semente: 27, lado: 1.6, desce: 3, come: 2.5 });
 const SOL = [252, 214];
 const madeira = (x, y) => (y >= 144 && y < 156 && x >= 60 && x < 408) || (y >= 84 && y < 108 && x >= 228 && x < 288);
 
@@ -185,7 +186,7 @@ const ave = folhaDeQuadros(4, 4, [0, 0, 9, 6], (i) => {
 });
 const BANDO = [[0, 0], [11, 5], [-12, 6], [23, 11], [-22, 13], [35, 18]].map(([x, y], i) => [-60 + x, 176 + y, +(i * 0.17).toFixed(2)]);
 
-salvarCena("1-7", "Ponte do Crepúsculo", { ceu, estrelas, nuvens, ave, serras, nevoa, fundo, blocos, mar }, {
+salvarCena("1-7/1", "Ponte do Crepúsculo", { ceu, estrelas, nuvens, ave, serras, nevoa, fundo, blocos, mar }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "imagem", arquivo: "estrelas", pulso: [0.45, 1, 5] },
@@ -201,3 +202,35 @@ salvarCena("1-7", "Ponte do Crepúsculo", { ceu, estrelas, nuvens, ave, serras, 
   ],
   frente: [],
 });
+
+// ============================================================ o segundo andar: a ponte de cima
+{
+  const P = pisos("1-7/2"), [rochedo, ultimo] = P, f = new Tela(W, H), b = new Tela(W, H), noite = ceuEmFaixas(new Tela(W, H), [hex("#0b1530"), hex("#101d3e"), hex("#16294f"), ...CEU.slice(0, 9)], { y1: 420, curva: 1.25, semente: 1001 });
+  estrelado(noite, 210, ["#ffffff", "#cfe0ff", "#ffe2b2"], { semente: 1002, y1: 250, grandes: 0.1 });
+  for (let i = 0; i < 900; i++) { const u = rand(i, 1003) * 560 - 40, d = 26 * (rand(i, 1004) + rand(i, 1005) - 1), x = u, y = 200 - u * 0.34 + d; noite.px(x, y, mix(noite.ler(x, y), hex("#a9b8e8"), 0.12 + 0.34 * rand(i, 1006) * (1 - Math.abs(d) / 26))); }
+  disco(noite, 330, 74, 15, rampa("#8fa4d0", "#c4d2ee", "#e8eefc", "#ffffff"), { semente: 1007, halo: 3.4, forca: 0.4, manchas: 0.12 });
+  for (let y = 58; y < 92; y++) for (let x = 312; x < 350; x++) if (Math.hypot(x - 337, y - 70) < 14 && Math.hypot(x + 0.5 - 330, y + 0.5 - 74) < 15.4) noite.px(x, y, mix(hex("#16294f"), hex("#8fa4d0"), 0.16)); // lua crescente
+  cordilheira(f, recorte(306, 70, 1011, 50), LONGE, { semente: 1012, nevoa: 0.8, fundo: 60 }); marDeNuvens(f, NEVOA, [[330, 26, -0.1], [350, 20, 0.02]], 1013);
+  // os dois paredões e a ponte antiga que os liga, partida
+  const paredao = (x, y) => x < 58 + 11 * noise(y / 26, 1021) + 5 * noise(y / 8, 1022) + 26 * smooth(180, H, y) - 60 * smooth(40, 0, y), outro = (x, y) => x > 440 - 10 * noise(y / 24, 1023) - 5 * noise(y / 9, 1024) - 24 * smooth(210, H, y);
+  rochas(f, [0, 0, 130, H], (x, y) => paredao(x, y) && y > 40, { semente: 1025, pedra: ROCHA, tam: [18, 15], base: 0.44, luz: (x, y) => 0.12 * smooth(20, 70, x) - 0.14 * smooth(200, H, y) }); rochas(f, [390, 0, W, H], outro, { semente: 1026, pedra: ROCHA, tam: [18, 15], base: 0.42, luz: (x, y) => 0.16 * smooth(462, 436, x) - 0.12 * smooth(220, H, y) });
+  const arcoDaPonte = (u) => 236 + 46 * 4 * u * (1 - u) * 0.5; for (let i = 0; i < 26; i++) { const u = i / 25; if (u > 0.46 && u < 0.62) continue; const x = lerp(76, 428, u), y = arcoDaPonte(u) + (u > 0.4 && u < 0.7 ? 6 * Math.abs(u - 0.54) * 10 : 0); for (let w = 0; w < 11; w++) for (let v = 0; v < 3; v++) f.px(x + w, y + v, tom(MADEIRA, 0.56 - 0.12 * v)); }
+  for (const d of [0, -17]) for (const [u0, u1] of [[0, 0.46], [0.62, 1]]) for (let i = 0; i < 200; i++) { const u = lerp(u0, u1, i / 200); f.px(lerp(76, 432, u), arcoDaPonte(u) + d, tom(CORDA, 0.5)); if (d && i % 22 === 0) for (let v = 0; v < 17; v++) f.px(lerp(76, 432, u), arcoDaPonte(u) + d + v, tom(CORDA, 0.36)); }
+  // onde se pisa: o alto do rochedo e pranchas penduradas do céu
+  const n0 = LUZES.length; rochas(b, [0, rochedo.y, rochedo.x1, rochedo.base], (x, y) => x < rochedo.x1 - 1 + 1.5 * noise(y / 6, 1031), { semente: 1032, pedra: ROCHA, tam: [16, 13], base: 0.52, luz: (x, y) => 0.18 * smooth(26, 60, x) + 0.12 * smooth(rochedo.y + 10, rochedo.y, y) - 0.12 * smooth(90, 144, y) });
+  musgo(b, 0, rochedo.x1, rochedo.y, CAPIM, { semente: 1033, grosso: 4, fios: 0.12 }); for (const [x, s] of [[8, 1034], [48, 1035], [30, 1036]]) tufo(f, x, rochedo.y + 1, s, 11);
+  for (const [i, p] of P.entries()) if (i) { prancha(b, f, p, { madeira: MADEIRA, semente: 1041 + i, corda: CORDA }); sombraDe(f, p, 0.3); lanterna(b, i % 2 ? p.x1 - 8 : p.x0 + 10, p.base + 2); }
+  for (const [x, a, l, s] of [[16, 60, 26, 1051], [36, 42, 20, 1052]]) arvore(x, rochedo.y + 2, a, l, s, 1); arvore(462, 150, 74, 30, 1053, -1); fundo.cada((x, y, c) => c && 0);
+  for (const [x, a, l, s] of [[14, 58, 28, 1054], [38, 44, 22, 1055]]) pinheiro((X, Y, k) => f.px(X, Y, tom(PINHO, k + 0.05)), x, rochedo.y + 3, a, l, s, { lado: 1 });
+  LUZES.slice(n0).forEach(([x, y, r]) => { iluminar(b, x, y, r, hex("#ffa03c"), 0.5); iluminar(f, x, y, r, hex("#ffa03c"), 0.3); });
+  salvarCena("1-7/2", "Ponte do Crepúsculo", { ceu: noite, fundo: f, blocos: b, ave, mar, ponto: new Tela(1, 1).cada(() => hex("#ffffff")) }, {
+    atras: [
+      { tipo: "imagem", arquivo: "ceu" }, { tipo: "particulas", n: 26, semente: 90, area: [0, 0, 480, 210], tamanho: [1, 1], cores: ["ffffff", "cfe0ff"], pisca: 3, halo: 4, forca: 0.9 },
+      { tipo: "quadros", arquivo: "ponto", quadros: 1, porSegundo: 1, em: [[90, 20, 4], [87, 19, 4], [84, 18, 4], [81, 17, 4]], voo: { x: 190, y: 66, dura: 0.8, pausa: 13 } },
+      { tipo: "quadros", arquivo: "ave", quadros: 4, porSegundo: 6, em: BANDO.slice(0, 3), voo: { x: 620, y: -50, dura: 30, pausa: 12, balanco: 3 } },
+      { tipo: "imagem", arquivo: "fundo" }, { tipo: "imagem", arquivo: "blocos" }, { tipo: "luzes", cor: "ffa03c", forca: 0.42, treme: 0.16, em: LUZES.slice(n0) },
+      { tipo: "particulas", soma: true, n: 18, semente: 107, area: [0, 150, 480, 200], vx: 3, vy: -3, balanco: [14, 9], tamanho: [1, 1], cores: ["ffd27a", "ffb35a", "ffe9b0"], pisca: 6, halo: 6, forca: 0.8 },
+    ],
+    frente: [],
+  });
+}

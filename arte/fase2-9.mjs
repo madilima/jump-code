@@ -3,10 +3,11 @@
 //   node arte/fase2-9.mjs previa.png grava também uma prévia
 
 import {
-  H, TAU, Tela, W, aduelas, alvenaria, cabo, clamp, degrau, fbm, folhaDeQuadros, hera, hex, iluminar, lerp, luma, mapa, massa, mix, musgo, noise, noise2, nuvem,
-  pinheiro, rampa, rand, rgba, rochas, salvarCena, smooth, tom, vao,
+  aduelas, alvenaria, cabo, clamp, curva, degrau, fbm, folhaDeQuadros, H, hera, hex, iluminar, lerp, luma, mapa, massa, mix, musgo, noise, noise2,
+  nuvem, pinheiro, pisos, poligono, rampa, rand, rgba, rochas, salvarCena, smooth, TAU, Tela, tom, vao, W,
 } from "./pincel.mjs";
 import { esculpe, membro } from "./escultura.mjs";
+import { ceuEmFaixas, disco, estrelado, ilha } from "./pecas.mjs";
 
 const NOITE = rampa("#0b1033", "#121945", "#1a2558", "#24346c", "#324883", "#46639c", "#6486b8", "#8fb0d4", "#c2d9ec");
 const NUVEM = rampa("#1a2456", "#24336c", "#334a86", "#4a669f", "#6b8abc", "#98b4d8", "#cfe0f0");
@@ -18,7 +19,7 @@ const LUME = rampa("#7a3a24", "#c4702c", "#f2a63c", "#ffd468", "#fff2b4", "#fffd
 const MUSGO = rampa("#0a1628", "#12243a", "#1c364c", "#2a4c5e", "#3e6874", "#5c8a8c");
 const AGUA = rampa("#0a0e2c", "#10173e", "#182250", "#223064", "#30467e", "#46629a", "#6c8cba", "#a4c0dc", "#e8f2fa");
 
-const solido = mapa("2-9"), LUA = [280, 92], LAMPADA = [162, 64], MAR = 318;
+const solido = mapa("2-9/2"), LUA = [280, 92], LAMPADA = [162, 64], MAR = 318;
 
 // ------------------------------------------------------------ 1. a lua, as nuvens e a costa distante
 const ceu = new Tela(W, H).cada((x, y) => {
@@ -111,7 +112,7 @@ const braco = folhaDeQuadros(12, 6, [0, 0, 44, 48], (i) => {
   return t;
 });
 
-salvarCena("2-9", "Farol da Lua", { ceu, nuvens, longe, mar, fundo, blocos, facho, barco, braco }, {
+salvarCena("2-9/2", "Farol da Lua", { ceu, nuvens, longe, mar, fundo, blocos, facho, barco, braco }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "particulas", n: 26, semente: 91, area: [0, 0, 480, 190], vx: 0, vy: 0, balanco: [0, 0], tamanho: [1, 2], cores: ["cfe0f0", "ffffff"], pisca: 3 },
@@ -130,3 +131,35 @@ salvarCena("2-9", "Farol da Lua", { ceu, nuvens, longe, mar, fundo, blocos, fach
     { tipo: "particulas", n: 14, semente: 92, area: [0, 316, 480, 44], vx: 2, vy: 0, balanco: [4, 1], tamanho: [1, 2], cores: ["cfe0f0", "98b4d8"], pisca: 2 },
   ],
 });
+
+// ============================================================ o primeiro andar: as rochas e o naufrágio
+{
+  const [ultimo, segundo, terceiro, rochedo, primeiro] = pisos("2-9/1"), f = new Tela(W, H), b = new Tela(W, H), MAR = 296, lua = [180, 74];
+  const noite = ceuEmFaixas(new Tela(W, H), NOITE, { y1: 420, semente: 2301, clarao: [lua[0], lua[1], 120, 0.4] }); estrelado(noite, 120, ["#c2d9ec", "#ffffff"], { semente: 2302, y1: 230 }); disco(noite, lua[0], lua[1], 26, [...NOITE.slice(6), hex("#f2f8ff")], { semente: 2303, halo: 3, forca: 0.5 });
+  for (const [cx, y, l, a, s] of [[330, 270, 220, 60, 2304], [60, 262, 180, 44, 2305], [450, 230, 150, 40, 2306]]) nuvem((X, Y, k) => noite.px(X, Y, mix(noite.ler(X, Y) || NOITE[2], tom(NUVEM, k), 0.7)), cx, y, l, a, { n: 14, semente: s });
+  // o mar, com o caminho de luz da lua
+  const agua = new Tela(W, H).cada((x, y) => { if (y < MAR) return 0; const v = y - MAR, onda = noise2(x / (9 + v * 0.3), y / 1.7, 2311), luz = Math.exp(-(((x - lua[0]) / (16 + v * 0.7)) ** 2)); return tom(AGUA, degrau(clamp(0.2 + 0.1 * smooth(60, 0, v) + 0.12 * onda + (onda > 0.1 ? 0.5 * luz : 0)), 18, x, y)); });
+  // o casco de um navio partido, encalhado
+  const casco = new Tela(W, H); poligono(casco, [[312, 330], [330, 268], [350, 262], [420, 262], [470, 226], [476, 236], [452, 330]], (x, y) => tom(MADEIRA, clamp(0.4 - 0.1 * smooth(270, 330, y) + 0.1 * noise2(x / 14, y / 1.6, 2321) - ((y + Math.round((x - 312) * 0.12)) % 8 === 0 ? 0.18 : 0))));
+  for (let i = 0; i < 6; i++) curva([[346 + i * 17, 300, 2.6], [340 + i * 17, 272, 2.4], [352 + i * 17, 236 - 5 * (i % 2), 1.6]]).forEach(([x, y, g]) => { for (let u = -g; u <= g; u++) casco.px(x + u, y, tom(MADEIRA, 0.5 - 0.1 * u)); }); curva([[392, 262, 4], [404, 200, 3.4], [424, 150, 2.6]]).forEach(([x, y, g]) => { for (let u = -g; u <= g; u++) casco.px(x + u, y, tom(MADEIRA, 0.56 - 0.1 * u)); });
+  for (let v = 0; v < 48; v++) for (let u = 0; u < 34 - v * 0.3; u++) if (noise2(u / 5, v / 5, 2322) < 0.3) casco.px(410 - v * 0.24 + u, 178 + v + Math.sin(u / 5) * 2, tom(CAL, clamp(0.42 - 0.01 * u + 0.1 * Math.sin(u / 3)))); cabo(casco, 424, 152, 474, 228, MADEIRA[1], 6); cabo(casco, 422, 156, 348, 262, MADEIRA[1], 6);
+  f.colar(casco.cada((x, y, c) => (c ? mix(c, NOITE[2], 0.3) : 0)));
+  // o rochedo com a gruta acesa por dentro, e pedras com espuma
+  const gruta = (x, y) => y > 300 - 26 * Math.sqrt(clamp(1 - ((x - 170) / 36) ** 2)) && Math.abs(x - 170) < 36;
+  rochas(b, [rochedo.x0, rochedo.y, rochedo.x1, H], (x, y) => x >= rochedo.x0 + 1 + 2 * noise(y / 8, 2331) && x < rochedo.x1 - 1 + 2 * noise(y / 9, 2332), { semente: 2333, pedra: PEDRA, tam: [18, 15], base: 0.42, luz: (x, y) => 0.2 * smooth(230, 100, x) + 0.16 * smooth(244, 228, y) - 0.14 * smooth(270, H, y) });
+  for (let y = 270; y < H; y++) for (let x = 130; x < 210; x++) if (gruta(x, y)) b.px(x, y, tom(LUME, clamp(0.06 + 0.5 * Math.exp(-(((x - 178) / 18) ** 2) - ((y - 318) / 22) ** 2) + 0.05 * noise2(x / 4, y / 4, 2334)))); musgo(b, rochedo.x0, rochedo.x1, rochedo.y, MUSGO, { semente: 2335, grosso: 3, fios: 0.1 });
+  for (const [x, y, l, a, s] of [[56, 300, 60, 60, 2341], [250, 326, 46, 34, 2342], [6, 330, 50, 30, 2343], [452, 322, 60, 38, 2344]]) rochas(f, [x - l / 2, y - 10, x + l / 2, H], (X, Y) => Y > y + a * ((X - x) / (l / 2)) ** 2 + 3 * noise(X / 5, s), { semente: s, pedra: PEDRA, tam: [12, 10], base: 0.34 });
+  for (const [p, s, a] of [[ultimo, 2351, 30], [segundo, 2352, 28], [terceiro, 2353, 28], [primeiro, 2354, 18]]) { ilha(b, f, p, { pedra: PEDRA, topo: MUSGO, semente: s, ponta: a, claro: 0.5, lamina: 3 }); }
+  const espuma2 = folhaDeQuadros(8, 4, [0, 0, 480, 34], (i) => { const t = new Tela(480, 34); for (const [x0, x1, y] of [[84, 250, 26], [22, 92, 25], [306, 470, 27], [252, 318, 27]]) for (let x = x0; x < x1; x++) { const h = 2 + 2.4 * Math.sin(x / 4 + (TAU * i) / 8) + 1.6 * noise(x / 3, 2361); for (let v = 0; v < h; v++) t.px(x, y - v + 1.5 * Math.sin(x / 13 + (TAU * i) / 8), rgba(AGUA[v < 1 ? 7 : 8], 0.8 - v * 0.14)); } return t; });
+  const raso = new Tela(W, H).cada((x, y) => (y < 334 ? 0 : rgba(agua.ler(x, y), 0.72 + 0.28 * smooth(334, 352, y)))); // cobre o pé das pedras
+  salvarCena("2-9/1", "Farol da Lua", { ceu: noite, nuvens, mar: agua, fundo: f, blocos: b, braco, raso, espuma: espuma2 }, {
+    atras: [
+      { tipo: "imagem", arquivo: "ceu" }, { tipo: "imagem", arquivo: "nuvens", corre: 2 }, { tipo: "imagem", arquivo: "mar" },
+      { tipo: "quadros", arquivo: "braco", quadros: 12, colunas: 6, porSegundo: 5, em: [[60, 262, 3], [280, 268, 9]], voo: { x: 0, y: 0, dura: 2.4, pausa: 9 } },
+      { tipo: "imagem", arquivo: "fundo" }, { tipo: "imagem", arquivo: "blocos" },
+      { tipo: "luzes", cor: "ffb04a", forca: 0.4, treme: 0.2, em: [[176, 318, 46]] },
+      { tipo: "particulas", soma: true, n: 14, semente: 159, area: [0, 280, 480, 70], vx: 4, vy: 0, balanco: [10, 4], tamanho: [1, 1], cores: ["a4c0dc", "e8f2fa"], pisca: 3, halo: 4, forca: 0.7 },
+    ],
+    frente: [{ tipo: "imagem", arquivo: "raso" }, { tipo: "quadros", arquivo: "espuma", quadros: 8, colunas: 4, porSegundo: 6, em: [[0, 310, 0]] }],
+  });
+}

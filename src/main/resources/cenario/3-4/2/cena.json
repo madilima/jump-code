@@ -1,0 +1,15 @@
+{
+  "nome": "Vale dos Cogumelos",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"particulas","n":46,"semente":153,"area":[0,0,480,360],"vx":3,"vy":-8,"balanco":[10,6],"tamanho":[1,2],"cores":["8aecff","c8b0ff","64ffe0"],"pisca":4,"halo":6,"forca":0.8},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"imagem","arquivo":"flores"},
+    {"tipo":"luzes","cor":"34c4ec","forca":0.55,"treme":0.1,"em":[[369,49,40],[379,58,28],[268,139,32.5],[166,191,43],[252,282,34],[262,290,23.5],[88,70,28]]}
+  ],
+  "frente": [
+    {"tipo":"imagem","arquivo":"moldura"},
+    {"tipo":"particulas","n":14,"semente":154,"area":[60,0,360,330],"vx":-4,"vy":-9,"balanco":[12,8],"tamanho":[2,3],"cores":["34c4ec","e6ffff"],"pisca":3,"halo":9,"forca":0.8}
+  ]
+}

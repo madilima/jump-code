@@ -3,9 +3,10 @@
 //   node arte/fase1-4.mjs previa.png grava também uma prévia
 
 import {
-  H, Rng, TAU, Tela, W, alvenaria, cabo, clamp, degrau, fbm, folhaDeQuadros, hex, iluminar, lerp, mapa, massa, noise, noise2,
-  nuvem, poligono, rampa, rand, relevo, rgba, salvarCena, smooth, tom, vao,
+  aduelas, alvenaria, cabo, clamp, degrau, fbm, folhaDeQuadros, H, hex, iluminar, mapa, massa, noise, noise2, nuvem, pisos, poligono, rampa, rand,
+  relevo, rgba, Rng, salvarCena, smooth, TAU, Tela, tom, vao, W,
 } from "./pincel.mjs";
+import { elos, laje, prancha, sino, sombraDe } from "./pecas.mjs";
 
 const PEDRA = rampa("#0b0d11", "#131a1f", "#1c292e", "#25393e", "#304a4e", "#3d5d5f", "#4e7171", "#658985", "#86a8a0", "#b4cfc0");
 const PARDA = rampa("#0e0d10", "#1a191c", "#282829", "#373a38", "#484d49", "#5b625b", "#727a70", "#8d9587", "#adb3a1", "#ced3bf");
@@ -16,7 +17,7 @@ const MALVA = rampa("#6f5f78", "#7f6c81", "#927a88", "#a98a8e", "#c49b92", "#e2b
 const VIDRO = rampa("#4a1a0a", "#6e2a0a", "#943e0b", "#b6541a", "#d66d20", "#ed8127", "#f59a35", "#f8b84e", "#f9d47a", "#fdf0b4");
 const PANO = rampa("#1b0a18", "#2f0f20", "#481527", "#631b2d", "#7f2735", "#9c393e", "#c05c4a");
 
-const solido = mapa("1-4"), chao = massa(solido, { semente: 23, lado: 1.4, desce: 2, come: 2.5 });
+const solido = mapa("1-4/1"), chao = massa(solido, { semente: 23, lado: 1.4, desce: 2, come: 2.5 });
 const PESOS = [[360, 84], [360, 192]], VIGA = [264, 240];
 
 // ------------------------------------------------------------ 1. o céu do fim da tarde
@@ -253,7 +254,7 @@ const raios = new Tela(W, H).cada((x, y) => {
 
 const po = (n, semente) => ({ tipo: "particulas", soma: true, n, semente, area: [10, 40, 460, 310], vx: -2, vy: 3, balanco: [12, 5], tamanho: [1, 1], cores: ["ffd08a", "ffb060", "fff0c8"], pisca: 7, halo: 4, forca: 0.6 });
 const rodas = RODAS.map(({ nome, cx, cy, folha: [, q, meio] }) => ({ tipo: "quadros", arquivo: nome, quadros: q, colunas: Math.min(q, 8), porSegundo: 6, em: [[cx - meio, cy - meio, 0]] }));
-salvarCena("1-4", "Torre do Relógio", { ceu, nuvens, fundo, raios, blocos, pendulo, flamula, minutos: ponteiro(60, 60, 1.4), horas: ponteiro(48, 40, 2.2), ...Object.fromEntries(RODAS.map((r) => [r.nome, r.folha[0]])) }, {
+salvarCena("1-4/1", "Torre do Relógio", { ceu, nuvens, fundo, raios, blocos, pendulo, flamula, minutos: ponteiro(60, 60, 1.4), horas: ponteiro(48, 40, 2.2), ...Object.fromEntries(RODAS.map((r) => [r.nome, r.folha[0]])) }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "imagem", arquivo: "nuvens", corre: -4 },
@@ -270,3 +271,41 @@ salvarCena("1-4", "Torre do Relógio", { ceu, nuvens, fundo, raios, blocos, pend
   ],
   frente: [po(8, 40)],
 });
+
+// ============================================================ o segundo andar: o sino
+{
+  const [alto, esquerda, peso, meio, baixo] = pisos("1-4/2"), f = new Tela(W, H), b = new Tela(W, H), VAOS = [[66, 116, 46, 50, 300], [240, 104, 62, 66, 316], [414, 116, 46, 50, 300]].map((v) => vao(...v)), fora = (x, y) => VAOS.some((v) => v(x, y));
+  const longe = (x, y) => Math.exp(-(((x - 240) / 190) ** 4)) * 0.2 - 0.16 * smooth(250, H, y);
+  alvenaria(f, [0, 0, W, H], (x, y) => !fora(x, y), { semente: 701, pedra: PEDRA, fria: PARDA, base: 0.36, alto: [9, 12], largo: [15, 25], luz: longe });
+  for (const [cx, cy, rx, ry] of [[66, 116, 46, 50], [240, 104, 62, 66], [414, 116, 46, 50]]) aduelas(f, cx, cy, rx, ry, 10, 13, { semente: cx, pedra: PARDA, base: 0.5, luz: longe });
+  for (const [x0, x1, y] of [[18, 114, 300], [176, 304, 316], [366, 462, 300]]) { for (let v = 0; v < 8; v++) for (let x = x0 - 4; x < x1 + 4; x++) f.px(x, y + v, tom(PARDA, [0.86, 0.74, 0.62, 0.2, 0.44, 0.4, 0.34, 0.14][v] + 0.04 * noise(x / 5, y))); for (let x = x0 + 6; x < x1 - 4; x += 13) for (let v = 0; v < 26; v++) { const m = 2 + 1.8 * Math.sin((v / 26) * Math.PI) ** 2; for (let u = -m; u <= m; u++) f.px(x + u, y - 1 - v, tom(PARDA, 0.5 - 0.07 * u)); } for (let x = x0; x < x1; x++) for (let v = 0; v < 4; v++) f.px(x, y - 30 + v, tom(PARDA, 0.8 - 0.14 * v)); }
+  // o madeirame do telhado e o que faz o sino bater
+  const trave = (x0, y0, x1, y1, g, k = 0.4) => { const n = Math.hypot(x1 - x0, y1 - y0); for (let i = 0; i <= n; i += 0.5) for (let v = 0; v < g; v++) f.px(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n + v, tom(BRONZE, k - 0.03 * v + (v === 0 ? 0.16 : 0) + 0.08 * noise2(i / 9, v / 1.5, x0 + y0))); };
+  trave(0, 70, 240, -40, 9, 0.3); trave(W, 70, 240, -40, 9, 0.3); trave(0, 20, W, 20, 10, 0.36); trave(108, 20, 150, 74, 7, 0.28); trave(372, 20, 330, 74, 7, 0.28);
+  elos(f, 414, 30, 62, BRONZE.slice(3)); elos(f, 418, 30, 62, BRONZE.slice(3)); for (const x of [peso.x0 + 12, peso.x1 - 13]) elos(f, x, 30, peso.y, BRONZE.slice(3)); for (const x of [alto.x0 + 6, alto.x1 - 7]) elos(f, x, 28, alto.y, BRONZE.slice(3));
+  const rodas = [["rodaA", 118, 58, 30, 11, 4, 1, 0.34, 0.1], ["rodaB", 334, 270, 40, 15, 5, -1, 0.3, 0], ["rodaC", 150, 336, 28, 10, 4, 1, 0.36, 0.3]].map(([nome, cx, cy, r, n, s, g, base, fase]) => ({ nome, cx, cy, folha: roda(r, n, s, g, base, fase) }));
+  // o que segura o jogador: o contrapeso de bronze, as lajes e um andaime
+  relevo(b, [peso.x0, peso.y, peso.x1, peso.base], (x, y) => {
+    const u = x - peso.x0, v = y - peso.y, a = peso.base - peso.y, l = peso.x1 - peso.x0;
+    if (v < 6) return [0.98, 0.86, 0.72, 0.56, 0.3, 0.1][v];
+    if (v > a - 7) return [0.12, 0.62, 0.5, 0.4, 0.3, 0.2, 0.1][v - a + 7];
+    const c = u / l, anel = v % 26 < 3 ? [0.2, 0.12, -0.1][v % 26] : 0, d = Math.hypot(u - l / 2, v - a / 2), selo = Math.abs(d - 20) < 1.4 || Math.abs(d - 14) < 0.8 || (d < 12 && Math.abs(((Math.atan2(v - a / 2, u - l / 2) / TAU) * 8 + 8) % 1 - 0.5) < 0.2);
+    return u < 1 || u > l - 2 ? 0.2 : 0.14 + 0.44 * Math.sin(Math.PI * clamp(c * 0.96 + 0.02)) ** 1.2 * (1.2 - 0.7 * c) + (d > 24 ? anel : 0) + (selo ? 0.2 : 0);
+  }, BRONZE, { brilho: 0.08, sombra: 0.1 });
+  for (let v = 0; v < 12; v++) for (let k = -5; k <= 5; k++) if (Math.abs(k) <= 5 - v * 0.42) f.px(240 + k, peso.base + v, tom(BRONZE, 0.46 - 0.05 * k - 0.02 * v));
+  for (const [p, s] of [[esquerda, 711], [baixo, 712]]) laje(b, f, p, { pedra: PEDRA, fria: PARDA, semente: s, claro: 0.54, luz: () => 0.08 });
+  for (const [p, s] of [[alto, 713], [meio, 714]]) prancha(b, f, p, { madeira: BRONZE.slice(0, 9), semente: s, corda: p === meio ? undefined : BRONZE.slice(1, 6), ate: 200 });
+  for (const p of [alto, esquerda, meio, baixo]) sombraDe(f, p, 0.4, 12, PEDRA[0]);
+  for (const [x, y] of [[34, 104], [170, 224], [24, 308]]) { ["..k..", ".kkk.", "kookk", "kowok", "kwwok", "kowok", "kkkkk", ".kkk."].forEach((l, j) => [...l].forEach((c, i) => c !== "." && f.px(x + i, y - 4 + j, c === "k" ? BRONZE[2] : c === "w" ? hex("#fff6c8") : hex("#ffb648")))); iluminar(f, x + 2, y, 46, hex("#ffa23c"), 0.6, { base: 0.16 }); }
+  const SINO = [150, 150], bate = folhaDeQuadros(16, 8, [0, 0, ...SINO], (i) => { const t = new Tela(...SINO); sino(t, 75, 12, 48, 88, BRONZE, 0.2 * Math.sin((TAU * i) / 16)); return t; });
+  salvarCena("1-4/2", "Torre do Relógio", { ceu, nuvens, fundo: f, raios: new Tela(W, H).cada((x, y) => { let q = 0; for (const [c, y0, l, k] of [[44, 120, 20, 0.7], [90, 120, 14, 0.7], [204, 110, 22, 1], [262, 100, 26, 1], [396, 120, 18, 0.8], [440, 120, 14, 0.7]]) { const d = y - y0; if (d > 0) q += k * Math.max(0, 1 - ((x - c + d * 0.5) / (l + d * 0.08)) ** 2) * smooth(250, 40, d); } q = degrau(q, 6, x, y); return q > 0 ? rgba(hex("#ffa95c"), Math.min(0.2, q * 0.15)) : 0; }), blocos: b, sino: bate, ...Object.fromEntries(rodas.map((r) => [r.nome, r.folha[0]])) }, {
+    atras: [
+      { tipo: "imagem", arquivo: "ceu" }, { tipo: "imagem", arquivo: "nuvens", corre: -4 }, { tipo: "imagem", arquivo: "fundo" },
+      { tipo: "quadros", arquivo: "sino", quadros: 16, colunas: 8, porSegundo: 7, em: [[414 - 74, 50, 0]] },
+      ...rodas.map(({ nome, cx, cy, folha: [, q, m] }) => ({ tipo: "quadros", arquivo: nome, quadros: q, colunas: Math.min(q, 8), porSegundo: 6, em: [[cx - m, cy - m, 0]] })),
+      { tipo: "imagem", arquivo: "raios", soma: true, pulso: [0.65, 1, 12] }, { tipo: "imagem", arquivo: "blocos" },
+      { tipo: "luzes", cor: "ffa23c", forca: 0.4, em: [[36, 104, 34], [172, 224, 34], [26, 308, 34]] }, po(30, 60),
+    ],
+    frente: [po(8, 100)],
+  });
+}

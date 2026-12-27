@@ -3,10 +3,11 @@
 //   node arte/fase2-1.mjs previa.png grava também uma prévia
 
 import {
-  H, Tela, W, cabo, clamp, degrau, fbm, folhaDeQuadros, hex, iluminar, mapa, massa, mix, musgo, noise, noise2, nuvem, rampa, rand,
-  rgba, rochas, salvarCena, smooth, tom,
+  cabo, casca as pintaCasca, clamp, degrau, fbm, folhaDeQuadros, H, hex, iluminar, lamina, mapa, massa, mix, musgo, noise, noise2, nuvem, pisos,
+  rampa, rand, rgba, rochas, salvarCena, smooth, Tela, tom, vao, W,
 } from "./pincel.mjs";
 import { arcoDoPortal, cascaDe, galhada, mato, pintaGalhos, riscaRunas, toco, tora, vultoDePinheiro } from "./mata.mjs";
+import { ceuEmFaixas, disco, prancha, sombraDe } from "./pecas.mjs";
 
 const CEU = rampa("#46596c", "#565676", "#6c4a78", "#8a3f74", "#ae3a66", "#d04452", "#ea5a41", "#f87d3c", "#ffa646", "#ffd06a", "#ffeb9c");
 const NUVEM = rampa("#5a3a68", "#7c3a6c", "#a63c66", "#d04a55", "#f06a48", "#ff9650", "#ffc773");
@@ -20,7 +21,7 @@ const FRIA = rampa("#0c0b18", "#171629", "#26253e", "#393855", "#514f6e", "#716f
 const RUNA = rampa("#4a1f5e", "#8a3aa8", "#d070e8", "#ffc0ff");
 const MUSGO = rampa("#150f1a", "#2a1a26", "#4a2a2e", "#7a4433", "#b8683c", "#eba055");
 
-const solido = mapa("2-1"), CHAO = 324, SOL = [300, 262];
+const solido = mapa("2-1/1"), CHAO = 324, SOL = [300, 262];
 
 // ------------------------------------------------------------ 1. o céu em fogo e a mata longe
 const ceu = new Tela(W, H).cada((x, y) => {
@@ -110,7 +111,7 @@ const corvo = folhaDeQuadros(4, 4, [0, 0, 13, 9], (i) => {
 const runas = new Tela(W, H);
 riscaRunas(RUNAS, (x, y) => runas.px(x, y, rgba(RUNA[2], 0.8)));
 
-salvarCena("2-1", "Floresta Rubra", { ceu, mata, fundo, runas, blocos, relva, perto, corvo }, {
+salvarCena("2-1/1", "Floresta Rubra", { ceu, mata, fundo, runas, blocos, relva, perto, corvo }, {
   atras: [
     { tipo: "imagem", arquivo: "ceu" },
     { tipo: "quadros", arquivo: "corvo", quadros: 4, colunas: 4, porSegundo: 7, em: [[-20, 96, 0], [-34, 108, 0.4], [-48, 92, 0.9], [-10, 150, 14]], voo: { x: 530, y: -46, dura: 21, pausa: 5, balanco: 5 } },
@@ -126,3 +127,32 @@ salvarCena("2-1", "Floresta Rubra", { ceu, mata, fundo, runas, blocos, relva, pe
     { tipo: "imagem", arquivo: "perto" },
   ],
 });
+
+// ============================================================ o segundo andar: as pontas dos pinheiros
+{
+  const [alto, casa, tabuas, galho, toras] = pisos("2-1/2"), f = new Tela(W, H), b = new Tela(W, H), arde = ceuEmFaixas(new Tela(W, H), CEU, { y1: 330, curva: 1.05, semente: 1401, clarao: [300, 300, 130, 0.3] });
+  for (const [cx, y, l, a, s] of [[90, 110, 170, 26, 1402], [340, 80, 200, 30, 1403], [220, 176, 190, 22, 1404], [440, 190, 130, 24, 1405]]) nuvem((X, Y, k, q) => { if (q > 0.12) arde.px(X, Y, mix(arde.ler(X, Y) || CEU[4], tom(NUVEM, k), 0.75)); }, cx, y, l, a, { n: 12, semente: s, claro: 0.62 });
+  disco(arde, 300, 292, 40, CEU.slice(6), { semente: 1406, halo: 2.6, forca: 0.6, manchas: 0 });
+  // três fileiras de pontas de pinheiro, cada vez mais escuras
+  for (const [n, base, a, r, k0, s] of [[26, 356, 90, 24, 0.4, 1411], [17, 368, 130, 32, 0.2, 1412], [11, 384, 176, 42, 0.04, 1413]]) for (let i = 0; i < n; i++) vultoDePinheiro(f, ((i + rand(i, s)) / n) * W, base, a * (0.7 + 0.5 * rand(i, s + 1)), r, (k, x, y) => mix(tom(CASCA, k0 + 0.16 * (1 - k)), CEU[5], 0.42 * k0 + 0.16 * smooth(300, 180, y) * (k0 > 0.1)), s + i);
+  // os dois mastros vivos, com a casa na árvore pregada no do meio
+  const tronco = (x, r, s, lado) => pintaCasca(f, [x - r - 8, 0, x + r + 9, H], (X, Y) => { const m = r * (0.8 + 0.3 * (Y / H)) + 1.6 * noise(Y / 11, s), u = (X - x - 3 * noise(Y / 80, s + 1)) / m; return Math.abs(u) < 1 ? [(u + 1) / 2, Y, m * 2] : undefined; }, CASCA, { semente: s, claro: (u) => 0.2 + 0.46 * smooth(lado > 0 ? 0.4 : 0.6, lado > 0 ? 1 : 0, u) });
+  tronco(252, 17, 1421, 1); tronco(74, 13, 1422, 1); tronco(410, 14, 1423, -1);
+  for (const [x, y, a, c, s] of [[262, 30, -0.4, 60, 1431], [240, 60, -2.7, 66, 1432], [84, 60, -0.5, 60, 1433], [66, 210, -2.6, 50, 1434], [400, 110, -2.7, 62, 1435], [418, 200, -0.4, 50, 1436], [262, 250, -0.3, 54, 1437]]) { const g = galhada(x, y, a, c, 4, { semente: s, nivel: 4 }); pintaGalhos(f, g, cascaDe(CASCA, { semente: s, lado: 1, base: 0.26 })); g.forEach(([, , , x1, y1], i) => { if (i % 3 === 0) for (let k = 0; k < 5; k++) lamina((X, Y, t) => f.px(X, Y, tom(CASCA, 0.16 + 0.26 * t)), x1, y1, 0.9 + k * 0.32, 9, 1.6, 0.2, 0.4); }); }
+  const parede = [casa.x0 + 8, casa.y - 46, casa.x1 - 8, casa.y], porta = vao(casa.x0 + 24, casa.y - 20, 8, 9, casa.y), olho = (x, y) => Math.hypot(x - casa.x1 + 25, y - casa.y + 24) < 7;
+  for (let y = parede[1]; y < parede[3]; y++) for (let x = parede[0]; x < parede[2]; x++) f.px(x, y, porta(x, y) ? tom(CASCA, 0.08) : olho(x, y) ? tom(MIOLO, Math.abs(x - casa.x1 + 25) < 1 || Math.abs(y - casa.y + 24) < 1 ? 0.1 : 0.9) : tom(MIOLO, clamp(0.26 + 0.1 * noise2(x / 2, y / 9, 1441) - ((x - parede[0]) % 8 === 0 ? 0.16 : 0) + 0.12 * smooth(parede[0], parede[2], x))));
+  for (let v = 0; v < 26; v++) for (let u = -(16 + v * 1.1); u <= 16 + v * 1.1; u++) f.px((casa.x0 + casa.x1) / 2 + u, casa.y - 70 + v, tom(CASCA, clamp(0.34 + (v % 6 < 1 ? 0.3 : 0) - (v % 6 === 5 ? 0.14 : 0) + 0.1 * noise2(u / 3, v, 1442) + 0.12 * (u / 40))));
+  for (let y = casa.base; y < galho.y; y++) for (const x of [casa.x0 + 14, casa.x0 + 26]) f.px(x, y, tom(MIOLO, 0.3)); for (let y = casa.base + 4; y < galho.y; y += 7) for (let x = casa.x0 + 14; x < casa.x0 + 27; x++) f.px(x, y, tom(MIOLO, 0.46));
+  for (const [p, s] of [[casa, 1451], [tabuas, 1452]]) { prancha(b, f, p, { madeira: MIOLO.slice(0, 5), semente: s, luz: -0.04 }); sombraDe(f, p, 0.4, 12, CASCA[0]); }
+  for (const [p, s, pontas] of [[alto, 1453, [true, true]], [galho, 1454, [true, true]], [toras, 1455, [true, true]]]) { tora(b, [p.x0, p.y, p.x1, p.base], CASCA, MIOLO, { semente: s, lado: 1, pontas }); musgo(b, p.x0 + 4, p.x1 - 4, p.y, MUSGO, { semente: s, grosso: 2, sobe: 0.8, fios: 0 }); }
+  cabo(f, galho.x0 + 8, galho.y, 80, 150, tom(MIOLO, 0.3)); cabo(f, galho.x1 - 8, galho.y, 246, 160, tom(MIOLO, 0.3)); cabo(f, toras.x0 + 6, toras.y, 262, 230, tom(MIOLO, 0.3)); cabo(f, toras.x1 - 6, toras.y, 404, 220, tom(MIOLO, 0.3)); cabo(f, alto.x0 + 5, alto.y, 404, -10, tom(MIOLO, 0.3)); cabo(f, alto.x1 - 5, alto.y, 416, -10, tom(MIOLO, 0.3));
+  iluminar(f, casa.x1 - 25, casa.y - 24, 50, hex("#ffb35a"), 0.6);
+  salvarCena("2-1/2", "Floresta Rubra", { ceu: arde, fundo: f, blocos: b, corvo }, {
+    atras: [
+      { tipo: "imagem", arquivo: "ceu" }, { tipo: "quadros", arquivo: "corvo", quadros: 4, colunas: 4, porSegundo: 7, em: [[-20, 176, 6], [-34, 188, 6.4], [-48, 172, 6.9]], voo: { x: 530, y: -86, dura: 23, pausa: 6, balanco: 8 } },
+      { tipo: "imagem", arquivo: "fundo" }, { tipo: "luzes", cor: "ffa04a", forca: 0.4, treme: 0.2, em: [[casa.x1 - 25, casa.y - 24, 42]] }, { tipo: "imagem", arquivo: "blocos" },
+      { tipo: "particulas", n: 18, semente: 141, area: [0, 0, 480, 360], vx: -9, vy: 10, balanco: [16, 5], tamanho: [1, 2], cores: ["f08a50", "c25a45", "ffc773"] },
+    ],
+    frente: [{ tipo: "particulas", n: 6, semente: 170, area: [0, 0, 480, 360], vx: -14, vy: 16, balanco: [18, 6], tamanho: [2, 2], cores: ["f08a50", "8a3c42"] }],
+  });
+}

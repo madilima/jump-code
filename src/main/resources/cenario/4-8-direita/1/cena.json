@@ -1,0 +1,14 @@
+{
+  "nome": "Observatório do Pico",
+  "pista": "Na estação do teleférico, há uma cabana acesa do outro lado do abismo, à direita",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"planetas","quadros":16,"colunas":8,"porSegundo":6,"em":[[308,216,0]]},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ffa850","forca":0.46,"treme":0.16,"em":[[416,311,60],[60,226,46],[330,226,46]]}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":30,"semente":481,"area":[14,10,452,320],"vx":1,"vy":4,"balanco":[9,6],"tamanho":[1,1],"cores":["ffffff","d8e4ff","fff6cc"],"pisca":3,"halo":4,"forca":0.6}
+  ]
+}

@@ -1,5 +1,5 @@
 // Desenha os ícones da interface e do mapa, de 16x16, lado a lado na ordem de Icone.java.
-//   node arte/icones.mjs            grava icones.png, papel-1.png a papel-3.png e portal.png em src/main/resources/interface
+//   node arte/icones.mjs            grava icones.png, papel-1.png a papel-5.png e portal.png em src/main/resources/interface
 //   node arte/icones.mjs previa.png grava também uma prévia ampliada
 
 import { dirname, join } from "node:path";
@@ -37,7 +37,7 @@ const nomes = Object.keys(ICONES), folha = new Tela(LADO * nomes.length, LADO);
 nomes.forEach((n, i) => desenho(folha, ICONES[n], COR, i * LADO, 0));
 folha.salvar(join(PASTA, "icones.png"));
 
-// o papel do mapa de cada mundo, manchado e com a beira gasta: um pergaminho, uma carta do céu e um sonho
+// o papel do mapa de cada mundo, manchado e com a beira gasta: um pergaminho, uma carta do céu, um sonho, uma folha de gelo e uma placa de circuito
 const papel = (cores) => new Tela(W, H).cada((x, y) => {
   const beira = Math.min(x + 5 * noise(y / 11, 1), W - 1 - x + 5 * noise(y / 13, 2), y + 5 * noise(x / 12, 3), H - 1 - y + 5 * noise(x / 10, 4));
   const k = 0.84 - 0.62 * smooth(26, 0, beira) - 0.16 * smooth(90, 20, beira) + 0.13 * fbm(x / 52, y / 46, 5) + 0.05 * noise2(x / 2.2, y / 2.2, 6) - (rand(x, y, 7) < 0.012 ? 0.09 : 0);
@@ -46,8 +46,8 @@ const papel = (cores) => new Tela(W, H).cada((x, y) => {
 papel(rampa("#5a3b22", "#7a5530", "#9c7443", "#b98f58", "#cda76e", "#dab985", "#e4c897", "#ecd4a8")).salvar(join(PASTA, "papel-1.png"));
 
 const ceu = papel(rampa("#0b0a1c", "#11112a", "#171938", "#1d2247", "#232b56", "#293462", "#2f3c6d", "#354577"));
-// o jogo escreve ao lado de cada fase, sempre nas mesmas alturas: ali o céu fica quase limpo
-const escrito = (y) => [20, 140, 260].some((alto) => y > alto && y < alto + 58);
+// o jogo escreve ao lado de cada fase, sempre nas mesmas alturas: ali o papel fica quase limpo
+const escrito = (y) => (y > 78 && y < 176) || y > 318;
 const risca = (x, y, a) => ceu.tinge(x, y, hex("#8fb4e8"), escrito(y) ? a * 0.3 : a);
 for (const [cx, cy, r] of [[70, 92, 58], [70, 92, 40], [412, 262, 74], [412, 262, 52], [396, 60, 34], [84, 300, 46]])
   for (let a = 0; a < 720; a++) if (a % 12 < 8) risca(cx + r * Math.cos((a * Math.PI) / 360), cy + r * Math.sin((a * Math.PI) / 360), 0.22);
@@ -67,6 +67,34 @@ for (const [cx, cy, r, s] of [[66, 100, 62, 1], [418, 106, 70, -1], [60, 318, 46
   }
 for (let i = 0; i < 90; i++) sonho.tinge(rand(i, 1, 14) * W, rand(i, 2, 14) * H, hex("#ffe6b8"), 0.2 + 0.4 * rand(i, 3, 14));
 sonho.salvar(join(PASTA, "papel-3.png"));
+
+const geada = papel(rampa("#3a6496", "#5a88b6", "#7ca8d0", "#98c0e2", "#b0d4ee", "#c4e2f4", "#d6eef9", "#e8f7fd"));
+// cristais de gelo de seis pontas, cada um com os seus galhos
+for (const [cx, cy, r, s] of [[72, 40, 34, 1], [418, 78, 60, 2], [52, 248, 58, 3], [128, 210, 24, 4], [436, 232, 40, 5], [366, 292, 50, 6], [352, 168, 22, 7], [110, 300, 28, 8], [458, 338, 26, 9]])
+  for (let p = 0; p < 6; p++) {
+    const a = (p * TAU) / 6 + 0.3 * rand(s, 21), linha = (x, y, w, c, f) => { for (let k = 0; k < c; k += 0.6) for (const [u, v] of [[0, 0], [1, 0]]) geada.tinge(x + k * Math.cos(w) + u, y + k * Math.sin(w) + v, hex(v || u ? "#ffffff" : "#4e86bc"), (escrito(y + k * Math.sin(w)) ? 0.14 : 0.42) * f); };
+    linha(cx, cy, a, r, 1);
+    for (let g = 1; g < 5; g++) for (const l of [-1, 1]) linha(cx + r * 0.2 * g * Math.cos(a), cy + r * 0.2 * g * Math.sin(a), a + l * 1.05, r * (0.12 + 0.26 * rand(g, s, 22)) * (1.2 - 0.16 * g), 0.8);
+  }
+for (let i = 0; i < 240; i++) geada.tinge(rand(i, 1, 23) * W, rand(i, 2, 23) * H, hex("#ffffff"), 0.4 + 0.5 * rand(i, 3, 23));
+geada.salvar(join(PASTA, "papel-4.png"));
+
+const placa = papel(rampa("#04060f", "#070d1a", "#0a1424", "#0c1b2e", "#0f2338", "#122b42", "#15334c", "#193c57"));
+// trilhas que andam reto, viram na diagonal e acabam num furo de solda
+for (let i = 0; i < 46; i++) {
+  const s = i % 2 ? 1 : -1, cor = hex(["#38c8c0", "#38c8c0", "#d458b0", "#e8a84c"][i % 4]), x0 = s < 0 ? 4 + 140 * rand(i, 31) : W - 4 - 140 * rand(i, 31), y0 = 6 + 7.6 * i;
+  let [x, y, dx, dy] = [x0, y0, -s, 0];
+  const furo = (cx, cy) => { for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) { const d = Math.hypot(u, v); if (d < 3.4 && d > 1.4) placa.tinge(cx + u, cy + v, cor, escrito(cy) ? 0.12 : 0.6); } };
+  furo(x, y);
+  for (let t = 0; t < 4; t++) {
+    const c = Math.round(8 + 26 * rand(i, t, 32));
+    for (let k = 0; k < c; k++) { x += dx; y += dy; if (k > 2 || t) placa.tinge(x, y, cor, escrito(y) ? 0.1 : 0.44); }
+    [dx, dy] = dy ? [rand(i, t, 33) < 0.5 ? -s : s, 0] : [dx, rand(i, t, 34) < 0.5 ? 1 : -1];
+  }
+  furo(x, y);
+}
+for (let i = 0; i < 70; i++) placa.tinge(rand(i, 1, 35) * W, rand(i, 2, 35) * H, hex("#a8fff4"), 0.2 + 0.4 * rand(i, 3, 35));
+placa.salvar(join(PASTA, "papel-5.png"));
 
 // o portal aberto: uma espiral de luz em oito quadros
 const LUZ = rampa("#1c0f45", "#371c7c", "#5a2fb8", "#8649e6", "#b678ff", "#e0b4ff", "#ffffff");

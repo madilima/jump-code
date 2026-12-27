@@ -1,0 +1,13 @@
+{
+  "nome": "Gruta dos Cristais",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"particulas","n":30,"semente":113,"area":[120,60,250,230],"vx":4,"vy":-5,"balanco":[10,6],"tamanho":[1,2],"cores":["ff9af0","b8a0ff"],"pisca":4,"halo":5,"forca":0.8},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"luzes","cor":"ff70d8","forca":0.34,"treme":0.06,"em":[[246,170,130],[242,38,32],[206,180,38.400000000000006],[398,291,28.8]]},
+    {"tipo":"imagem","arquivo":"blocos"}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":26,"semente":114,"area":[40,20,400,330],"vx":0,"vy":-9,"balanco":[6,3],"tamanho":[1,1],"cores":["ffbcf0","ff86dc","fff0fc"],"pisca":2.4,"halo":4,"forca":0.9}
+  ]
+}

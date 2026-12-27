@@ -1,0 +1,17 @@
+{
+  "nome": "Farol da Lua",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"nuvens","corre":2},
+    {"tipo":"imagem","arquivo":"mar"},
+    {"tipo":"quadros","arquivo":"braco","quadros":12,"colunas":6,"porSegundo":5,"em":[[60,262,3],[280,268,9]],"voo":{"x":0,"y":0,"dura":2.4,"pausa":9}},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"luzes","cor":"ffb04a","forca":0.4,"treme":0.2,"em":[[176,318,46]]},
+    {"tipo":"particulas","soma":true,"n":14,"semente":159,"area":[0,280,480,70],"vx":4,"vy":0,"balanco":[10,4],"tamanho":[1,1],"cores":["a4c0dc","e8f2fa"],"pisca":3,"halo":4,"forca":0.7}
+  ],
+  "frente": [
+    {"tipo":"imagem","arquivo":"raso"},
+    {"tipo":"quadros","arquivo":"espuma","quadros":8,"colunas":4,"porSegundo":6,"em":[[0,310,0]]}
+  ]
+}

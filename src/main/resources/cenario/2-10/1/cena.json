@@ -1,0 +1,15 @@
+{
+  "nome": "Observatório das Estrelas",
+  "atras": [
+    {"tipo":"imagem","arquivo":"noite"},
+    {"tipo":"quadros","arquivo":"cadente","quadros":1,"porSegundo":1,"em":[[130,20,5]],"voo":{"x":200,"y":110,"dura":0.8,"pausa":8.4}},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"quadros","arquivo":"chama","quadros":4,"porSegundo":8,"em":[[121,103,0],[126,106,0.31],[327,165,0.62],[332,161,0.9299999999999999],[337,166,1.24],[231,270,1.55],[236,273,1.8599999999999999],[57,32,2.17],[62,35,2.48]]},
+    {"tipo":"luzes","cor":"ffb858","forca":0.34,"treme":0.18,"em":[[24,36,50],[132,108,50],[336,168,50],[132,252,50],[240,276,50]]},
+    {"tipo":"particulas","soma":true,"n":34,"semente":160,"area":[20,20,440,320],"vx":2,"vy":-4,"balanco":[12,8],"tamanho":[1,1],"cores":["fff0b8","f2c0d2"],"pisca":5,"halo":4,"forca":0.7}
+  ],
+  "frente": [
+
+  ]
+}

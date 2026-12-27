@@ -1,0 +1,14 @@
+{
+  "nome": "Cemitério na Névoa",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"quadros","arquivo":"sino","quadros":16,"colunas":8,"porSegundo":7,"em":[[206,92,0]]},
+    {"tipo":"imagem","arquivo":"nevoaAtras","y":236,"corre":5},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"particulas","n":14,"semente":149,"area":[0,0,480,360],"vx":8,"vy":7,"balanco":[16,5],"tamanho":[1,2],"cores":["614660","4a324f","98b48c"]}
+  ],
+  "frente": [
+    {"tipo":"imagem","arquivo":"nevoaFrente","y":262,"corre":9}
+  ]
+}

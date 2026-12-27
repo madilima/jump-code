@@ -1,0 +1,15 @@
+{
+  "nome": "Ninho da Hidra",
+  "atras": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"quadros","arquivo":"raio","quadros":6,"colunas":6,"porSegundo":12,"em":[[120,60,0]],"voo":{"x":0,"y":0,"dura":0.5,"pausa":8}},
+    {"tipo":"quadros","arquivo":"raio","quadros":6,"colunas":6,"porSegundo":12,"em":[[360,40,3]],"voo":{"x":0,"y":0,"dura":0.5,"pausa":11}},
+    {"tipo":"imagem","arquivo":"fundo"},
+    {"tipo":"imagem","arquivo":"morto","corre":4},
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"particulas","n":34,"semente":104,"area":[0,60,480,300],"vx":5,"vy":-14,"balanco":[7,0.5],"tamanho":[1,2],"cores":["ffb070","ff7a5a","d7a8ff"],"pisca":0.8,"halo":5,"forca":0.8,"soma":true}
+  ],
+  "frente": [
+
+  ]
+}

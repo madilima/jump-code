@@ -2,10 +2,7 @@
 //   node arte/fase1-2-direita.mjs            grava as camadas em src/main/resources/cenario/1-2-direita
 //   node arte/fase1-2-direita.mjs previa.png grava também uma prévia
 
-import {
-  H, Rng, TAU, Tela, W, aduelas, alvenaria, casca, cipo, clamp, degrau, fbm, folha, folhaDeQuadros, hera, hex, iluminar, lamina, mapa,
-  massa, mix, moita, musgo, noise, noise2, rampa, rand, rgba, rochas, salvarCena, smooth, tom,
-} from "./pincel.mjs";
+import { H, Rng, Tela, W, aduelas, alvenaria, casca, cipo, clamp, degrau, fbm, folha, folhaDeQuadros, hera, hex, iluminar, lamina, mapa, massa, mix, moita, musgo, noise, noise2, rampa, rand, rgba, rochas, salvarCena, smooth, tom } from "./pincel.mjs";
 
 const LUZ = rampa("#0d3029", "#154033", "#1f533b", "#2f6a42", "#478748", "#6aa552", "#95c35f", "#c1dc74", "#e4ef94", "#f9fbc8");
 const FOLHA = rampa("#03120f", "#071e19", "#0c2d23", "#143f2e", "#1f5438", "#306d41", "#478a4a", "#69a857", "#97c66c", "#c8e18c");
@@ -15,7 +12,7 @@ const GRAMA = rampa("#0a2a1c", "#134027", "#1f5b30", "#357a39", "#579b42", "#83b
 const ACO = rampa("#2c3b4a", "#51677a", "#86a0ae", "#bcd0d4", "#eef6f0");
 const OURO = rampa("#5a3a1c", "#9c6b2a", "#d9a441", "#ffd976", "#fff4c0");
 
-const solido = mapa("1-2-direita"), chao = massa(solido, { semente: 32, lado: 1.4, desce: 3, come: 2.5 });
+const solido = mapa("1-2-direita/1"), chao = massa(solido, { semente: 32, lado: 1.4, desce: 3, come: 2.5 });
 const FOCO = [240, 150];
 
 // ------------------------------------------------------------ 1. a luz e a mata ao longe
@@ -105,7 +102,7 @@ const frente = new Tela(W, H);
 copa(frente, [[22, 356, 60, 20, 26, 0.12, 161], [462, 350, 50, 28, 26, 0.12, 162]], FOLHA, -0.04);
 for (let i = 0; i < 11; i++) folha((X, Y, k) => frente.px(X, Y, tom(FOLHA, k)), 4 + 7 * i, 362, -Math.PI / 2 + (i - 5) * 0.16, 26 + 10 * rand(i, 163), 7, 0.16);
 
-salvarCena("1-2-direita", "Clareira da Espada", { fundo, raios, blocos, borboleta, brilho, frente }, {
+salvarCena("1-2-direita/1", "Clareira da Espada", { fundo, raios, blocos, borboleta, brilho, frente }, {
   pista: "Na estufa, a janela quebrada da direita não dá para o lado de fora.",
   atras: [
     { tipo: "imagem", arquivo: "fundo" },

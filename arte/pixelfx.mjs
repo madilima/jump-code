@@ -14,9 +14,10 @@ export function instante(efeito, t, { opcoes = {}, camada, brilho = 0.7 } = {}) 
   return new Tela(w, h).cada((u, v) => {
     const c = quadro.color[v * w + u], l = quadro.light[v * w + u], luz = [l & 255, (l >>> 8) & 255, (l >>> 16) & 255], mais = Math.max(...luz);
     if (c >>> 24) return rgba([0, 8, 16].reduce((n, k, i) => (n | (Math.min(255, ((c >>> k) & 255) + luz[i]) << k)) >>> 0, 0), (c >>> 24) / 255);
-    // poucos tons bastam para o brilho, e a imagem fica bem menor
+    // poucos tons bastam para o brilho, e a imagem fica bem menor. O mais fraco não entra: a borda do quadro o cortaria
+    // reto, e num céu claro ele viraria um quadrado em volta do bicho
     const a = Math.round((mais / 255) * brilho * 16) / 16;
-    return a > 0 ? rgba(luz.reduce((n, k, i) => (n | (Math.min(255, Math.round((k * 8) / mais) * 32) << (8 * i))) >>> 0, 0), clamp(a)) : 0;
+    return a > 1 / 16 ? rgba(luz.reduce((n, k, i) => (n | (Math.min(255, Math.round((k * 8) / mais) * 32) << (8 * i))) >>> 0, 0), clamp(a)) : 0;
   });
 }
 
