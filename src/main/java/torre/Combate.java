@@ -60,21 +60,44 @@ final class Combate {
         }
     }
 
-    /** O que um inimigo atirou. A espada manda de volta, e aí acerta os inimigos. */
+    /** O que um inimigo ou a chefe final atirou. A espada manda de volta, e aí acerta quem atirou. */
     static final class Disparo {
         static final double RAIO = 4;
-        private static final double VELOCIDADE = 2.3;
+        private static final double VELOCIDADE = 2.3, DE_VOLTA = 5.5, ALCANCE_DO_PO = 480;
 
-        final double y;
-        double x, antesX;
-        int lado, passos;
+        /** Se é o pó da chefe final. Rebatido, ele vai atrás dela, sem parar em parede nenhuma. */
+        final boolean po;
+        double x, y, antesX, antesY;
+        private double vx, vy, resta;
+        int passos;
         boolean rebatido;
-        private double resta = Inimigo.ALCANCE_DO_TIRO;
 
         private Disparo(Inimigo i) {
+            po = false;
             x = antesX = i.x;
-            y = i.y;
-            lado = i.olhando;
+            y = antesY = i.y;
+            vx = i.olhando * VELOCIDADE;
+            resta = Inimigo.ALCANCE_DO_TIRO;
+        }
+
+        /** Sai na direção do meio do cavaleiro, com um desvio em radianos. */
+        private Disparo(Mariposa m, Jogador j, double desvio) {
+            po = true;
+            x = antesX = m.x;
+            y = antesY = m.y;
+            apontar(meio(j), j.y + Jogador.ALTURA / 2.0, desvio, VELOCIDADE);
+            resta = ALCANCE_DO_PO;
+        }
+
+        private void apontar(double paraX, double paraY, double desvio, double velocidade) {
+            double rumo = Math.atan2(paraY - y, paraX - x) + desvio;
+            vx = Math.cos(rumo) * velocidade;
+            vy = Math.sin(rumo) * velocidade;
+        }
+
+        /** Para que lado ele vai: -1 é a esquerda e 1 a direita. */
+        int lado() {
+            return vx < 0 ? -1 : 1;
         }
 
         private boolean toca(double x0, double y0, double largura, double altura) {
@@ -85,10 +108,11 @@ final class Combate {
     private final Progresso progresso;
     private Torre torre;
     private List<Inimigo> inimigos = List.of();
+    private Mariposa mariposa; // null fora da arena dela e depois de vencida
     private final List<Tiro> tiros = new ArrayList<>();
     private final List<Disparo> disparos = new ArrayList<>();
     private final List<Figura> figuras = new ArrayList<>();
-    private final Set<Inimigo> cortados = new HashSet<>(); // cada golpe acerta cada um uma vez só
+    private final Set<Object> cortados = new HashSet<>(); // cada golpe acerta cada um uma vez só
 
     private int golpe = -1; // há quantos passos a espada saiu da bainha, ou -1
     private int protegido, escudo, espera, semEnergia;
@@ -103,6 +127,7 @@ final class Combate {
     void entrar(Torre mundo) {
         torre = mundo;
         inimigos = mundo.ninhos().stream().map(n -> new Inimigo(mundo, n)).toList();
+        mariposa = mundo.chefeFinal() < 0 || progresso.venceu(mundo.chefeFinal()) ? null : new Mariposa(mundo);
         parar();
     }
 
@@ -126,6 +151,11 @@ final class Combate {
             if (presa && !i.congelada()) figura(Efeito.ESTILHACO, i.meioX(), i.corpo()[1], 1);
             if (i.viva() && i.disparou()) disparos.add(new Disparo(i));
         }
+        if (mariposa != null) {
+            mariposa.passo(j);
+            for (double desvio : mariposa.soltou()) disparos.add(new Disparo(mariposa, j, desvio));
+        }
+        j.sopro = mariposa == null ? 0 : mariposa.sopro();
         cortar(j);
         tiros.removeIf(this::acabou);
         disparos.removeIf(d -> acabou(d, j));
@@ -150,31 +180,56 @@ final class Combate {
             if (d.rebatido || !d.toca(esquerda, j.y - BAIXO, ALCANCE + ATRAS, BAIXO + ALTO)) continue;
             figura(Efeito.FAISCA, d.x, d.y, j.olhando);
             d.rebatido = true;
-            d.lado = j.olhando;
+            d.vx = j.olhando * Disparo.VELOCIDADE;
+            d.vy = 0;
             d.resta = 2 * Inimigo.ALCANCE_DO_TIRO;
         }
+        if (mariposa == null) return;
+        if (mariposa.toca(esquerda, j.y - BAIXO, ALCANCE + ATRAS, BAIXO + ALTO) && cortados.add(mariposa)) {
+            figura(Efeito.FAISCA, mariposa.x - j.olhando * 8, mariposa.y, j.olhando);
+            mariposa.atordoar();
+        }
+        if (mariposa.tocaLampada(esquerda, j.y - BAIXO, ALCANCE + ATRAS, BAIXO + ALTO)) {
+            acender(meio + j.olhando * 24, j.y + 20, j.olhando);
+        }
+    }
+
+    /** Uma faísca acendeu a lâmpada: daqui em diante a mariposa só tem olhos para a luz. */
+    private void acender(double x, double y, int lado) {
+        figura(Efeito.FAISCA, x, y, lado);
+        mariposa.acender();
+        disparos.clear();
     }
 
     /** Leva adiante o que um inimigo atirou. Devolve true quando se desfaz. */
     private boolean acabou(Disparo d, Jogador j) {
         d.passos++;
         d.antesX = d.x;
-        d.x += d.lado * Disparo.VELOCIDADE;
-        d.resta -= Disparo.VELOCIDADE;
-        if (d.rebatido) {
+        d.antesY = d.y;
+        boolean perseguindo = d.po && d.rebatido;
+        if (perseguindo) d.apontar(mariposa.x, mariposa.y, 0, Disparo.DE_VOLTA);
+        d.x += d.vx;
+        d.y += d.vy;
+        d.resta -= Math.hypot(d.vx, d.vy);
+        if (perseguindo) {
+            if (!mariposa.toca(d.x - Disparo.RAIO, d.y - Disparo.RAIO, 2 * Disparo.RAIO, 2 * Disparo.RAIO)) return d.resta <= 0;
+            figura(Efeito.EXPLOSAO, d.x, d.y - 8, d.lado());
+            if (mariposa.atordoar()) energia = Math.min(energiaMaxima(), energia + 1);
+            return true;
+        } else if (d.rebatido) {
             for (Inimigo i : inimigos) {
                 if (!i.toca(d.x - Disparo.RAIO, d.y - Disparo.RAIO, 2 * Disparo.RAIO, 2 * Disparo.RAIO)) continue;
-                figura(Efeito.FAISCA, d.x, d.y, d.lado);
-                ferir(i, 2, d.lado);
+                figura(Efeito.FAISCA, d.x, d.y, d.lado());
+                ferir(i, 2, d.lado());
                 return true;
             }
         } else if (!j.arremessado() && d.toca(j.x, j.y, Jogador.LARGURA, Jogador.ALTURA)) {
-            figura(Efeito.FAISCA, d.x, d.y, d.lado);
-            if (escudo == 0 && protegido == 0) atingir(j, d.lado);
+            figura(Efeito.FAISCA, d.x, d.y, d.lado());
+            if (escudo == 0 && protegido == 0) atingir(j, d.lado());
             return true;
         }
         boolean parede = torre.colide(d.x - Disparo.RAIO, d.y - Disparo.RAIO, 2 * Disparo.RAIO, 2 * Disparo.RAIO);
-        if (parede) figura(Efeito.FAISCA, d.x, d.y, -d.lado);
+        if (parede) figura(Efeito.FAISCA, d.x, d.y, -d.lado());
         return parede || d.resta <= 0;
     }
 
@@ -192,13 +247,33 @@ final class Combate {
                 return true;
             }
         }
+        if (mariposa != null && noFarol(t, fogo)) return true;
         boolean parede = torre.colide(t.x - Tiro.RAIO, t.y - Tiro.RAIO, 2 * Tiro.RAIO, 2 * Tiro.RAIO);
         if (parede) figura(fogo ? Efeito.EXPLOSAO : Efeito.FAISCA, t.x, t.y - 8, -t.lado);
         return parede || t.passos * t.velocidade() > Tiro.ALCANCE;
     }
 
+    /** O que um tiro faz na luta final: os dois atordoam a mariposa, e o fogo também acende a lâmpada. */
+    private boolean noFarol(Tiro t, boolean fogo) {
+        double x = t.x - Tiro.RAIO, y = t.y - Tiro.RAIO, lado = 2 * Tiro.RAIO;
+        boolean acendeu = fogo && mariposa.tocaLampada(x, y, lado, lado);
+        if (acendeu) acender(t.x, t.y, t.lado);
+        else if (!mariposa.toca(x, y, lado, lado) || !mariposa.atordoar()) return false;
+        figura(fogo ? Efeito.EXPLOSAO : Efeito.ESTILHACO, t.x, t.y - 8, t.lado);
+        return true;
+    }
+
     private void encostar(Jogador j) {
         if (j.arremessado()) return;
+        if (mariposa != null && mariposa.machuca(j)) {
+            if (escudo > 0) {
+                figura(Efeito.FAISCA, (meio(j) + mariposa.x) / 2, j.y + 16, -mariposa.rumo);
+                mariposa.atordoar();
+            } else if (protegido == 0) {
+                figura(Efeito.FAISCA, (meio(j) + mariposa.x) / 2, j.y + 16, mariposa.rumo);
+                atingir(j, mariposa.rumo);
+            }
+        }
         for (Inimigo i : inimigos) {
             if (!i.machuca(j)) continue;
             int lado = meio(j) == i.meioX() ? -j.olhando : meio(j) < i.meioX() ? -1 : 1;
@@ -245,6 +320,7 @@ final class Combate {
         disparos.clear();
         figuras.clear();
         inimigos.forEach(Inimigo::parar);
+        if (mariposa != null) mariposa.parar();
     }
 
     // ---- o que o jogador pede
@@ -261,7 +337,9 @@ final class Combate {
     void usarPoder(Jogador j) {
         if (poder == null || espera > 0 || j.arremessado()) return;
         List<Inimigo> perto = poder == Poder.RAIO ? naTela(j) : List.of();
-        if (energia < poder.custo || poder == Poder.RAIO && perto.isEmpty() || poder == Poder.ESCUDO && escudo > 0) {
+        boolean nela = mariposa != null && mariposa.fraqueja() && Math.floor(mariposa.y / Torre.ALTURA_TELA) == j.tela();
+        boolean emNinguem = poder == Poder.RAIO && perto.isEmpty() && !nela;
+        if (energia < poder.custo || emNinguem || poder == Poder.ESCUDO && escudo > 0) {
             semEnergia = SEM_ENERGIA;
             return;
         }
@@ -274,6 +352,10 @@ final class Combate {
                 for (Inimigo i : perto.subList(0, Math.min(RAIOS, perto.size()))) {
                     figura(Efeito.RAIO, i.meioX(), i.corpo()[1], 1);
                     ferir(i, 2, meio(j) < i.meioX() ? 1 : -1);
+                }
+                if (nela) {
+                    figura(Efeito.RAIO, mariposa.x, mariposa.y - 20, 1);
+                    mariposa.atordoar();
                 }
             }
             case ESCUDO -> escudo = ESCUDO;
@@ -318,6 +400,7 @@ final class Combate {
     void venceuChefe(int chefe) {
         if (poderDo(chefe) != null) poder = poderDo(chefe);
         energia = energiaMaxima();
+        if (chefe == torre.chefeFinal()) mariposa = null;
     }
 
     int energiaMaxima() {
@@ -329,8 +412,10 @@ final class Combate {
     // ---- para o desenho e o placar
 
     List<Inimigo> inimigos() { return inimigos; }
+    /** A chefe final, ou null fora da arena dela e depois de vencida. */
+    Mariposa mariposa() { return mariposa; }
     List<Tiro> tiros() { return tiros; }
-    /** O que os inimigos atiraram e ainda está no ar. */
+    /** O que os inimigos e a chefe final atiraram e ainda está no ar. */
     List<Disparo> disparos() { return disparos; }
     List<Figura> figuras() { return figuras; }
     int energia() { return energia; }

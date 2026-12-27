@@ -99,8 +99,11 @@ class DueloTest {
     @Test
     void osChefesSaoNumeradosDeUmMundoParaOOutro() {
         int i = 0;
-        for (Torre t : mundos) for (Torre.Covil c : t.covis()) assertEquals(i++, c.chefe());
-        assertEquals(Chefe.values().length, i, "um covil para cada chefe");
+        for (Torre t : mundos) {
+            for (Torre.Covil c : t.covis()) assertEquals(i++, c.chefe());
+            if (t.chefeFinal() >= 0) assertEquals(i++, t.chefeFinal(), "o chefe final não tem covil: ocupa a arena inteira");
+        }
+        assertEquals(Chefe.values().length, i, "um lugar para cada chefe");
         assertEquals(Desafios.NIVEIS, i, "um nível de problemas para cada chefe");
     }
 

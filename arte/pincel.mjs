@@ -512,11 +512,11 @@ const halo = () => new Tela(128, 128).cada((x, y) => {
  * sala secreta leva também uma pista, que o mapa mostra enquanto ninguém a encontra. Com um nome de arquivo na linha de
  * comando, como previa.png, grava também uma prévia parada de cada andar: previa-1.png, previa-2.png...
  */
-export function salvarCena(andar, nome, imagens, { pista, atras, frente }) {
+export function salvarCena(andar, nome, imagens, { pista, fundo, atras, frente }) {
   const pasta = join(RECURSOS, `cenario/${andar}`), lista = (camadas) => camadas.map((c) => `    ${JSON.stringify(c)}`).join(",\n");
   for (const [arquivo, t] of Object.entries(imagens)) t.salvar(join(pasta, `${arquivo}.png`));
   halo().salvar(join(RECURSOS, "cenario/halo.png"));
-  writeFileSync(join(pasta, "cena.json"), `{\n  "nome": ${JSON.stringify(nome)},\n${pista ? `  "pista": ${JSON.stringify(pista)},\n` : ""}  "atras": [\n${lista(atras)}\n  ],\n  "frente": [\n${lista(frente)}\n  ]\n}\n`);
+  writeFileSync(join(pasta, "cena.json"), `{\n  "nome": ${JSON.stringify(nome)},\n${pista ? `  "pista": ${JSON.stringify(pista)},\n` : ""}${fundo ? `  "fundo": [\n${lista(fundo)}\n  ],\n` : ""}  "atras": [\n${lista(atras)}\n  ],\n  "frente": [\n${lista(frente)}\n  ]\n}\n`);
   if (!process.argv[2]) return;
   const previa = new Tela(W, H);
   for (const c of [...atras, ...frente]) {

@@ -15,6 +15,7 @@ record Rigor(double ritmo, int vida, double tranco, boolean atira) {
         new Rigor(1.35, 1, 1.25, true),
         new Rigor(1.5, 1, 1.4, true),
         new Rigor(1.65, 2, 1.55, true),
+        new Rigor(1.65, 2, 1.2, true), // no farol não há onde se esconder, então o empurrão é mais fraco
     };
 
     /** O de um mundo, a partir de 1. Depois do último da lista, nada fica mais duro. */

@@ -1020,5 +1020,75 @@
     "dica": "poll() tira o primeiro, e peek() só olha.",
     "explicacao": "O 1 sai, e o próximo menor é o 3. É assim que o sistema escolhe a tarefa mais urgente sem pôr todas em ordem.",
     "prova": {}
+  },
+  {
+    "nivel": 21,
+    "pergunta": "Com ==, o Java pergunta se é o mesmo objeto, e não o mesmo texto. Que método compara as letras?",
+    "codigo": [
+      "String senha = new String(\"luz\");",
+      "if (senha.____(\"luz\")) {",
+      "    System.out.println(\"abre\");  // abre",
+      "}"
+    ],
+    "respostas": ["equals", "contentEquals", "equalsIgnoreCase"],
+    "dica": "'Igual' em inglês, com s no fim.",
+    "explicacao": "Às vezes o == funciona, porque o Java reaproveita textos iguais. Por isso este bug passa no teste e só aparece depois.",
+    "prova": { "saida": "abre" }
+  },
+  {
+    "nivel": 21,
+    "pergunta": "O Java guarda prontos os Integer de -128 a 127. O que aparece na tela?",
+    "codigo": [
+      "Integer a = 127, b = 127, c = 128, d = 128;",
+      "System.out.println((a == b) + \" \" + (c == d));"
+    ],
+    "respostas": ["true false"],
+    "dica": "Entre objetos, o == só dá true quando os dois são o mesmo.",
+    "explicacao": "Até 127, a e b são o mesmo objeto guardado. A partir de 128, cada um é um objeto novo. Com equals, os dois dariam true.",
+    "prova": {}
+  },
+  {
+    "nivel": 21,
+    "pergunta": "Falta um break neste switch. O que aparece na tela?",
+    "codigo": [
+      "int lampada = 1;",
+      "switch (lampada) {",
+      "    case 1: System.out.print(\"a\");",
+      "    case 2: System.out.print(\"b\"); break;",
+      "    case 3: System.out.print(\"c\");",
+      "}"
+    ],
+    "respostas": ["ab"],
+    "dica": "Sem break, o Java continua no case de baixo.",
+    "explicacao": "Ele entra no case 1 e segue pelo 2, até achar o break. Com a seta (case 1 -> ...), não há como esquecer.",
+    "prova": {}
+  },
+  {
+    "nivel": 21,
+    "pergunta": "A contagem começa no 0, e o último lugar não é o length. O que falta para chegar nele?",
+    "codigo": [
+      "int[] luz = {10, 20, 30, 40, 50};",
+      "System.out.println(luz[luz.length ____]);  // 50"
+    ],
+    "respostas": ["- 1"],
+    "dica": "São 5 lugares, e o último é o 4.",
+    "explicacao": "É o erro por um, o mais famoso dos bugs. luz[luz.length] fica fora do vetor e lança ArrayIndexOutOfBoundsException.",
+    "prova": { "saida": "50" }
+  },
+  {
+    "nivel": 21,
+    "pergunta": "Leia a segunda linha até o fim. O que aparece na tela?",
+    "codigo": [
+      "int x = 0;",
+      "for (int i = 0; i < 5; i++);",
+      "{",
+      "    x++;",
+      "}",
+      "System.out.println(x);"
+    ],
+    "respostas": ["1"],
+    "dica": "O ponto e vírgula acaba com o for. O que sobra para ele repetir?",
+    "explicacao": "O for repete cinco vezes um comando vazio. O bloco de baixo não é dele e roda uma vez só, sem nenhum aviso.",
+    "prova": {}
   }
 ]

@@ -1006,5 +1006,86 @@
       "modelo": ["CREATE TABLE t(dia INT, x INT);", "INSERT INTO t VALUES (1, 5), (2, 3), (3, 4);", "@@"],
       "saida": "1|5\n2|8\n3|7"
     }
+  },
+  {
+    "nivel": 21,
+    "pergunta": "Que salas não têm lâmpada queimada? Uma queima ficou sem sala (NULL). O que a consulta devolve?",
+    "codigo": [
+      "-- sala:   id   = 1, 2, 3",
+      "-- queima: sala = 1, NULL",
+      "SELECT COUNT(*) FROM sala",
+      "WHERE id NOT IN (SELECT sala FROM queima);"
+    ],
+    "respostas": ["0"],
+    "dica": "2 é diferente de NULL? O SQL responde que não sabe.",
+    "explicacao": "Com um NULL na lista, o NOT IN nunca tem certeza e não devolve nada. Use NOT EXISTS, ou tire os vazios da lista.",
+    "prova": {
+      "modelo": ["CREATE TABLE sala(id INT); INSERT INTO sala VALUES (1), (2), (3);", "CREATE TABLE queima(sala INT); INSERT INTO queima VALUES (1), (NULL);", "@@"]
+    }
+  },
+  {
+    "nivel": 21,
+    "pergunta": "Com WHERE, as lâmpadas sem filtro sumiriam da lista. Que palavra põe a condição dentro da junção?",
+    "codigo": [
+      "SELECT l.id, f.cor",
+      "FROM lampada l",
+      "LEFT JOIN filtro f ON f.lampada = l.id",
+      "  ____ f.cor = 'azul';"
+    ],
+    "respostas": ["AND"],
+    "dica": "'E' em inglês: a junção passa a ter duas condições.",
+    "explicacao": "O WHERE vem depois da junção e tira as linhas vazias, e o LEFT JOIN vira um JOIN comum. Dentro do ON, quem não tem par continua.",
+    "prova": {
+      "modelo": ["CREATE TABLE lampada(id INT); INSERT INTO lampada VALUES (1), (2);", "CREATE TABLE filtro(lampada INT, cor TEXT); INSERT INTO filtro VALUES (1, 'azul'), (2, 'verde');", "@@"],
+      "saida": "1|azul\n2|"
+    }
+  },
+  {
+    "nivel": 21,
+    "pergunta": "O AND é resolvido antes do OR. O que a consulta devolve?",
+    "codigo": [
+      "WITH luz(cor, acesa) AS (",
+      "  VALUES ('azul', 0), ('verde', 0), ('verde', 1)",
+      ")",
+      "SELECT COUNT(*) FROM luz",
+      "WHERE cor = 'azul' OR cor = 'verde'",
+      "  AND acesa = 1;"
+    ],
+    "respostas": ["2"],
+    "dica": "Ponha parênteses em volta do AND e conte de novo.",
+    "explicacao": "Passa a verde acesa e também a azul apagada, que ninguém queria. Com parênteses em volta do OR, daria 1.",
+    "prova": {}
+  },
+  {
+    "nivel": 21,
+    "pergunta": "BETWEEN até o dia 30 perde o que houve depois da meia-noite. Que sinal pega o mês inteiro?",
+    "codigo": [
+      "SELECT COUNT(*) FROM diario",
+      "WHERE quando >= '1947-09-01'",
+      "  AND quando ____ '1947-10-01';"
+    ],
+    "respostas": ["<"],
+    "dica": "Tem de ser antes de outubro, sem contar o dia 1.",
+    "explicacao": "'1947-09-30' vale meia-noite em ponto, e o resto do dia fica de fora. Do começo até antes do mês seguinte, nada escapa.",
+    "prova": {
+      "modelo": ["CREATE TABLE diario(quando TEXT);", "INSERT INTO diario VALUES ('1947-09-09 15:45'), ('1947-09-30 22:00'), ('1947-10-01');", "@@"],
+      "saida": "2"
+    }
+  },
+  {
+    "nivel": 21,
+    "pergunta": "Cada conserto repete a lâmpada na junção. Que palavra faz contar cada uma só uma vez?",
+    "codigo": [
+      "SELECT COUNT(____ l.id)",
+      "FROM lampada l",
+      "JOIN conserto c ON c.lampada = l.id;"
+    ],
+    "respostas": ["DISTINCT"],
+    "dica": "'Distinto' em inglês.",
+    "explicacao": "A junção multiplica as linhas, e o total sai maior do que é. Antes de somar, confira se cada coisa aparece uma vez só.",
+    "prova": {
+      "modelo": ["CREATE TABLE lampada(id INT); INSERT INTO lampada VALUES (1), (2);", "CREATE TABLE conserto(lampada INT); INSERT INTO conserto VALUES (1), (1), (2);", "@@"],
+      "saida": "2"
+    }
   }
 ]

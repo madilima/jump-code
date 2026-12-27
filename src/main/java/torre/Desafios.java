@@ -20,7 +20,7 @@ import java.util.Random;
  */
 final class Desafios {
     /** Os níveis vão de 1 a NIVEIS, um para cada chefe. Se houver mais chefes que níveis, os últimos usam o mais difícil. */
-    static final int NIVEIS = 20;
+    static final int NIVEIS = 21;
 
     private record Tipo(Linguagem linguagem, int nivel) { }
 

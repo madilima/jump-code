@@ -903,5 +903,83 @@
     "dica": "É 'onde' em inglês. O SQL também tem.",
     "explicacao": "np.where(condição, se sim, se não) decide o vetor inteiro de uma vez, sem laço. É o SE() das planilhas.",
     "prova": { "saida": "['ok' 'pane']" }
+  },
+  {
+    "nivel": 21,
+    "pergunta": "A lista padrão nasce uma vez só e guarda o lixo das outras chamadas. Que valor usar no lugar dela?",
+    "codigo": [
+      "def anota(bug, livro=____):",
+      "    if livro is None:",
+      "        livro = []",
+      "    livro.append(bug)",
+      "    return livro",
+      "",
+      "anota(\"a\")",
+      "print(anota(\"b\"))  # ['b']"
+    ],
+    "respostas": ["None"],
+    "dica": "É o 'nada' do Python. A linha de baixo já procura por ele.",
+    "explicacao": "Com livro=[], a segunda chamada mostraria ['a', 'b']. Com None, cada chamada cria a sua própria lista.",
+    "prova": { "saida": "['b']" }
+  },
+  {
+    "nivel": 21,
+    "pergunta": "d[d.x > 1][\"x\"] = 0 muda uma cópia, e a tabela fica igual. Que atributo do pandas muda a de verdade?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "d = pd.DataFrame({\"x\": [1, 2, 3]})",
+      "d.____[d.x > 1, \"x\"] = 0",
+      "print(d.x.sum())  # 1"
+    ],
+    "respostas": ["loc"],
+    "dica": "São três letras, o começo de 'localização'.",
+    "explicacao": "loc escolhe as linhas e a coluna de uma vez só, na própria tabela. Com dois colchetes seguidos, o primeiro já devolve uma cópia.",
+    "prova": { "saida": "1" }
+  },
+  {
+    "nivel": 21,
+    "pergunta": "Há um valor vazio no vetor. Quantos esta conta acha? Diga o que aparece na tela.",
+    "codigo": [
+      "import numpy as np",
+      "",
+      "v = np.array([1, np.nan, 3])",
+      "print((v == np.nan).sum())"
+    ],
+    "respostas": ["0"],
+    "dica": "NaN quer dizer 'não é um número', e não é igual a nada.",
+    "explicacao": "NaN não é igual nem a ele mesmo, e a comparação dá sempre False. Para achar os vazios, use np.isnan ou, no pandas, isna.",
+    "prova": {}
+  },
+  {
+    "nivel": 21,
+    "pergunta": "Um id repetido multiplica as linhas sem avisar. Que opção do merge dá erro quando isso acontece?",
+    "codigo": [
+      "import pandas as pd",
+      "",
+      "a = pd.DataFrame({\"id\": [1, 2], \"x\": [5, 6]})",
+      "b = pd.DataFrame({\"id\": [1, 2], \"y\": [7, 8]})",
+      "c = a.merge(b, on=\"id\", ____=\"one_to_one\")",
+      "print(len(c))  # 2"
+    ],
+    "respostas": ["validate"],
+    "dica": "'Validar' em inglês.",
+    "explicacao": "Se um id se repetir, ele lança MergeError na hora. Sem isso, o total errado só aparece no relatório.",
+    "prova": { "saida": "2" }
+  },
+  {
+    "nivel": 21,
+    "pergunta": "A lista encolhe enquanto o laço anda por ela. O que aparece na tela?",
+    "codigo": [
+      "bugs = [1, 1, 2]",
+      "for b in bugs:",
+      "    if b == 1:",
+      "        bugs.remove(b)",
+      "print(bugs)"
+    ],
+    "respostas": ["[1, 2]"],
+    "dica": "Quando o primeiro sai, o segundo vai para o lugar 0, que o laço já visitou.",
+    "explicacao": "Um bug escapa sem ser visto. Em vez de tirar no meio do caminho, faça outra lista: [b for b in bugs if b != 1].",
+    "prova": {}
   }
 ]

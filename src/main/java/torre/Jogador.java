@@ -37,6 +37,8 @@ public final class Jogador {
     int olhando = 1;
     boolean esborrachado;
     int pulos, quedas, quiques;
+    /** O vento que a chefe final faz com as asas, na torre inteira: -1 é para a esquerda, 1 para a direita e 0 é nenhum. */
+    int sopro;
 
     private boolean puloLiberado = true; // exige soltar o botão entre dois pulos
     private double picoY;
@@ -65,7 +67,7 @@ public final class Jogador {
         esborrachado = outro.esborrachado;
         pulos = outro.pulos; quedas = outro.quedas; quiques = outro.quiques;
         puloLiberado = outro.puloLiberado; picoY = outro.picoY; telaDoPulo = outro.telaDoPulo;
-        lancadoDe = outro.lancadoDe;
+        lancadoDe = outro.lancadoDe; sopro = outro.sopro;
     }
 
     public void passo(Entrada entrada) {
@@ -107,6 +109,7 @@ public final class Jogador {
 
     private void ventar() {
         int vento = torre.vento((int) Math.floor((x + LARGURA / 2.0) / Torre.BLOCO), (int) Math.floor((y + ALTURA / 2.0) / Torre.BLOCO));
+        if (vento == 0) vento = sopro;
         if (vento != 0 && vx * vento < VENTO_MAX) vx += vento * VENTO * PASSO;
     }
 
@@ -206,6 +209,14 @@ public final class Jogador {
         vy = ARREMESSO_Y;
         carga = 0;
         lancadoDe = covil;
+        sairDoChao();
+    }
+
+    /** O que a chefe final faz com quem erra demais: varre o cavaleiro para um lado, e ele cai até bater em algo. */
+    void varrer(int lado) {
+        vx = lado * ARREMESSO_X;
+        vy = ARREMESSO_Y;
+        carga = 0;
         sairDoChao();
     }
 

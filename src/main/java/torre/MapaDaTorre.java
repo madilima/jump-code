@@ -39,7 +39,7 @@ final class MapaDaTorre {
     private final Folha[] folhas = {
         new Folha(1, "3a2214", "7d5a38", "a3242f"), new Folha(2, "e6ecff", "93a5d6", "ff9aa2"),
         new Folha(3, "ffeed8", "c39ac8", "ffb07a"), new Folha(4, "122a52", "42689c", "b01f45"),
-        new Folha(5, "e2fff8", "6fb4bc", "ff86c8")
+        new Folha(5, "e2fff8", "6fb4bc", "ff86c8"), new Folha(6, "3b2a18", "8a6a44", "9c2a2a")
     };
     private final FrameBuffer[][][] fotos;
     private final OrthographicCamera camera = new OrthographicCamera(Torre.LARGURA, Torre.ALTURA_TELA);
@@ -212,6 +212,13 @@ final class MapaDaTorre {
             p.texto(livre ? portal ? "portal aberto" : "caminho livre"
                 : portal ? "guarda o portal" : naTela(torre.bandeira(), c.tela()) ? "guarda a bandeira" : "guarda o caminho",
                 x + 21, y, livre ? folha.fraca : folha.alerta);
+            y += 17;
+        }
+        if (torre.chefeFinal() >= 0) {
+            boolean livre = progresso.venceu(torre.chefeFinal());
+            p.icone(livre ? Icone.LAMPADA : Icone.CHEFE, x, y);
+            y = p.paragrafo(Chefe.da(torre.chefeFinal()).nome, x + 21, y - 2, COLUNAS - 4, folha.tinta);
+            p.texto(livre ? "a luz voltou" : "apagou a luz", x + 21, y, livre ? folha.fraca : folha.alerta);
             y += 17;
         }
         if (jogador.mundo() == torre.mundo() && torre.fase(jogador.tela()) == f) p.texto("Você está aqui", x, y, folha.alerta);

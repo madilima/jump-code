@@ -1,5 +1,5 @@
 // Desenha os ícones da interface e do mapa, de 16x16, lado a lado na ordem de Icone.java.
-//   node arte/icones.mjs            grava icones.png, papel-1.png a papel-5.png e portal.png em src/main/resources/interface
+//   node arte/icones.mjs            grava icones.png, papel-1.png a papel-6.png e portal.png em src/main/resources/interface
 //   node arte/icones.mjs previa.png grava também uma prévia ampliada
 
 import { dirname, join } from "node:path";
@@ -30,6 +30,8 @@ const ICONES = {
   gelo: [".......kk.......", "......kwbk......", "..kk..kwbk..kk..", "..kwk.kwbk.kbk..", "...kwkkwbkkbk...", "....kwbwbbbk....", ".kkkkkbwbbkkkkk.", "kwwwwwwwwwwwwwbk", "kbbbbbbwbbbbbbBk", ".kkkkkbwbBkkkkk.", "....kwbwbBbk....", "...kwkkwbkkbk...", "..kwk.kwbk.kbk..", "..kk..kwbk..kk..", "......kbBk......", ".......kk......."],
   raio: ["........kkkkkk..", ".......kyyyyyk..", "......kywyyYk...", ".....kywyyYk....", "....kywyyYk.....", "...kywyyYkkkk...", "...kyyyyyyyyk...", "...kkkkkyyYk....", "......kyyYk.....", ".....kyyYk......", ".....kyYk.......", "....kyYk........", "....kYk.........", "...kkk..........", "...k............", "................"],
   escudo: ["................", "..kkkkkkkkkkkk..", "..kooooooooook..", "..kobbbbBBBBok..", "..kobwbbBBBBok..", "..kobbbbBBBBok..", "..kobbbbBBBBok..", "..koooooooooOk..", "..koBBBBbbbbOk..", "..koBBBBbbbbOk..", "...koBBBbbbOk...", "...koOBBbbOOk...", "....koOBbOOk....", ".....kooOOk.....", "......kkkk......", "................"],
+  lampada: ["................", "......kkkk......", ".....kssssk.....", "....kssAAssk....", "...kkkkkkkkkk...", "...kYyywwyyYk...", "...kyywwwwyyk...", "...kyywoowyyk...", "...kyywoowyyk...", "...kYywrrwyYk...", "...kOYywwyYOk...", "...kkkkkkkkkk...", "....kssssssk....", "......kAsk......", ".....kAsssk.....", "....kkkkkkkk...."],
+  lampadaApagada: ["................", "......kkkk......", ".....kssssk.....", "....kssAAssk....", "...kkkkkkkkkk...", "...kGGGggGGGk...", "...kGGggggGGk...", "...kGGgkkgGGk...", "...kGGgkkgGGk...", "...kGGgkkgGGk...", "...kGGGggGGGk...", "...kkkkkkkkkk...", "....kssssssk....", "......kAsk......", ".....kAsssk.....", "....kkkkkkkk...."],
 };
 for (const [n, linhas] of Object.entries(ICONES)) if (linhas.length !== LADO || linhas.some((l) => l.length !== LADO)) throw new Error(`o ícone ${n} não tem ${LADO}x${LADO}`);
 
@@ -37,7 +39,7 @@ const nomes = Object.keys(ICONES), folha = new Tela(LADO * nomes.length, LADO);
 nomes.forEach((n, i) => desenho(folha, ICONES[n], COR, i * LADO, 0));
 folha.salvar(join(PASTA, "icones.png"));
 
-// o papel do mapa de cada mundo, manchado e com a beira gasta: um pergaminho, uma carta do céu, um sonho, uma folha de gelo e uma placa de circuito
+// o papel do mapa de cada mundo, manchado e com a beira gasta: um pergaminho, uma carta do céu, um sonho, uma folha de gelo, uma placa de circuito e um caderno
 const papel = (cores) => new Tela(W, H).cada((x, y) => {
   const beira = Math.min(x + 5 * noise(y / 11, 1), W - 1 - x + 5 * noise(y / 13, 2), y + 5 * noise(x / 12, 3), H - 1 - y + 5 * noise(x / 10, 4));
   const k = 0.84 - 0.62 * smooth(26, 0, beira) - 0.16 * smooth(90, 20, beira) + 0.13 * fbm(x / 52, y / 46, 5) + 0.05 * noise2(x / 2.2, y / 2.2, 6) - (rand(x, y, 7) < 0.012 ? 0.09 : 0);
@@ -95,6 +97,14 @@ for (let i = 0; i < 46; i++) {
 }
 for (let i = 0; i < 70; i++) placa.tinge(rand(i, 1, 35) * W, rand(i, 2, 35) * H, hex("#a8fff4"), 0.2 + 0.4 * rand(i, 3, 35));
 placa.salvar(join(PASTA, "papel-5.png"));
+
+// a folha do caderno de 1947: pautada, com a margem vermelha do verso, uma marca de copo e as fitas que a prendiam
+const caderno = papel(rampa("#8c744e", "#a89064", "#c2aa7a", "#d6c090", "#e4d2a6", "#eee0ba", "#f4eaca", "#f8f1d8"));
+for (let y = 20; y < H - 10; y += 14) for (let x = 14; x < W - 14; x++) caderno.tinge(x, y + Math.round(0.6 * noise(x / 60, y)), hex("#6c86b4"), escrito(y) ? 0.12 : 0.3);
+for (let y = 10; y < H - 10; y++) for (const x of [434, 436]) caderno.tinge(x, y, hex("#c04848"), 0.4);
+for (let y = 200; y < 316; y++) for (let x = 340; x < 456; x++) { const d = Math.abs(Math.hypot(x - 398, y - 258) - 48 - 1.4 * noise(Math.atan2(y - 258, x - 398) * 3, 41)); if (d < 3) caderno.tinge(x, y, hex("#8a5a34"), 0.34 * (1 - d / 3) * (0.6 + 0.4 * noise2(x / 9, y / 9, 42))); }
+for (const [cx, cy, a] of [[26, 26, -0.7], [W - 26, 24, 0.7], [W - 24, H - 26, -0.7]]) for (let v = -9; v <= 9; v++) for (let u = -26; u <= 26; u++) caderno.tinge(cx + u * Math.cos(a) - v * Math.sin(a), cy + u * Math.sin(a) + v * Math.cos(a), hex("#d8bc6c"), Math.abs(u) === 26 || Math.abs(v) === 9 ? 0.2 : 0.42);
+caderno.salvar(join(PASTA, "papel-6.png"));
 
 // o portal aberto: uma espiral de luz em oito quadros
 const LUZ = rampa("#1c0f45", "#371c7c", "#5a2fb8", "#8649e6", "#b678ff", "#e0b4ff", "#ffffff");

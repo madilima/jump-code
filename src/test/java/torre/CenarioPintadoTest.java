@@ -85,7 +85,8 @@ class CenarioPintadoTest {
     void asCenasPedemImagensQueExistem() throws IOException {
         for (String lugar : lugares()) {
             JsonValue cena = cena(lugar);
-            for (String parte : List.of("atras", "frente")) {
+            for (String parte : List.of("fundo", "atras", "frente")) {
+                if (parte.equals("fundo") && !cena.has(parte)) continue; // só a arena da chefe final tem
                 for (JsonValue camada : cena.get(parte)) {
                     if (!camada.has("arquivo")) continue;
                     String nome = camada.getString("arquivo") + ".png", onde = lugar + "/" + nome;

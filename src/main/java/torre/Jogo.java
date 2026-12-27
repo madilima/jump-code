@@ -22,10 +22,13 @@ public class Jogo extends ApplicationAdapter {
     private static final int PLACAR_ALTO = 18; // em pixels do jogo
     private static final float AVISO_DURA = 3;
     private static final float TRAVESSIA = 1.6f; // de um mundo para o outro, em segundos
+    private static final float AMANHECER = 7, CLAREIA = 1.6f; // o dia nascendo, e o clarão antes dele
+    private static final float HASTEAR = 3.5f; // a bandeira sobe devagar, para dar tempo de ver o dia nascer
+    private static final int ATE_ELA = 100; // quantos passos na arena até a chefe final aparecer
     private static final int PORTAL_LARGO = 44, PORTAL_ALTO = 60;
 
     private static final Color OURO = new Color(1, 0.85f, 0.45f, 0.55f), VIOLETA = new Color(0.62f, 0.35f, 1, 0.6f),
-        CLARAO = Color.valueOf("efe0ff");
+        CLARAO = Color.valueOf("efe0ff"), AURORA = Color.valueOf("fff3d2");
 
     private final FitViewport visao = new FitViewport(Torre.LARGURA, Torre.ALTURA_TELA);
 
@@ -36,6 +39,7 @@ public class Jogo extends ApplicationAdapter {
     private Criaturas criaturas;
     private Bichos bichos;
     private Retratos retratos;
+    private Farol farol;
     private final List<Cenario> cenarios = new ArrayList<>(); // um para cada mundo
     private TelaDoDuelo telaDoDuelo;
     private TelaDaEscolha telaDaEscolha;
@@ -45,6 +49,7 @@ public class Jogo extends ApplicationAdapter {
     private List<Torre> mundos;
     private Torre torre; // o mundo em que o cavaleiro está
     protected Jogador jogador;
+    private Jogador outro; // o que aparece no começo da torre quando o jogo acaba
     protected Progresso progresso;
     protected Combate combate;
     protected Companheiro companheiro; // null até o mundo 2
@@ -56,6 +61,8 @@ public class Jogo extends ApplicationAdapter {
     private boolean mapaAberto;
     private float travessia = -1; // há quanto tempo o cavaleiro entrou no portal, ou -1 fora dele
     private float portalEm; // quando o portal se abriu
+    private float luzEm; // quando a luz do farol voltou
+    private Epilogo epilogo;
     private int passosAoChegar;
     private double xAnterior, yAnterior;
     private double sobra;
@@ -90,8 +97,10 @@ public class Jogo extends ApplicationAdapter {
         criaturas = new Criaturas();
         bichos = new Bichos();
         retratos = new Retratos();
+        farol = new Farol(painel, retratos, branco);
         espiral = new Texture("interface/portal.png");
         mundos = Torre.carregar();
+        outro = new Jogador(mundos.get(0));
         for (Torre t : mundos) cenarios.add(new Cenario(t, branco));
         telaDoDuelo = new TelaDoDuelo(retratos, cavaleiro, bichos);
         telaDaEscolha = new TelaDaEscolha(bichos);
@@ -113,6 +122,7 @@ public class Jogo extends ApplicationAdapter {
         passos = 0;
         venceu = false;
         portalEm = -99;
+        epilogo = new Epilogo(mundos);
         jogador = null;
         for (Torre t : mundos) {
             for (int fase = 0; fase < t.fases(); fase++) if (t.nome(fase, 0).equals(comeco)) comecar(t, t.primeira(fase));
@@ -149,9 +159,15 @@ public class Jogo extends ApplicationAdapter {
         @Override
         public boolean keyDown(int tecla) {
             if (travessia >= 0) return true;
-            if (duelo != null) {
+            if (epilogo.passando()) {
+                if (tecla == Keys.ESCAPE) epilogo.acabar();
+                else if (tecla == Keys.ENTER || tecla == Keys.NUMPAD_ENTER || tecla == Keys.SPACE) epilogo.adiante();
+            } else if (emDuelo()) {
                 switch (tecla) {
-                    case Keys.ENTER, Keys.NUMPAD_ENTER -> duelo.confirmar();
+                    case Keys.ENTER, Keys.NUMPAD_ENTER -> {
+                        duelo.confirmar();
+                        if (duelo.solto()) avisarDaLampada();
+                    }
                     case Keys.UP -> duelo.mover(-1);
                     case Keys.DOWN -> duelo.mover(1);
                     case Keys.TAB -> duelo.pedirDica();
@@ -196,6 +212,16 @@ public class Jogo extends ApplicationAdapter {
             return true;
         }
     };
+
+    /** Se o jogo está parado por causa de um chefe. Na luta final ele anda, e as teclas são as de sempre. */
+    private boolean emDuelo() {
+        return duelo != null && !duelo.solto();
+    }
+
+    private void avisarDaLampada() {
+        if (duelo.dados() == 0) avisar("A lâmpada que pisca atrai a mariposa", "Acenda com a espada: J ou X");
+        else avisar("Ela fugiu da luz", duelo.golpes == 1 ? "Falta a lente, lá no alto" : "Suba até a próxima lâmpada");
+    }
 
     /** As teclas da espada e dos poderes. Depois da bandeira não há mais com quem lutar. */
     private void lutar(int tecla) {
@@ -256,8 +282,9 @@ public class Jogo extends ApplicationAdapter {
     public void render() {
         float delta = Gdx.graphics.getDeltaTime();
         relogio += delta;
+        if (!mapaAberto) epilogo.passar(delta);
         if (travessia >= 0) atravessar(delta);
-        else if (duelo != null) passarDuelo(delta);
+        else if (emDuelo()) passarDuelo(delta);
         else if (!mapaAberto && companheiro == null && escolha == null && torre.mundo() > 1) escolha = Bicho.BIT;
         if (!mapaAberto && escolha == null) {
             // Física em passo fixo: o pulo é igual em qualquer taxa de quadros.
@@ -265,7 +292,7 @@ public class Jogo extends ApplicationAdapter {
             sobra += Math.min(delta, 0.1f);
             while (sobra >= Jogador.PASSO) {
                 sobra -= Jogador.PASSO;
-                if (!venceu && duelo == null && travessia < 0) avancar();
+                if (!venceu && !emDuelo() && travessia < 0) avancar();
                 // Num duelo, no portal e depois da bandeira só o companheiro ainda se mexe, até chegar perto.
                 else if (companheiro != null) companheiro.passo(jogador);
             }
@@ -282,15 +309,25 @@ public class Jogo extends ApplicationAdapter {
         passos++;
         observar();
         int chefe = progresso.chefeNoCaminho(jogador);
-        if (jogador.chegou()) venceu = true;
+        if (jogador.chegou() && progresso.temBandeira(torre) && hasteada() == 1) venceu = true;
         else if (chefe >= 0) duelo = new Duelo(chefe, desafios, progresso);
         else if (jogador.noPortal() && progresso.portalAberto(torre)) travessia = 0;
-        if (venceu || duelo != null || travessia >= 0) {
+        else if (combate.mariposa() != null) enfrentar(combate.mariposa());
+        if (venceu || emDuelo() || travessia >= 0) {
             xAnterior = jogador.x;
             yAnterior = jogador.y;
             combate.parar();
+            if (venceu) epilogo.comecar();
             if (companheiro != null && venceu) companheiro.alegrar();
             if (companheiro != null && duelo != null) companheiro.assustar();
+        }
+    }
+
+    /** A luta final: ela aparece pouco depois da chegada, e para a conversa quando uma lâmpada a atrai. */
+    private void enfrentar(Mariposa mariposa) {
+        if (duelo != null) duelo.acompanhar(jogador);
+        else if (passos - passosAoChegar > ATE_ELA && jogador.parado()) {
+            duelo = new Duelo(torre.chefeFinal(), desafios, progresso, mariposa);
         }
     }
 
@@ -333,12 +370,17 @@ public class Jogo extends ApplicationAdapter {
     private void passarDuelo(float delta) {
         duelo.passar(delta);
         if (!duelo.acabou()) return;
+        if (duelo.comLampadas()) {
+            acabarLutaFinal();
+            return;
+        }
         if (duelo.etapa == Duelo.Etapa.VENCIDO) {
             progresso.vencer(duelo.qual);
             combate.venceuChefe(duelo.qual);
             if (progresso.portalAberto(torre)) {
                 portalEm = relogio;
-                avisar("O portal se abriu", "Entre para chegar ao mundo " + (torre.mundo() + 1));
+                boolean ultimo = mundos.get(torre.mundo()).chefeFinal() >= 0;
+                avisar("O portal se abriu", ultimo ? "Entre para a luta final" : "Entre para chegar ao mundo " + (torre.mundo() + 1));
             } else {
                 avisar("Caminho livre", duelo.chefe.nome + " saiu da frente");
             }
@@ -351,6 +393,22 @@ public class Jogo extends ApplicationAdapter {
             avisar("Você foi arremessado", "Suba para tentar de novo");
         }
         duelo = null;
+    }
+
+    /** Vencida, a mariposa vira luz e o dia nasce. Vencedora, ela apaga tudo, e a luta recomeça da primeira lâmpada. */
+    private void acabarLutaFinal() {
+        if (duelo.etapa == Duelo.Etapa.VENCIDO) {
+            progresso.vencer(duelo.qual);
+            combate.venceuChefe(duelo.qual);
+            luzEm = relogio;
+            avisar("A luz da torre voltou", "Toque na bandeira");
+            if (companheiro != null) companheiro.alegrar();
+            duelo = null;
+        } else {
+            jogador.varrer(combate.mariposa().x > jogador.x + Jogador.LARGURA / 2.0 ? -1 : 1);
+            duelo = duelo.deNovo();
+            avisar("Ela apagou todas as lâmpadas", "Recomece da primeira");
+        }
     }
 
     /** Conta o que o chefe deixou: um poder, ou mais energia para os que o jogador já tem. */
@@ -366,43 +424,97 @@ public class Jogo extends ApplicationAdapter {
 
     private void desenhar() {
         ScreenUtils.clear(Color.BLACK);
+        cenario().clarear(dia());
         if (mapaAberto) mapa.desenhar(painel, progresso, jogador, this::desenharNoMapa, Gdx.graphics.getDeltaTime(), relogio);
+        else if (epilogo.passando()) desenharEpilogo();
         else desenharJogo();
-        if (travessia < 0) return;
+        float clarao = clarao();
+        if (clarao <= 0) return;
         painel.comecar();
-        painel.opacidade(1 - Math.abs(travessia / (TRAVESSIA / 2) - 1));
-        painel.caixa(0, 0, Painel.LARGURA, Painel.ALTURA, CLARAO);
+        painel.opacidade(clarao);
+        painel.caixa(0, 0, Painel.LARGURA, Painel.ALTURA, travessia >= 0 ? CLARAO : AURORA);
         painel.opacidade(1);
+        painel.acabar();
+    }
+
+    /** O que cobre a tela, de 0 a 1: o portal, no meio da travessia, ou a luz em que a mariposa se desfaz. */
+    private float clarao() {
+        if (travessia >= 0) return 1 - Math.abs(travessia / (TRAVESSIA / 2) - 1);
+        if (mapaAberto) return 0;
+        if (duelo != null && duelo.comLampadas() && duelo.etapa == Duelo.Etapa.DESPEDIDA) {
+            return 1 - (duelo.despedida() - duelo.tempo) / 0.9f;
+        }
+        return amanheceu() ? 1 - (relogio - luzEm) / CLAREIA : 0;
+    }
+
+    /** Se a chefe final já foi vencida. */
+    private boolean amanheceu() {
+        return torre.chefeFinal() >= 0 && progresso.venceu(torre.chefeFinal());
+    }
+
+    /** Quanto do dia já nasceu, de 0 a 1. */
+    private float dia() {
+        return amanheceu() ? MathUtils.clamp((relogio - luzEm) / AMANHECER, 0, 1) : 0;
+    }
+
+    /** Quanto a bandeira já subiu, de 0 a 1. Antes de chegar lá em cima, ela não vale. */
+    private float hasteada() {
+        return MathUtils.clamp((relogio - luzEm - CLAREIA) / (HASTEAR - CLAREIA), 0, 1);
+    }
+
+    /** Põe a câmera numa tela. "sobe" é quantos pixels a cena sobe na janela. */
+    private void olhar(int tela, int lado, int sobe) {
+        visao.apply();
+        visao.getCamera().position.set((lado + 0.5f) * Torre.LARGURA, (tela + 0.5f) * Torre.ALTURA_TELA - sobe, 0);
+        visao.getCamera().update();
+        lote.setProjectionMatrix(visao.getCamera().combined);
+    }
+
+    private void desenharEpilogo() {
+        Torre t = epilogo.torre();
+        olhar(epilogo.tela(), 0, epilogo.noComeco() ? 30 : 0); // para a tarja não cobrir quem está no chão
+        lote.begin();
+        desenharNoMapa(t, epilogo.tela(), 0);
+        if (epilogo.noComeco()) cavaleiro.desenhar(lote, outro, (float) outro.x, (float) outro.y, relogio, -1);
+        lote.end();
+        painel.comecar();
+        epilogo.desenhar(painel, farol.feixe());
         painel.acabar();
     }
 
     private void desenharJogo() {
         // A câmera não segue o jogador: troca de tela inteira quando ele muda de andar ou de fase.
         int tela = jogador.tela(), lado = jogador.lado();
-        visao.apply();
-        visao.getCamera().position.set((lado + 0.5f) * Torre.LARGURA, (tela + 0.5f) * Torre.ALTURA_TELA, 0);
-        visao.getCamera().update();
-        lote.setProjectionMatrix(visao.getCamera().combined);
-        lote.begin();
-        cenario().desenharAtras(lote, tela, lado, relogio);
-        cenario().desenharVento(lote, tela, lado, relogio);
-        desenharObjetos(torre);
         // A física anda em passos; entre um e outro, tudo é desenhado no meio do caminho.
         float t = (float) (sobra / Jogador.PASSO);
+        Mariposa mariposa = combate.mariposa();
+        olhar(tela, lado, 0);
+        lote.begin();
+        desenharCeu(torre, tela, lado);
+        farol.mariposa(lote, mariposa, duelo, false, t, relogio);
+        cenario().desenharAtras(lote, tela, lado, relogio);
+        cenario().desenharVento(lote, tela, lado, relogio);
+        if (mariposa != null && mariposa.acao == Mariposa.Acao.VENTA) {
+            cenario().desenharSopro(lote, tela, mariposa.rumo, mariposa.sopro() != 0 ? 1 : 0.35f * (float) mariposa.ameaca(), relogio);
+        }
+        desenharObjetos(torre);
         float x = (float) (xAnterior + (jogador.x - xAnterior) * t), y = (float) (yAnterior + (jogador.y - yAnterior) * t);
         if (lado == 0) {
             criaturas.inimigos(lote, combate, torre.mundo(), tela, t, relogio);
             desenharChefe(tela);
+            farol.aviso(lote, mariposa, relogio);
+            farol.mariposa(lote, mariposa, duelo, true, t, relogio);
         }
         if (companheiro != null) bichos.desenhar(lote, companheiro, t);
         desenharJogador(x, y);
         criaturas.efeitos(lote, combate, jogador, torre.mundo(), x, y, t, relogio);
         cenario().desenharNaFrente(lote, tela, lado, relogio);
+        farol.aurora(lote, tela, dia());
         lote.end();
 
         painel.comecar();
         Bicho junto = companheiro == null ? null : companheiro.bicho;
-        if (duelo != null) telaDoDuelo.desenhar(painel, duelo, progresso, jogador, junto, relogio);
+        if (emDuelo()) telaDoDuelo.desenhar(painel, duelo, progresso, jogador, junto, relogio);
         else if (escolha != null) telaDaEscolha.desenhar(painel, escolha, companheiro == null, relogio);
         else desenharTexto();
         painel.acabar();
@@ -411,6 +523,12 @@ public class Jogo extends ApplicationAdapter {
     /** Uma tela para o mapa: a mesma cena, com o vulto dos chefes que ainda esperam. */
     private void desenharNoMapa(Torre t, int tela, int lado) {
         Cenario c = cenarios.get(t.mundo() - 1);
+        desenharCeu(t, tela, lado);
+        Mariposa m = t == torre ? combate.mariposa() : null;
+        if (m != null) {
+            Chefe chefe = Chefe.da(t.chefeFinal());
+            retratos.vulto(lote, chefe, (float) m.x - chefe.largura / 2f, (float) m.y - chefe.altura / 2f, -m.lado, relogio);
+        }
         c.desenharAtras(lote, tela, lado, relogio);
         c.desenharVento(lote, tela, lado, relogio);
         desenharObjetos(t);
@@ -424,15 +542,30 @@ public class Jogo extends ApplicationAdapter {
         c.desenharNaFrente(lote, tela, lado, relogio);
     }
 
+    /** O fundo da arena da chefe final, que fica mais claro a cada lâmpada. Os outros lugares têm o deles na pintura. */
+    private void desenharCeu(Torre t, int tela, int lado) {
+        cenarios.get(t.mundo() - 1).desenharFundo(lote, tela, lado, relogio);
+        if (t.chefeFinal() < 0) return;
+        boolean vencida = progresso.venceu(t.chefeFinal());
+        int acesas = vencida ? t.lampadas().size() : t == torre && combate.mariposa() != null ? combate.mariposa().acesas() : 0;
+        farol.trevas(lote, tela, acesas, t.lampadas().size());
+    }
+
     private void desenharObjetos(Torre t) {
         desenharPergaminhos(t);
-        if (t.bandeira() != null) desenharBandeira(t.bandeira());
+        if (t.chefeFinal() >= 0) {
+            boolean vencida = progresso.venceu(t.chefeFinal());
+            farol.lampadas(lote, t, t == torre ? combate.mariposa() : null, vencida, relogio);
+            if (vencida) farol.feixes(lote, t.lampadas().get(t.lampadas().size() - 1), MathUtils.clamp((relogio - luzEm) / 2, 0, 1), relogio);
+        }
+        if (progresso.temBandeira(t)) desenharBandeira(t.bandeira());
         if (progresso.portalAberto(t)) desenharPortal(t.portal(), (relogio - portalEm) / 1.2f);
         // O portal por onde o cavaleiro chegou se fecha atrás dele.
         if (t == torre && t.mundo() > 1) desenharPortal(t.inicio(), 1.6f - (passos - passosAoChegar) / 60f);
     }
 
     private void desenharChefe(int tela) {
+        if (duelo != null && duelo.comLampadas()) return; // esta voa, e quem a desenha é o Farol
         if (duelo != null) {
             if (TelaDoDuelo.naCena(duelo)) desenharChefe(duelo, tela, TelaDoDuelo.inteiro(duelo));
         } else if (ultimo != null && covil(ultimo.qual) != null && covil(ultimo.qual).tela() == tela) {
@@ -441,7 +574,7 @@ public class Jogo extends ApplicationAdapter {
     }
 
     private void desenharChefe(Duelo d, int tela, float inteiro) {
-        retratos.naTorre(lote, d.chefe, tela, inteiro, d.chefe.golpes - d.golpes, relogio);
+        retratos.naTorre(lote, d.chefe, tela, inteiro, d.dados(), relogio);
     }
 
     private void desenharPergaminhos(Torre t) {
@@ -466,9 +599,9 @@ public class Jogo extends ApplicationAdapter {
     private void desenharBandeira(Torre.Ponto onde) {
         float x = (float) onde.x() + 5, y = (float) onde.y();
         retangulo("e8e4d8", x, y, 2, 47); // alta o bastante para aparecer acima do penacho
-        int balanco = passos / 20 % 2;
-        retangulo("e4483c", x + 2, y + 35 + balanco, 9, 11);
-        retangulo("e4483c", x + 11, y + 36 - balanco, 8, 9);
+        int balanco = passos / 20 % 2, sobe = Math.round(27 * hasteada());
+        retangulo("e4483c", x + 2, y + 8 + sobe + balanco, 9, 11);
+        retangulo("e4483c", x + 11, y + 9 + sobe - balanco, 8, 9);
     }
 
     private void desenharJogador(float x, float y) {
@@ -508,12 +641,15 @@ public class Jogo extends ApplicationAdapter {
         if (companheiro != null && companheiro.dormindo()) desenharSono();
         if (venceu) {
             painel.caixa(0, 122, Painel.LARGURA, 116, Painel.SOMBRA);
-            painel.centrado("Você chegou ao topo!", 0, Painel.LARGURA, 134, Painel.OURO, 3);
+            painel.centrado("A torre está acesa!", 0, Painel.LARGURA, 134, Painel.OURO, 3);
             painel.centrado(String.format(Locale.ROOT, "Tempo %s   Pulos %d   Quedas %d   Inimigos %d   Pergaminhos %d/%d",
                 tempo(), jogador.pulos, jogador.quedas, combate.vencidos(), progresso.achados(), progresso.pergaminhos()),
                 0, Painel.LARGURA, 184, Painel.CLARO, 1);
             painel.centrado("R joga de novo   M abre o mapa", 0, Painel.LARGURA, 208, Painel.FRACO, 1);
             return;
+        }
+        if (duelo != null && jogador.pulos > 0 && !atrasDe(Farol.inicioDoPlacar(), Painel.LARGURA)) {
+            farol.placar(painel, duelo, combate.mariposa(), torre, jogador.tela(), relogio);
         }
         if (jogador.pulos == 0) {
             boolean comPoder = combate.poder() != null;
@@ -521,7 +657,7 @@ public class Jogo extends ApplicationAdapter {
             painel.centrado("← → ou A e D andam. Segure ESPAÇO para carregar o pulo", 0, Painel.LARGURA, 6, Painel.CLARO, 1);
             painel.centrado("e solte com a direção apertada. J ou X usa a espada. M abre o mapa.", 0, Painel.LARGURA, 20, Painel.CLARO, 1);
             if (comPoder) painel.centrado("K ou C solta o poder. L ou V troca de poder.", 0, Painel.LARGURA, 34, Painel.CLARO, 1);
-        } else if (!sobOPlacar()) {
+        } else if (!atrasDe(inicioDoPlacar(), inicioDoPlacar() + larguraDoPlacar())) {
             int x = inicioDoPlacar();
             painel.caixa(x, 0, larguraDoPlacar(), PLACAR_ALTO, Painel.SOMBRA);
             painel.texto(placar(), x + 8, 3, Painel.CLARO);
@@ -557,7 +693,7 @@ public class Jogo extends ApplicationAdapter {
     /** O placar fica à esquerda, menos quando a bandeira ou o portal estão desse lado. */
     private int inicioDoPlacar() {
         Torre.Ponto b = torre.bandeira() != null ? torre.bandeira() : torre.portal();
-        boolean naFrente = b != null && b.x() < larguraDoPlacar() && jogador.lado() == 0
+        boolean naFrente = duelo == null && b.x() < larguraDoPlacar() && jogador.lado() == 0
             && jogador.tela() == (int) (b.y() / Torre.ALTURA_TELA);
         return naFrente ? Painel.LARGURA - larguraDoPlacar() : 0;
     }
@@ -572,11 +708,11 @@ public class Jogo extends ApplicationAdapter {
         return combate.energia() + "/" + combate.energiaMaxima();
     }
 
-    /** O placar some quando o jogador, ou a barra de carga dele, passa por trás. */
-    private boolean sobOPlacar() {
+    /** Um placar, de x0 a x1, some quando o jogador, ou a barra de carga dele, passa por trás. */
+    private boolean atrasDe(int x0, int x1) {
         double topo = jogador.y + Jogador.ALTURA + 8 - jogador.tela() * Torre.ALTURA_TELA;
-        double x = jogador.x - jogador.lado() * Torre.LARGURA - inicioDoPlacar();
-        return x > -Jogador.LARGURA && x < larguraDoPlacar() && topo > Torre.ALTURA_TELA - PLACAR_ALTO;
+        double x = jogador.x - jogador.lado() * Torre.LARGURA;
+        return x > x0 - Jogador.LARGURA && x < x1 && topo > Torre.ALTURA_TELA - PLACAR_ALTO;
     }
 
     private String tempo() {
@@ -600,6 +736,7 @@ public class Jogo extends ApplicationAdapter {
         criaturas.dispose();
         bichos.dispose();
         retratos.dispose();
+        farol.dispose();
         cenarios.forEach(Cenario::dispose);
         mapa.dispose();
     }

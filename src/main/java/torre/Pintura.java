@@ -30,7 +30,10 @@ final class Pintura {
     private final String pasta;
     private final JsonValue cena;
     private final Map<String, Texture> imagens = new HashMap<>();
-    private List<Camada> atras, frente; // null enquanto as imagens não são lidas
+    private List<Camada> fundo, atras, frente; // null enquanto as imagens não são lidas
+    private float forca = 1; // a opacidade da camada que está sendo desenhada
+    /** De 0, noite, a 1, dia. Só importa para as camadas com "luz" [força de noite, força de dia]. */
+    float dia;
     /** Como o lugar se chama no mapa e, nas salas secretas, uma pista de onde fica a entrada. */
     final String nome, pista;
 
@@ -52,6 +55,7 @@ final class Pintura {
 
     void carregar() {
         if (atras != null) return;
+        fundo = cena.has("fundo") ? camadas(cena.get("fundo")) : List.of();
         atras = camadas(cena.get("atras"));
         frente = camadas(cena.get("frente"));
     }
@@ -59,7 +63,13 @@ final class Pintura {
     void soltar() {
         imagens.values().forEach(Texture::dispose);
         imagens.clear();
-        atras = frente = null;
+        fundo = atras = frente = null;
+    }
+
+    /** O que fica atrás até de quem voa por trás das plataformas. Só a arena da chefe final tem. */
+    void desenharFundo(SpriteBatch lote, float tempo) {
+        carregar();
+        for (Camada c : fundo) c.desenhar(lote, tempo);
     }
 
     /** O que fica atrás do jogador. */
@@ -84,9 +94,19 @@ final class Pintura {
                 case "particulas" -> particulas(c);
                 default -> throw new IllegalArgumentException(pasta + "cena.json: tipo desconhecido em " + c);
             };
-            camadas.add(c.getBoolean("soma", false) ? somada(camada) : camada);
+            if (c.getBoolean("soma", false)) camada = somada(camada);
+            camadas.add(c.has("luz") ? comLuz(camada, c.get("luz").asFloatArray()) : camada);
         }
         return camadas;
+    }
+
+    /** Uma camada que aparece, ou some, conforme amanhece. */
+    private Camada comLuz(Camada camada, float[] luz) {
+        return (lote, tempo) -> {
+            forca = MathUtils.lerp(luz[0], luz[1], dia);
+            if (forca > 0) camada.desenhar(lote, tempo);
+            forca = 1;
+        };
     }
 
     /** Uma camada de luz: em vez de cobrir o que está atrás, clareia. */
@@ -105,7 +125,7 @@ final class Pintura {
         float[] pulso = c.has("pulso") ? c.get("pulso").asFloatArray() : new float[] {1, 1, 1};
         return (lote, tempo) -> {
             float onda = 0.5f + 0.5f * MathUtils.sin(MathUtils.PI2 * tempo / pulso[2]);
-            lote.setColor(1, 1, 1, MathUtils.lerp(pulso[0], pulso[1], onda));
+            lote.setColor(1, 1, 1, forca * MathUtils.lerp(pulso[0], pulso[1], onda));
             if (corre == 0) {
                 lote.draw(t, x, y);
             } else {
@@ -135,6 +155,7 @@ final class Pintura {
         float[][] em = tabela(c.get("em"));
         Voo voo = c.has("voo") ? new Voo(c.get("voo")) : null;
         return (lote, tempo) -> {
+            lote.setColor(1, 1, 1, forca);
             for (float[] p : em) {
                 float agora = tempo + p[2], x = p[0], y = p[1];
                 if (voo != null) {
@@ -146,18 +167,19 @@ final class Pintura {
                 int i = (int) (agora * porSegundo) % n;
                 lote.draw(t, Math.round(x), ALTURA - Math.round(y) - alto, i % colunas * largo, i / colunas * alto, largo, alto);
             }
+            lote.setColor(Color.WHITE);
         };
     }
 
     /** Halos de fogo que tremem, um para cada [x, y, raio]. */
     private Camada luzes(JsonValue c) {
         Color cor = Color.valueOf(c.getString("cor"));
-        float forca = c.getFloat("forca"), treme = c.getFloat("treme", 0.2f);
+        float luz = c.getFloat("forca"), treme = c.getFloat("treme", 0.2f);
         float[][] em = tabela(c.get("em"));
         return somada((lote, tempo) -> {
             for (int i = 0; i < em.length; i++) {
                 float chama = 1 + treme * (0.65f * MathUtils.sin(tempo * 7 + i * 2) + 0.35f * MathUtils.sin(tempo * 17 + i));
-                halo(lote, cor, forca * chama, em[i][0], em[i][1], em[i][2]);
+                halo(lote, cor, luz * chama, em[i][0], em[i][1], em[i][2]);
             }
         });
     }
@@ -170,7 +192,7 @@ final class Pintura {
     private Camada particulas(JsonValue c) {
         int n = c.getInt("n"), semente = c.getInt("semente", 0);
         float vx = c.getFloat("vx", 0), vy = c.getFloat("vy", 0), pisca = c.getFloat("pisca", 0);
-        float brilho = c.getFloat("halo", 0), forca = c.getFloat("forca", 1);
+        float brilho = c.getFloat("halo", 0), opaca = c.getFloat("forca", 1);
         float[] area = c.get("area").asFloatArray();
         float[] balanco = c.has("balanco") ? c.get("balanco").asFloatArray() : new float[2];
         int[] tamanho = c.get("tamanho").asIntArray();
@@ -188,8 +210,8 @@ final class Pintura {
                     * (0.8f * MathUtils.sin(tempo * (0.3f + 0.3f * acaso(i, 7)) + i * 3) + 0.2f * MathUtils.sin(tempo * 1.7f + i));
                 Color cor = cores[Cenario.sorteio(i, 8) % cores.length];
                 int lado = tamanho[0] + Cenario.sorteio(i, 9) % (tamanho[1] - tamanho[0] + 1);
-                if (brilho > 0) halo(lote, cor, 0.45f * a * forca, x, y, brilho);
-                lote.setColor(cor.r, cor.g, cor.b, a * forca);
+                if (brilho > 0) halo(lote, cor, 0.45f * a * opaca, x, y, brilho);
+                lote.setColor(cor.r, cor.g, cor.b, a * opaca * forca);
                 lote.draw(branco, Math.round(x), ALTURA - Math.round(y) - lado, lado, lado);
             }
             lote.setColor(Color.WHITE);
@@ -201,8 +223,8 @@ final class Pintura {
         return fase < 0.1f ? fase / 0.1f : fase < 0.25f ? 1 : Math.max(0, 1 - (fase - 0.25f) / 0.35f);
     }
 
-    private void halo(SpriteBatch lote, Color cor, float forca, float x, float y, float raio) {
-        lote.setColor(cor.r, cor.g, cor.b, forca);
+    private void halo(SpriteBatch lote, Color cor, float luz, float x, float y, float raio) {
+        lote.setColor(cor.r, cor.g, cor.b, luz * forca);
         lote.draw(textura("cenario/halo"), Math.round(x) - raio, ALTURA - Math.round(y) - raio, raio * 2, raio * 2);
         lote.setColor(Color.WHITE);
     }

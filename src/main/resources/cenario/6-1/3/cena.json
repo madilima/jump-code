@@ -1,0 +1,22 @@
+{
+  "nome": "O Farol",
+  "fundo": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"particulas","n":34,"semente":6104,"area":[0,0,480,340],"vx":0,"vy":0,"balanco":[0,0],"tamanho":[1,2],"cores":["dceaf6","ffffff","ffe0b4"],"pisca":2.6,"luz":[1,0]},
+    {"tipo":"imagem","arquivo":"nuvens","corre":3},
+    {"tipo":"imagem","arquivo":"ceu-dia","luz":[0,1]},
+    {"tipo":"imagem","arquivo":"nuvens-dia","corre":3,"luz":[0,1]},
+    {"tipo":"imagem","arquivo":"sol","soma":true,"pulso":[0.7,1,7],"luz":[0,1]},
+    {"tipo":"imagem","arquivo":"farol"},
+    {"tipo":"imagem","arquivo":"farol-dia","luz":[0,1]},
+    {"tipo":"luzes","cor":"7cf0a0","forca":0.5,"treme":0.6,"em":[[272,220,7],[246,237,7],[272,254,7]]}
+  ],
+  "atras": [
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"imagem","arquivo":"blocos-dia","luz":[0,1]}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":30,"semente":6114,"area":[-10,-10,500,380],"vx":-4,"vy":9,"balanco":[12,6],"tamanho":[1,2],"cores":["ffdc8c","c8a4ec","fff0c8"],"pisca":2.2,"halo":4,"forca":0.7,"luz":[1,0]},
+    {"tipo":"particulas","n":44,"semente":6124,"area":[-10,-10,500,380],"vx":5,"vy":-8,"balanco":[10,6],"tamanho":[1,2],"cores":["ffffff","fff0c0","ffd8a0"],"pisca":2.4,"halo":6,"forca":0.9,"luz":[0,1]}
+  ]
+}

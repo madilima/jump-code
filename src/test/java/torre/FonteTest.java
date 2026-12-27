@@ -37,8 +37,10 @@ class FonteTest {
             BufferedImage folha = imagem("chefes/" + c.imagem + ".png");
             assertEquals(c.quadros * c.largura, folha.getWidth(), c.nome);
             assertEquals(c.golpes * c.altura, folha.getHeight(), c.nome);
-            assertTrue(c.x >= 0 && c.x + c.largura <= Torre.LARGURA && c.y >= 0 && c.y + c.altura <= Torre.ALTURA_TELA, c.nome);
-            List.of(c.nome, c.fala, c.despedida).forEach(FonteTest::conferir);
+            // Os 4 pixels embaixo dos pés são vazios e podem passar da beirada da tela.
+            assertTrue(c.x >= 0 && c.x + c.largura <= Torre.LARGURA && c.y >= -4 && c.y + c.altura <= Torre.ALTURA_TELA, c.nome);
+            List.of(c.nome, c.despedida).forEach(FonteTest::conferir);
+            for (int golpe = 0; golpe < c.golpes; golpe++) conferir(c.fala(golpe));
         }
         assertEquals(Icone.values().length * Icone.LADO, imagem("interface/icones.png").getWidth());
     }

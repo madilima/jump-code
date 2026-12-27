@@ -828,5 +828,72 @@
     "dica": "Os quadrados são 1, 4 e 9. Qual sai?",
     "explicacao": "[-1] tira o primeiro, e sobram 4 + 9 = 13. No Python, [-1] pegaria o último: cuidado ao trocar de linguagem.",
     "prova": {}
+  },
+  {
+    "nivel": 21,
+    "pergunta": "Um valor desconhecido é igual a outro desconhecido? Diga o que aparece na tela.",
+    "codigo": [
+      "altura <- NA",
+      "altura == NA"
+    ],
+    "respostas": ["NA"],
+    "dica": "Sem conhecer nenhum dos dois, dá para responder sim ou não?",
+    "explicacao": "Comparar com NA dá sempre NA, e nunca TRUE. Por isso if (altura == NA) para com um erro. Use is.na(altura).",
+    "prova": {}
+  },
+  {
+    "nivel": 21,
+    "pergunta": "as.numeric(f) devolve os códigos do fator, e não os números. Por que função passar antes?",
+    "codigo": [
+      "f <- factor(c(\"70\", \"9\", \"70\"))",
+      "as.numeric(____(f))",
+      "# [1] 70  9 70"
+    ],
+    "respostas": ["as.character", "as.vector", "paste"],
+    "dica": "Volte primeiro para o texto: é as. com 'caractere' em inglês.",
+    "explicacao": "O fator guarda a posição de cada nível: aqui, 1, 2 e 1. Passando pelo texto, o 70 volta a ser 70.",
+    "prova": { "saida": "[1] 70  9 70" }
+  },
+  {
+    "nivel": 21,
+    "pergunta": "Com o vetor vazio, 1:length(x) dá duas voltas. Que função dá uma volta para cada item, e só?",
+    "codigo": [
+      "voltas <- function(x) {",
+      "  n <- 0",
+      "  for (i in ____(x)) n <- n + 1",
+      "  n",
+      "}",
+      "c(voltas(c()), voltas(9))",
+      "# [1] 0 1"
+    ],
+    "respostas": ["seq_along"],
+    "dica": "É seq_ com 'ao longo' em inglês.",
+    "explicacao": "1:0 não é 'nada': é 1 e depois 0. seq_along(x) dá uma posição para cada item e, sem itens, nenhuma.",
+    "prova": { "saida": "[1] 0 1" }
+  },
+  {
+    "nivel": 21,
+    "pergunta": "Com uma coluna só, a tabela vira um vetor e perde as colunas. Que argumento impede isso?",
+    "codigo": [
+      "d <- data.frame(x = 1:3, y = 4:6)",
+      "ncol(d[, \"x\", ____ = FALSE])",
+      "# [1] 1"
+    ],
+    "respostas": ["drop"],
+    "dica": "'Largar' em inglês.",
+    "explicacao": "Sem ele, d[, \"x\"] é um vetor, e ncol() dá NULL. O código funciona até o dia em que sobra uma coluna só.",
+    "prova": { "saida": "[1] 1" }
+  },
+  {
+    "nivel": 21,
+    "pergunta": "A ideia era ir de 1 até n - 1. O que aparece na tela?",
+    "codigo": [
+      "n <- 4",
+      "1:n-1"
+    ],
+    "respostas": ["0 1 2 3"],
+    "dica": "Os dois-pontos são resolvidos antes do menos.",
+    "explicacao": "O R faz (1:4) - 1, e tudo desce uma casa. O certo é 1:(n - 1).",
+    "prova": {}
   }
 ]

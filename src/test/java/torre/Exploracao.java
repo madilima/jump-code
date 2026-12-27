@@ -66,6 +66,8 @@ final class Exploracao {
         this.torre = torre;
         for (int t = 0; t < torre.telas(); t++) zonas.add(new ArrayList<>());
         for (Torre.Ninho n : torre.ninhos()) zonas.get(n.tela()).add(new Inimigo(torre, n).perigo());
+        // Na arena, a chefe final alcança o cavaleiro em qualquer lugar.
+        if (torre.chefeFinal() >= 0) zonas.forEach(z -> z.add(new double[] {0, 0, Torre.LARGURA, torre.telas() * Torre.ALTURA_TELA}));
         inicio = lugar(comeco);
         parados.put(inicio, comeco);
         List<Lugar> novos = List.of(inicio);

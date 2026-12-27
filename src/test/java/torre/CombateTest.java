@@ -82,6 +82,10 @@ class CombateTest {
     @Test
     void cadaFaseTemInimigosLongeDosLugaresImportantes() {
         for (Torre torre : MUNDOS) {
+            if (torre.chefeFinal() >= 0) {
+                assertTrue(torre.ninhos().isEmpty(), "na arena, a chefe final luta sozinha");
+                continue;
+            }
             List<Integer> comInimigo = torre.ninhos().stream().map(Torre.Ninho::tela).distinct().sorted().toList();
             assertEquals(torre.telas(), comInimigo.size(), "o mundo " + torre.mundo() + " tem andares sem inimigos");
             for (Torre.Ninho n : torre.ninhos()) {
@@ -340,7 +344,9 @@ class CombateTest {
     @Test
     void osInimigosFicamMaisDurosAPartirDoMundo3() {
         Rigor facil = Rigor.doMundo(2), antes = facil;
-        for (int mundo = 3; mundo <= MUNDOS.size(); mundo++) {
+        for (Torre torre : MUNDOS) {
+            int mundo = torre.mundo();
+            if (mundo < 3 || torre.chefeFinal() >= 0) continue; // na arena o tranco é mais fraco de propósito
             Rigor r = Rigor.doMundo(mundo);
             assertTrue(r.ritmo() > antes.ritmo() && r.tranco() > antes.tranco() && r.vida() >= antes.vida() && r.atira(), "mundo " + mundo);
             antes = r;

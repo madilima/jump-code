@@ -1,170 +1,181 @@
-// Desenha os chefes do mundo 2, cada um com oito quadros lado a lado.
-//   node arte/chefes-mundo2.mjs            grava em src/main/resources/chefes
+// Os chefes do segundo mundo: a Aranha Assíncrona, a Raposa Regex, o Kraken Concorrente e o Colosso Overflow.
+//   node arte/chefes-mundo2.mjs            grava as folhas em src/main/resources/chefes
 //   node arte/chefes-mundo2.mjs previa.png grava também uma prévia ampliada
-//
-// O tamanho e o lugar de cada um na tela ficam em Chefe.java, como os do mundo 1, que saem de arte/chefes.mjs.
 
-import { TAU, Tela, clamp, curva, hex, iluminar, lerp, mix, noise, noise2, poligono, rampa, rand, rgba, smooth, tom } from "./pincel.mjs";
-import { QUADROS, aro, contorno, elipse, esculpe, linha, membro, salvarChefes } from "./escultura.mjs";
+import { hex, lerp, rgba } from "./pincel.mjs";
+import { Quadro, TINTA, brilho, cores } from "./boneco.mjs";
+import { salvarChefes, vai } from "./chefe.mjs";
 
-// ------------------------------------------------------------ 1. a Aranha Assíncrona
+const OURO = cores("#fff3b0", "#f7c548", "#c98a2c", "#8a5420", "#523018");
+const OSSO = cores("#fff8e4", "#e8d9ba", "#b59d80", "#7c6756", "#4c3e3a");
+const BRANCO = hex("#ffffff");
+
+// ------------------------------------------------------------ a aranha, pendurada no próprio fio
+const PELO = cores("#bba6ea", "#7c60ba", "#523f90", "#35295f", "#1f193c"), BRASA = cores("#ffe6a4", "#ffb04a", "#e66f26", "#a0401e", "#5e2216"), FIO = cores("#ffffff", "#e4ecf4", "#b4c4d4", "#7c8ca4", "#50607c");
+
 function aranha(i) {
-  const CX = 74, t = new Tela(148, 176), a = (TAU * i) / QUADROS, dy = Math.round(2 * Math.sin(a));
-  const QUITINA = rampa("#0a0813", "#151126", "#231c3b", "#352b54", "#4c3f6e", "#6b5b8c", "#9384ac", "#c6bcd2");
-  const BRASA = rampa("#4a1410", "#96320f", "#e06a18", "#ffa838", "#ffe08a", "#fffbe0");
-  const SEDA = rampa("#5d7690", "#8ba6b8", "#bcd2da", "#ffffff");
-  const pelo = (x, y) => 0.1 * noise2(x / 1.4, y / 3.4, 31) + (rand(x, y, 32) < 0.04 ? 0.14 : 0);
-  const Y = (y) => y + dy;
-  /** Uma perna: coxa, joelho e uma canela fina, com anéis de brasa e pelos espetados. */
-  const perna = (raiz, joelho, ponta, claro) => {
-    for (const [p, q, r0, r1] of [[raiz, joelho, 5.4, 3.8], [joelho, ponta, 3.6, 0.8]]) {
-      const n = Math.hypot(q[0] - p[0], q[1] - p[1]), em = (x, y) => ((x - p[0]) * (q[0] - p[0]) + (y - p[1]) * (q[1] - p[1])) / (n * n);
-      esculpe(t, membro([...p, r0], [...q, r1]), QUITINA, { base: 0.08 + claro, textura: pelo });
-      for (const k of [0.3, 0.72]) esculpe(t, { ...membro([...p, r0], [...q, r1]), em: (x, y) => (Math.abs(em(x, y) - k) < 2.2 / n ? membro([...p, r0], [...q, r1]).em(x, y) : null) }, BRASA, { base: 0.12 + claro, forca: 0.5 });
-      for (let k = 0.08; k < 0.95; k += 0.09) for (const s of [-1, 1]) for (let g = 0; g < 3; g++) { const r = lerp(r0, r1, k) + g, x = lerp(p[0], q[0], k) - (s * r * (q[1] - p[1])) / n, y = lerp(p[1], q[1], k) + (s * r * (q[0] - p[0])) / n; if (g || rand(k * 90, s) < 0.6) t.px(x, y - g * 0.4, QUITINA[2]); }
-    }
-    esculpe(t, elipse(...joelho, 4.6, 4.4), QUITINA, { base: 0.2 + claro });
+  const q = new Quadro(136, 62, 112, 118), r = vai(i), b = Math.round(1.5 * r);
+  // as pernas de trás, depois o corpo, depois as da frente
+  const perna = (n, lado, z, e, base, joelho, pe, atraso) => {
+    const m = 2 * vai(i, atraso);
+    q.tubo([[...base, z], [joelho[0] + m * 0.4, joelho[1] - Math.abs(m), z], [lerp(joelho[0], pe[0], 0.55) + (pe[0] > 0 ? 3 : -3), lerp(joelho[1], pe[1], 0.5), z], [pe[0] + m, pe[1] + m * 0.5, z]], [3.8, 3.4, 2.6, 0.8], "perna" + lado + n, PELO, { escurece: e, marca: (s, l, u) => ((u > 0.3 && u < 0.38) || (u > 0.62 && u < 0.7) ? BRASA : 0) });
   };
-  // o fio de onde ela pende, e as pernas de trás, que seguram outros dois
-  for (let y = 0; y < Y(24); y++) for (const [u, k] of [[0, 3], [1, 1]]) if (u === 0 || y % 3) t.px(CX + u, y, SEDA[k]);
-  for (const s of [-1, 1]) {
-    const m = 2.5 * Math.sin(a + (s > 0 ? 1.6 : 0));
-    linha(t, [[CX + s * 58, 0], [CX + s * 57, 14 + m]], SEDA[2]);
-    perna([CX + s * 12, Y(94)], [CX + s * 46, Y(58) + m], [CX + s * 57, 12 + m], s < 0 ? 0.06 : 0);
-    perna([CX + s * 15, Y(100)], [CX + s * 60, Y(80) - m], [CX + s * 71, 140 + m], s < 0 ? 0.06 : 0);
-  }
-  // o abdome, com a ampulheta acesa, que nunca termina de escorrer
-  esculpe(t, elipse(CX, Y(52), 34, 37), QUITINA, { base: 0.08, forca: 0.7, textura: (x, y, n) => pelo(x, y) + (Math.abs(((y - Y(52) + Math.abs(x - CX) * 0.7) % 15) - 7) < 1.6 && Math.abs(n[0]) > 0.34 ? 0.16 : 0) });
-  for (let v = -17; v <= 17; v++) {
-    const l = Math.round(1 + Math.abs(v) * 0.62), areia = v < 0 ? v > -4 - 11 * (1 - i / 8) : v > 15 - 11 * (i / 8);
-    for (let u = -l; u <= l; u++) t.px(CX + u, Y(54) + v, Math.abs(u) === l || Math.abs(v) === 17 ? BRASA[2] : areia || (u === 0 && v > 0 && (v + i) % 3) ? BRASA[4] : BRASA[0]);
-  }
-  // o tronco, as presas e os oito olhos
-  for (const s of [-1, 1]) perna([CX + s * 16, Y(108)], [CX + s * 52, Y(112) + 2 * Math.sin(a + s)], [CX + s * 60, 170], s < 0 ? 0.1 : 0.03);
-  esculpe(t, elipse(CX, Y(104), 22, 18), QUITINA, { base: 0.16, textura: pelo });
-  for (const s of [-1, 1]) {
-    esculpe(t, membro([CX + s * 7, Y(117), 5.4], [CX + s * 8, Y(126), 4]), QUITINA, { base: 0.22, textura: pelo });
-    esculpe(t, membro([CX + s * 8, Y(128), 2.8], [CX + s * 6.5, Y(135), 1.8], [CX + s * 3, Y(140), 0.6]), BRASA, { base: 0.4 });
-  }
-  for (const [x, y, r, pisca] of [[7, 108, 5, 6], [16, 102, 3, 5], [5, 97, 2.2, 6], [12, 94, 1.9, 7]]) for (const s of [-1, 1]) for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) {
-    const d = Math.hypot(u, v) / r;
-    if (d < 1) t.px(CX + s * x + u, Y(y) + v, i === pisca ? QUITINA[Math.abs(v) < 1 ? 0 : 3] : u < -r * 0.2 && v < -r * 0.2 && d < 0.75 ? BRASA[5] : tom(BRASA, 0.86 - 0.5 * d));
-  }
-  // as pernas da frente, em volta de uma promessa que não carrega nunca
-  for (const s of [-1, 1]) perna([CX + s * 12, Y(114)], [CX + s * 35, Y(133) - Math.sin(a + s)], [CX + s * 15, 154], s < 0 ? 0.14 : 0.06);
-  contorno(t, hex("#04030a"));
-  iluminar(t, CX, 156, 54, hex("#ffa838"), 0.6, { base: 0.16 });
-  aro(t, hex("#8fd0e8"), 0.34, [[0, -1], [1, 0]]);
-  for (let k = 0; k < 8; k++) { const b = 1 - ((i - k + 8) % 8) / 8, w = (TAU * k) / 8, r = 1 + 1.7 * b; for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) if (Math.hypot(u, v) <= r) t.px(CX + 11 * Math.cos(w) + u, 157 + 11 * Math.sin(w) + v, tom(BRASA, 0.2 + 0.79 * b)); }
+  [[[18, -52 + b], [44, -80 + b], [62, -52]], [[22, -48 + b], [50, -62 + b], [66, -28]], [[20, -42 + b], [44, -44 + b], [54, -10]]].forEach(([o, j, p], n) => perna(n, "L", -10 - n, 1, o, j, p, n * 0.2));
+  // o abdome, com a ampulheta de quem espera
+  q.ovo([-16, -72 + b, 0], [28, 25, 22], "abdome", PELO, { pelo: [0.22, 5, 0.5], marca: (u, v) => (Math.abs(u + 0.62 - v * 0.2) < 0.07 && v > -0.6 ? BRASA : 0) }, -0.35);
+  q.placa([[-23, -88 + b], [-3, -86 + b], [-12, -74 + b], [-4, -61 + b], [-24, -63 + b], [-14, -74 + b]], 24, "ampulheta", BRASA, (x, y) => (y < -74 + b ? 1 : 2));
+  q.osso([-25, -88 + b, 25], [-2, -86 + b, 25], 1.4, 1.4, "tampa", OURO);
+  q.osso([-26, -62 + b, 25], [-3, -60 + b, 25], 1.4, 1.4, "tampa", OURO, 1);
+  // a cabeça
+  q.ovo([16, -46 + b, 12], [20, 17, 16], "cabeca", PELO, { pelo: [0.2, 5, 0.2] });
+  q.ovo([24, -36 + b, 18], [10, 7, 9], "cabeca", PELO);
+  for (const [n, x] of [[0, 18], [1, 28]]) { q.osso([x, -33 + b, 26], [x + 1, -28 + b, 27], 3.4, 2.8, "queliceras" + n, PELO); q.placa([[x - 2, -27 + b], [x + 3, -27 + b], [x + 1 + (n ? -2 : 2), -18 + b]], 30, "presa" + n, OSSO, 1); }
+  const abre = i === 5 ? 0 : 1, iris = cores("#8c2410", "#ff8a24", "#ffe07a");
+  q.olho([13, -45 + b, 44], [5.4, 5.6], { cores: iris, pupila: "bola", olha: [1.4, 0.6], brabo: 0.3, abre });
+  q.olho([27, -45 + b, 44], [4.4, 5.2], { cores: iris, pupila: "bola", olha: [1.2, 0.6], brabo: -0.3, abre });
+  for (const [x, y, s] of [[4, -51, 1.9], [9, -57, 2], [19, -59, 2], [30, -55, 1.6]]) q.olho([x, y + b, 44], [s, s], { cores: iris, pupila: null, brilho: false });
+  [[[2, -52 + b], [-26, -52 + b], [-52, -22]], [[6, -44 + b], [-20, -36 + b], [-40, -4]], [[10, -38 + b], [-4, -20 + b], [-14, 0]]].forEach(([o, j, p], n) => perna(n, "P", 20 + n, 0, o, j, p, 0.1 + n * 0.23));
+  const t = q.pronto({ sombra: 4 });
+  // o fio some lá em cima, no escuro
+  for (let y = 0; y < 112 - 96 + b; y++) { const x = 62 - 20 + Math.round(((112 - 96 - y) / 16) * 0.6 * r); t.px(x, y, rgba(FIO[1], Math.min(1, (y + 3) / 9))); }
   return t;
 }
 
-// ------------------------------------------------------------ 2. a Raposa Regex, com um símbolo em cada cauda
-const SIMBOLOS = [
-  "..... ..... ..... ..... ..... .##.. .##..", "..... #.#.# .###. ##### .###. #.#.# .....", "..... ..#.. ..#.. ##### ..#.. ..#.. .....", ".###. #...# ....# ...#. ..#.. ..... ..#..", "..#.. .#.#. #...# ..... ..... ..... .....",
-  "..#.. .#### #.#.. .###. ..#.# ####. ..#..", "..#.. ..#.. ..#.. ..#.. ..#.. ..#.. ..#..", ".###. .#... .#... .#... .#... .#... .###.", "#.... #.... .#... ..#.. ...#. ....# ....#",
-].map((s) => s.split(" "));
+// ------------------------------------------------------------ a raposa das nove caudas
+const PELAGEM = cores("#ffffff", "#ffeadd", "#f2c2b0", "#c08892", "#7c566f"), RUBRO = cores("#ffa27c", "#ee4e3e", "#b42c3e", "#781c3a", "#481430"), FATUO = cores("#ffffff", "#c8f8ff", "#6cd4ff", "#3a88e8", "#2850a8");
+
+function fogoFatuo(q, x, y, i, n) {
+  q.tubo([[x, y, 40], [x + vai(i, n), y - 5, 40], [x + 1.6 * vai(i, n + 0.3), y - 11 - vai(i, n + 0.1), 40]], [3.6, 3, 0.6], "fatuo" + n, FATUO, { aceso: true });
+}
 function raposa(i) {
-  const CX = 77, t = new Tela(154, 172), a = (TAU * i) / QUADROS, dy = Math.round(1.4 * Math.sin(a)), Y = (y) => y + dy;
-  const PELO = rampa("#5c2c44", "#8c4c5e", "#bc787e", "#e2a69c", "#f8d0bc", "#ffebda", "#fffbf4");
-  const RUBRO = rampa("#380a20", "#681428", "#a22434", "#d84642", "#f88664", "#ffc8a0");
-  const OURO = rampa("#6a3818", "#b87424", "#f2b83c", "#ffec9c");
-  const fio = (x, y) => 0.07 * noise2(x / 1.6, y / 4.5, 41);
-  // as nove caudas, em leque; as das pontas ficam atrás
-  for (const k of [0, 8, 1, 7, 2, 6, 3, 5, 4]) {
-    const ang = lerp(-3.06, -0.08, k / 8), onda = 0.07 * Math.sin(a + k * 0.8), vira = (k - 4) * 0.03, p = (r, d) => [CX + 65 * r * Math.cos(ang + d), 134 + (112 + 6 * (k % 2)) * r * Math.sin(ang + d)];
-    const pontos = curva([[CX, 138, 4], [...p(0.34, -vira), 7], [...p(0.66, onda), 11.6], [...p(0.86, onda * 1.5 + vira / 2), 11], [...p(1.06, onda * 2 + vira), 1]], 0.1);
-    esculpe(t, membro(...pontos), PELO, { base: 0.02 + 0.05 * (k % 2), forca: 0.8, textura: fio });
-    // a ponta vermelha, com o símbolo da cauda
-    const ponta = membro(...pontos.slice(Math.floor(pontos.length * 0.55))), [bx, by] = p(0.66, onda), dx = Math.cos(ang) * 0.8, dy2 = Math.sin(ang), n = Math.hypot(dx, dy2), dentro = (x, y) => ((x - bx) * dx + (y - by) * dy2) / n + 2.4 * Math.sin(((x - bx) * dy2 - (y - by) * dx) / n) > 0;
-    esculpe(t, { ...ponta, em: (x, y) => (dentro(x, y) ? ponta.em(x, y) : null) }, RUBRO, { base: 0.16, forca: 0.72, textura: fio });
-    const [cx, sy] = p(0.83, onda * 1.4 + vira / 2), sx = cx + 4 * clamp(k - 4, -1, 1), aceso = (i + 8 - k) % 8 < 2;
-    SIMBOLOS[k].forEach((l, v) => [...l].forEach((c, u) => { if (c === "#") for (const [g, h] of [[0, 0], [1, 0], [0, 1], [1, 1]]) t.px(sx - 5 + u * 2 + g, sy - 7 + v * 2 + h, aceso ? OURO[3] : PELO[5]); }));
+  const q = new Quadro(132, 70, 98, 102), r = vai(i), b = r > 0.4 ? -1 : 0;
+  // o leque das caudas: a ponta de cada uma é vermelha
+  const vermelha = (s, l, u) => (u > 0.68 + 0.05 * Math.abs(((l * 3 + 9) % 2) - 1) ? RUBRO : 0);
+  for (let k = 0; k < 9; k++) {
+    const ordem = [0, 8, 1, 7, 2, 6, 3, 5, 4][k], a = lerp(188, 62, ordem / 8) + 3 * vai(i, ordem * 0.11), g = (a * Math.PI) / 180, longe = 62 - Math.abs(ordem - 4) * 2.2, z = -40 + k * 2.4;
+    const em = (d, desvia = 0) => [-14 + Math.cos(g + desvia) * d, -12 - Math.sin(g + desvia) * d, z];
+    q.tubo([em(4), em(longe * 0.36, 0.12), em(longe * 0.72, 0.04), em(longe, -0.14)], [3, 7.4, 8.6, 6, 0.8], "cauda" + k, PELAGEM, { escurece: k < 4 ? 1 : 0, marca: vermelha });
   }
-  contorno(t, hex("#2c0a1e"));
-  // o corpo sentado
-  const corpo = new Tela(t.w, t.h), pele = (forma, o) => esculpe(corpo, forma, PELO, { base: 0.16, textura: fio, ...o });
-  for (const s of [1, -1]) { pele(elipse(CX + s * 17, 150, 13, 15), { base: s < 0 ? 0.16 : 0.06 }); pele(elipse(CX + s * 21, 164, 9, 5), { base: 0.14 }); }
-  pele(elipse(CX, 130, 19, 27), { base: 0.18 });
-  for (const s of [1, -1]) { pele(membro([CX + s * 9, 134, 7.6], [CX + s * 8, 160, 5.2]), { base: s < 0 ? 0.24 : 0.16 }); esculpe(corpo, membro([CX + s * 8, 152, 5.6], [CX + s * 8, 163, 5]), RUBRO, { base: 0.1 }); pele(elipse(CX + s * 8, 166, 7.4, 4.4), { base: 0.26 }); for (const u of [-2, 2]) linha(corpo, [[CX + s * 8 + u, 166], [CX + s * 8 + u, 169]], PELO[1]); }
-  for (let k = 0; k < 7; k++) poligono(corpo, [[CX - 16 + k * 4.6, 112], [CX - 9 + k * 4.6, 112], [CX - 12.5 + k * 4.2, 130 + 7 * Math.sin((Math.PI * (k + 0.5)) / 7)]], (x, y) => tom(PELO, 0.94 - 0.01 * (y - 112) - 0.06 * (k % 2)));
-  // a corda no pescoço, com um guizo
-  for (let u = -19; u <= 19; u++) for (let v = 0; v < 6; v++) corpo.px(CX + u, 107 + v + 5 * (1 - (u / 19) ** 2), tom(((u + v + 40) >> 2) % 2 ? RUBRO : PELO, 0.84 - 0.1 * v));
-  esculpe(corpo, elipse(CX, 121, 6.2, 6), OURO, { base: 0.24 }); linha(corpo, [[CX, 122], [CX, 126]], OURO[0]); linha(corpo, [[CX - 5, 121], [CX + 5, 121]], OURO[0]);
-  // a cabeça: orelhas, bochechas e focinho
-  const hy = Y(84);
-  for (const s of [1, -1]) {
-    const o = i === 3 && s > 0 ? 3 : 0;
-    poligono(corpo, [[CX + s * 5, hy - 12], [CX + s * (21 + o), hy - 42 + o], [CX + s * 25, hy - 2]], (x, y) => (y < hy - 30 ? tom(RUBRO, 0.5 - 0.1 * s) : tom(PELO, (s < 0 ? 0.8 : 0.6) + fio(x, y))));
-    poligono(corpo, [[CX + s * 11, hy - 13], [CX + s * (19 + o), hy - 32 + o], [CX + s * 21, hy - 7]], (x, y) => tom(RUBRO, 0.3 + 0.012 * (y - hy + 32)));
-    for (const [u, v, w, z] of [[33, 6, 12, 15], [29, 15, 8, 18], [34, -3, 14, 8]]) poligono(corpo, [[CX + s * 12, hy - 8], [CX + s * u, hy + v], [CX + s * w, hy + z]], (x, y) => tom(PELO, (s < 0 ? 0.92 : 0.7) - 0.012 * (y - hy)));
-  }
-  esculpe(corpo, elipse(CX, hy, 22, 18), PELO, { base: 0.3, textura: fio });
-  esculpe(corpo, membro([CX, hy + 6, 10], [CX, hy + 17, 5]), PELO, { base: 0.42, forca: 0.62 });
-  // a máscara: riscos vermelhos na testa e em volta dos olhos
-  poligono(corpo, [[CX, hy - 15], [CX + 3.6, hy - 8], [CX, hy - 1], [CX - 3.6, hy - 8]], RUBRO[3]); for (const s of [-1, 1]) linha(corpo, [[CX + s * 6, hy - 13], [CX + s * 5, hy - 7]], RUBRO[3]);
-  for (const s of [-1, 1]) {
-    const x0 = CX + s * 10, y0 = hy + 1;
-    for (let k = 0; k <= 12; k++) for (let g = 0; g < 3; g++) corpo.px(x0 + s * (k - 6), y0 - 3 - k * 0.45 + g, RUBRO[k > 9 ? 2 : 1]);
-    for (let v = 0; v < 6; v++) for (let u = -5; u <= 5; u++) { const topo = -0.4 * u * s * -1 * -1; if (Math.hypot(u / 5.6, (v - 2.4) / 3.2) < 1 && v > topo * 0.4) corpo.px(x0 + u, y0 - 1 + v - Math.round(u * s * 0.3), i === 5 ? (v === 3 ? RUBRO[0] : PELO[4]) : Math.abs(u) < 1 ? RUBRO[0] : u === -2 && v === 1 ? OURO[3] : OURO[2]); }
-    linha(corpo, [[CX + s * 12, hy + 10], [CX + s * 19, hy + 8]], RUBRO[3]); linha(corpo, [[CX + s * 11, hy + 13], [CX + s * 17, hy + 13]], RUBRO[3]);
-  }
-  for (let v = 0; v < 4; v++) for (let u = -3 + v; u <= 3 - v; u++) corpo.px(CX + u, hy + 14 + v, v === 0 && u === -1 ? PELO[4] : RUBRO[0]);
-  linha(corpo, [[CX, hy + 18], [CX, hy + 20], [CX - 4, hy + 21]], RUBRO[1]); linha(corpo, [[CX, hy + 20], [CX + 5, hy + 20]], RUBRO[1]);
-  contorno(corpo, hex("#2c0a1e"));
-  t.colar(corpo);
-  aro(t, hex("#fff2c8"), 0.4, [[0, -1], [-1, 0]]);
-  // fogo de raposa, dos dois lados
-  const FOGO = rampa("#3a2a8a", "#6a5ad8", "#8ab8ff", "#d8f4ff", "#ffffff");
-  for (const [x, y, f] of [[13, 150, 0], [141, 146, 2.4]]) { const o = 3 * Math.sin(a + f); for (let v = 0; v < 22; v++) { const k = v / 22, l = 6 * Math.sin(Math.PI * (0.2 + 0.8 * k)) ** 0.9 * (1 - 0.25 * k); for (let u = -Math.round(l); u <= l; u++) t.px(x + u + 2.4 * k * Math.sin(a + f + k * 5), y - v + o, tom(FOGO, 0.98 - 0.72 * k - 0.3 * Math.abs(u / (l + 0.1)))); } }
+  // o corpo, sentado como o do cachorro
+  q.osso([14, -30, -6], [21, -5, -6], 5, 3.6, "frenteL", PELAGEM, 1);
+  q.ovo([23, -3, -4], [6, 3.4, 5], "pataL", RUBRO, 1);
+  q.osso([-8, -16, 0], [6, -38 + b, 2], 15, 12, "corpo", PELAGEM, { pelo: [0.18, 5, 0.6] });
+  q.ovo([-8, -13, 10], [16, 13.6, 10], "coxa", PELAGEM, { pelo: [0.18, 5, 0.6] });
+  q.ovo([3, -3, 14], [9, 3.6, 6], "pataT", RUBRO);
+  q.osso([8, -32, 10], [13, -5, 12], 5.4, 3.8, "frenteP", PELAGEM);
+  q.ovo([15, -3, 14], [6.4, 3.6, 5], "pataP", RUBRO);
+  for (const [k, x, y] of [[0, 4, -30], [1, 11, -26], [2, 18, -31]]) q.placa([[x - 5, y - 12 + b], [x + 6, y - 12 + b], [x, y + 3 + b]], 16 + k * 0.1, "peito", PELAGEM, k === 1 ? 0 : 1);
+  // a cabeça
+  const cy = -58 + b;
+  q.placa([[16, cy - 8], [30, cy - 8], [31, cy - 34]], 6, "orelhaL", PELAGEM, 2);
+  q.placa([[19, cy - 9], [28, cy - 10], [29.5, cy - 27]], 7, "dentroL", RUBRO, 2);
+  q.placa([[-6, cy - 6], [12, cy - 13], [-3, cy - 38]], 20, "orelhaP", PELAGEM, (x) => (x < -2 ? 0 : 1));
+  q.placa([[-3, cy - 9], [8, cy - 13], [-1.5, cy - 30]], 21, "dentroP", RUBRO, 1);
+  q.ovo([11, cy, 18], [18.5, 15, 14], "cabeca", PELAGEM);
+  for (const [x, y] of [[-9, 6], [-8, 11], [-3, 14]]) q.placa([[x + 4, cy + y - 7], [x + 8, cy + y + 1], [x - 5, cy + y + 2]], 20, "cabeca", PELAGEM, 1);
+  q.osso([19, cy + 5, 24], [33, cy + 8, 24], 7.4, 4, "cabeca", PELAGEM);
+  q.ovo([36, cy + 5.6, 29], [2.6, 2, 2], "nariz", cores("#8c8098", "#3c3450", "#1f1a30", "#141020", "#141020"));
+  q.risco([[35, cy + 9], [31, cy + 12], [25, cy + 12]], PELAGEM[4], "cabeca");
+  const abre = i === 6 ? 0 : 0.85, ambar = cores("#a03c18", "#ffb52e", "#fff08c");
+  q.olho([10, cy + 1, 44], [4.6, 3.8], { cores: ambar, pupila: "fenda", brabo: 0.45, abre });
+  q.olho([24, cy + 1, 44], [3.4, 3.6], { cores: ambar, pupila: "fenda", brabo: -0.45, abre });
+  // as pinturas da cara
+  for (const [x0, y0, x1, y1] of [[17, -13, 17, -5], [13, -11, 14, -7], [21, -11, 20, -7], [2, 5, -4, 3], [3, 8, -2, 8], [5, -3, 1, -6], [28, -3, 30, -5]]) for (const d of [0, 1]) q.risco([[x0 + (y0 === y1 ? 0 : d), cy + y0 + (y0 === y1 ? d : 0)], [x1, cy + y1]], RUBRO[1], "cabeca");
+  // a corda com o guizo
+  q.tubo([[-4, cy + 13, 26], [8, cy + 18, 32], [20, cy + 14, 28]], 2, "corda", RUBRO, { marca: (s) => (s % 4 < 1 ? 1 : 0) });
+  q.bola([9, cy + 21, 34], 4, "guizo", OURO);
+  q.risco([[7, cy + 22], [11, cy + 22]], TINTA, "guizo"); q.risco([[9, cy + 22], [9, cy + 24]], TINTA, "guizo");
+  fogoFatuo(q, 46, -20 + 2 * r, i, 0); fogoFatuo(q, 52, -66 - 2 * r, i, 0.4);
+  const t = q.pronto({ sombra: 4 });
+  for (const [x, y] of [[46, -25 + 2 * r], [52, -71 - 2 * r]]) brilho(t, x + 70, y + 98, 12, FATUO[2], 0.4, true);
   return t;
 }
 
-// ------------------------------------------------------------ 3. o Kraken Concorrente: oito braços atrás do mesmo cadeado
+// ------------------------------------------------------------ o kraken: dois braços, um cadeado só
+const LULA = cores("#f8c4f4", "#c06ad0", "#8640a8", "#582a7e", "#351a56"), VENTOSA = cores("#ffeef8", "#ffc0dc", "#e08cb8", "#a45c94", "#6c3c70"), AGUA = [hex("#ffffff"), hex("#9cd8f4"), hex("#4c90cc")];
+
 function kraken(i) {
-  const L = 154, A = 200, CX = 77, AGUA = 186, t = new Tela(L, A), a = (TAU * i) / QUADROS, dy = Math.round(2 * Math.sin(a)), Y = (y) => y + dy;
-  const PELE = rampa("#130828", "#250f46", "#3f1b66", "#602c84", "#87449c", "#b268b0", "#dc9ac6", "#fbd6e6");
-  const VENTOSA = rampa("#6a3064", "#b0688c", "#f0b4bc", "#fff0ea");
-  const OLHO = rampa("#5a200c", "#c46a18", "#ffc038", "#fff2a0", "#ffffff");
-  const OURO = rampa("#4a2410", "#8e561a", "#d8982c", "#ffd458", "#fff6b8");
-  const mancha = (x, y) => 0.06 * noise2(x / 3, y / 3, 51) + (noise2(x / 6, y / 7, 52) > 0.36 ? 0.13 : 0);
-  /** Um braço que passa pelos pontos [x, y, raio], com ventosas do lado de dentro. */
-  const braco = (pontos, lado, base) => {
-    const c = curva(pontos, 0.16);
-    esculpe(t, membro(...c), PELE, { base, forca: 0.74, textura: mancha });
-    for (let k = 2; k < c.length - 1; k += 2) { const [x, y, r] = c[k], [X, Z] = c[k + 1], n = Math.hypot(X - x, Z - y) || 1, u = (-lado * (Z - y)) / n, v = (lado * (X - x)) / n, q = r * 0.42; if (r > 1.6) esculpe(t, elipse(x + u * r * 0.62, y + v * r * 0.62, Math.max(1, q), Math.max(1, q)), VENTOSA, { base: 0.24 }); }
-  };
-  const o = (k) => 4 * Math.sin(a + k);
-  // os dois braços erguidos, por trás
-  braco([[CX - 30, 200, 11], [CX - 56, 160, 10], [CX - 60, 112, 8], [CX - 50 + o(0) / 2, 66, 6], [CX - 62 + o(0), 30, 4], [CX - 48 + o(0.6), 12, 2.6], [CX - 40 + o(0.8), 24, 1]], -1, 0.08);
-  braco([[CX + 30, 200, 11], [CX + 58, 164, 10], [CX + 58, 116, 8], [CX + 62 + o(2) / 2, 72, 6], [CX + 50 + o(2), 40, 4], [CX + 62 + o(2.6), 20, 2.6], [CX + 70 + o(2.8), 30, 1]], 1, 0.02);
-  // o manto, os olhos e a testa franzida
-  esculpe(t, { caixa: [CX - 50, 2, CX + 50, 150], em: (x, y) => elipse(CX + 5 * smooth(70, 10, y) * Math.sin(a * 1 + 0.6), Y(70), 41 - 6 * smooth(60, 10, y), 62).em(x, y) }, PELE, { base: 0.1, forca: 0.78, textura: mancha });
-  esculpe(t, elipse(CX, Y(122), 38, 27), PELE, { base: 0.12, textura: mancha });
-  for (const [x, y, r] of [[-20, 40, 5], [-8, 24, 4], [14, 34, 5.4], [24, 58, 4], [-26, 66, 4], [4, 58, 3.4]]) for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) { const d = Math.hypot(u, v * 1.2) / r; if (d < 1 && d > 0.55) t.px(CX + x + u, Y(y) + v, tom(PELE, 0.78 - 0.1 * (u + v) / r)); }
-  for (const s of [-1, 1]) {
-    const x = CX + s * 20, y = Y(118);
-    esculpe(t, elipse(x, y, 13.4, 11.4), PELE, { base: 0.04, forca: 0.5 });
-    for (let v = -9; v <= 9; v++) for (let u = -11; u <= 11; u++) { const d = Math.hypot(u / 11, v / 9); if (d < 1) t.px(x + u, y + v, i === 6 ? tom(PELE, v === 1 ? 0.05 : 0.56 - 0.02 * v) : Math.hypot((u + s * 1) / 6.4, (v - 0.5) / 2.6) < 1 ? hex("#0c0414") : u < -3 && v < -3 && d < 0.74 ? OLHO[4] : tom(OLHO, 0.72 - 0.42 * d ** 2 - 0.02 * v)); }
-    esculpe(t, membro([CX + s * 5, y - 5, 4], [CX + s * 18, y - 11, 5], [CX + s * 33, y - 7, 3]), PELE, { base: 0.26, textura: mancha });
+  const q = new Quadro(150, 74, 126, 130), r = vai(i), b = Math.round(1.6 * r);
+  const braco = (n, pts, raios, z, e = 0, lado = 1) => q.tubo(pts.map(([x, y]) => [x, y, z]), raios, "braco" + n, LULA, { escurece: e, marca: (s, l) => (l * lado > 0.35 ? (s % 6 < 3.4 ? VENTOSA : cores("#ffc0dc", "#e08cb8", "#a45c94", "#6c3c70", "#4c2850")) : 0) });
+  // atrás: dois braços erguidos
+  braco("a", [[-26, -10], [-52, -26], [-62, -58], [-52, -84 + 2 * r], [-40, -82 + 2 * r], [-42, -72 + 2 * r]], [9, 8, 6, 4.4, 3, 1.6], -14, 1, 1);
+  braco("b", [[28, -10], [54, -24], [64, -54], [56, -82 - 2 * r], [44, -82 - 2 * r], [45, -72 - 2 * r]], [9, 8, 6, 4.4, 3, 1.6], -14, 1, -1);
+  // a cabeça, tombada para trás
+  q.ovo([-9, -76 + b, 0], [30, 38, 26], "cabeca", LULA, { marca: (u, v) => ([[-0.35, -0.5, 0.15], [0.05, -0.68, 0.1], [-0.6, -0.1, 0.11], [0.35, -0.42, 0.08], [-0.2, -0.05, 0.08]].some(([a, c, s]) => Math.hypot(u - a, v - c) < s) ? 1 : 0) }, -0.18);
+  q.ovo([2, -36 + b, 6], [34, 21, 24], "cabeca", LULA);
+  q.ovo([6, -50 + b, 24], [26, 5, 6], "testa", LULA, 0, 0.06);
+  const abre = i === 3 ? 0 : 1, iris = cores("#a84a10", "#ffb42c", "#ffee90");
+  for (const [x, rx, o] of [[-6, 7.4, 0.35], [21, 6.2, -0.35]]) {
+    q.olho([x, -40 + b, 50], [rx, 6.4], { cores: iris, pupila: null, brabo: o, abre });
+    if (abre) q.placa([[x - rx * 0.62 + 1, -41 + b], [x + rx * 0.62 + 1, -41 + b], [x + rx * 0.62 + 1, -38 + b], [x - rx * 0.62 + 1, -38 + b]], 51, "pupila", LULA, 4);
   }
-  // os outros seis braços, todos esticados para o cadeado
-  const PX = CX, PY = 168;
-  for (const [pontos, l, b] of [
-    [[[CX - 34, 132, 9], [CX - 56, 152, 8.4], [CX - 58, 176, 7], [CX - 40, 184 + o(1) / 2, 5], [PX - 17 + o(1) / 4, 177, 2]], -1, 0.14], [[[CX + 34, 132, 9], [CX + 55, 150, 8.4], [CX + 60, 174, 7], [CX + 42, 185 + o(3) / 2, 5], [PX + 17 + o(3) / 4, 178, 2]], 1, 0.04],
-    [[[CX - 22, 140, 9], [CX - 36, 156, 7.4], [CX - 34, 168 + o(4) / 3, 5], [PX - 17 + o(4) / 4, 164, 2]], -1, 0.2], [[[CX + 22, 140, 9], [CX + 35, 155, 7.4], [CX + 34, 167 + o(5) / 3, 5], [PX + 17 + o(5) / 4, 163, 2]], 1, 0.08],
-    [[[CX - 9, 144, 7.6], [CX - 16, 152, 5], [PX - 9, 158 + o(2) / 4, 2.2]], -1, 0.24], [[[CX + 9, 144, 7.6], [CX + 16, 152, 5], [PX + 10, 157 + o(6) / 4, 2.2]], 1, 0.14],
-  ]) braco(pontos, l, b);
-  contorno(t, hex("#0a0418"));
-  iluminar(t, PX, PY, 46, hex("#ffc850"), 0.6, { base: 0.14 });
-  aro(t, hex("#a8d4ff"), 0.42, [[0, -1], [-1, 0]]);
-  // o cadeado: um recurso só, para tantos braços
-  for (let w = Math.PI; w <= TAU; w += 0.05) for (let r = 5; r < 9; r += 0.5) t.px(PX + r * Math.cos(w), PY - 7 + r * 1.2 * Math.sin(w), tom(OURO, 0.7 - 0.3 * Math.cos(w - 2.4) * (r > 6.5 ? -1 : 0.4)));
-  for (let v = 0; v < 18; v++) for (let u = -11; u <= 11; u++) { const b = Math.abs(u) === 11 || v === 0 || v === 17; if (b && (v === 0 || v === 17) && Math.abs(u) === 11) continue; t.px(PX + u, PY - 7 + v, b ? OURO[1] : Math.hypot(u, v - 6) < 3 || (Math.abs(u) < 1.6 && v > 6 && v < 14) ? OURO[0] : tom(OURO, 0.86 - 0.024 * v - 0.026 * (u + 11))); }
-  // a linha d'água: o que está embaixo some na espuma
-  t.cada((x, y, c) => { const n = AGUA + 2.4 * Math.sin(x / 9 + a) + 1.4 * noise(x / 4, 53 + (i >> 1)); if (y < n || !c) return undefined; const k = (y - n) / (A - n); return y < n + 2 ? hex("#e8f2fa") : rgba(mix(c, hex("#30467e"), 0.5 + 0.5 * k), clamp(0.8 - k)); });
-  for (let x = 6; x < L - 6; x++) { const n = AGUA + 2.4 * Math.sin(x / 9 + a) + 1.4 * noise(x / 4, 53 + (i >> 1)), k = Math.sin((Math.PI * (x - 6)) / (L - 12)); if (k > 0.2 && rand(x >> 1, i, 54) < 0.7 * k) t.px(x, n + 2 + 3 * rand(x, i, 55), rand(x, i, 56) < 0.5 ? hex("#a4c0dc") : hex("#e8f2fa")); }
+  q.risco([[2, -24 + b], [6, -22 + b], [12, -22 + b], [17, -25 + b]], LULA[4], "cabeca");
+  // na frente: os braços que puxam o cadeado, cada um para o seu lado
+  braco("c", [[-30, -2], [-44, -14], [-34, -30], [-16 + r, -20], [-6 + r * 2, -10]], [9, 8, 6.4, 4.8, 3], 34, 0, 1);
+  braco("d", [[34, -2], [50, -14], [42, -30], [28 + r, -20], [17 + r * 2, -10]], [9, 8, 6.4, 4.8, 3], 34, 0, -1);
+  braco("e", [[-12, 2], [-24, -4], [-40, 0], [-56, -8], [-62, -16 - r]], [8, 7, 5.4, 3.6, 1.4], 40, 0, 1);
+  braco("f", [[14, 2], [28, -3], [44, 1], [58, -6], [66, -16 + r]], [8, 7, 5.4, 3.6, 1.4], 40, 0, -1);
+  const cx = Math.round(6 + r * 2);
+  for (const s of [-1, 1]) q.osso([cx + s * 5, -14, 46], [cx + s * 5, -22, 46], 1.6, 1.6, "alca", cores("#f0f6fc", "#aebccc", "#74869c", "#4a5a74", "#303c54"));
+  q.osso([cx - 4, -24, 46], [cx + 4, -24, 46], 1.6, 1.6, "alca", cores("#f0f6fc", "#aebccc", "#74869c", "#4a5a74", "#303c54"));
+  q.placa([[cx - 9.5, -16], [cx + 9.5, -16], [cx + 9.5, 1], [cx - 9.5, 1]], 48, "cadeado", OURO, (x, y) => (x < cx - 6 ? 0 : x > cx + 6 || y > -2 ? 2 : 1));
+  q.letras([".KKK.", ".KKK.", "..K..", "..K..", ".KKK."], cx - 2, -11, 52, "fenda", OURO, { K: TINTA });
+  const t = q.pronto({ sombra: 4 });
+  // a espuma onde ele sai da água
+  for (let x = 4; x < t.w - 4; x++) {
+    const onda = 126 - 3 + Math.round(1.4 * Math.sin(x * 0.21 + (i * 6.2832) / 8) + 0.8 * Math.sin(x * 0.5 - (i * 6.2832) / 8));
+    let corpo = false; for (let y = onda - 3; y < t.h; y++) corpo ||= t.ler(x, y) >>> 24 > 0;
+    for (let y = onda; y < t.h; y++) t.px(x, y, 0);
+    if (corpo) { t.px(x, onda - 1, AGUA[0]); t.px(x, onda, AGUA[(x + i) % 5 < 2 ? 0 : 1]); if ((x + i * 2) % 7 < 4) t.px(x, onda + 1, AGUA[2]); }
+  }
   return t;
 }
 
-salvarChefes({ aranha: [1, aranha], raposa: [1, raposa], kraken: [1, kraken] }, process.argv[2]);
+// ------------------------------------------------------------ o colosso: a taça que ele ergue já passou da conta
+const BRONZE = cores("#ffe9ac", "#e6a94c", "#aa6c34", "#6e4228", "#42281e"), MARMORE = cores("#e2eaf8", "#a4b2d4", "#6c7aa8", "#454e7c", "#2a3056"), METAL = cores("#fffbe0", "#ffe07a", "#ffb23c", "#ea7424", "#a83c20");
+
+function colosso(i, golpe) {
+  const q = new Quadro(128, 62, 128, 132), r = vai(i), b = r > 0.4 ? -1 : 0, treme = golpe && i % 2 ? 1 : 0, pedra = { lascas: [0.3, 4] };
+  // pernas curtas e pés de bronze
+  for (const [l, x, z, e] of [["L", 15, -6, 1], ["P", -14, 6, 0]]) {
+    q.osso([x, -28, z], [x * 1.1, -11, z], 9.6, 8.6, "perna" + l, MARMORE, { ...pedra, escurece: e });
+    q.ovo([x * 1.1 + 3, -5.4, z + 4], [13, 6.4, 8], "pe" + l, BRONZE, e);
+    q.osso([x * 1.1 - 8, -14, z + 6], [x * 1.1 + 8, -13, z + 6], 2.8, 2.8, "tornozelo" + l, BRONZE, e);
+  }
+  // braços erguidos
+  const topo = -100 + b;
+  for (const [l, o, c, m, z, e] of [["L", [21, -54 + b], [42, -66 + b], [33, topo + 5], -4, 1], ["P", [-20, -54 + b], [-43, -66 + b], [-33, topo + 5], 14, 0]]) {
+    q.osso([...o, z], [...c, z], 8.4, 7.4, "braco" + l, MARMORE, { ...pedra, escurece: e });
+    q.osso([...c, z], [...m, z + 2], 7.8, 6, "antebraco" + l, BRONZE, { escurece: e, marca: () => 0 });
+    q.osso([lerp(c[0], m[0], 0.7) - 6, lerp(c[1], m[1], 0.7), z + 6], [lerp(c[0], m[0], 0.7) + 6, lerp(c[1], m[1], 0.7) + 1, z + 6], 1.8, 1.8, "pulseira" + l, METAL, e);
+    q.ovo([m[0], m[1] - 3, z + 26], [7.4, 6.4, 6], "mao" + l, MARMORE, e);
+    q.bola([o[0] * 1.1, o[1] + 1, z + 5], 10.6, "ombro" + l, BRONZE, e);
+  }
+  // tronco: couraça de mármore e saiote de bronze
+  q.ovo([0, -43 + b, 4], [24, 20, 16], "tronco", MARMORE, pedra);
+  q.pano([0, -29 + b, 19], [0, -15 + b, 24], 8, "saiote", BRONZE, { dobras: 9, fundo: 10, vinco: 0.8, barra: (u) => 2 * Math.abs(Math.sin(u * 14)) });
+  q.osso([-18, -30 + b, 18], [18, -30 + b, 18], 3, 3, "cinto", BRONZE);
+  q.bola([3, -30 + b, 21], 4.4, "fivela", METAL);
+  // o elmo fechado, com a mesma fresta escura do cavaleiro
+  const cy = -72 + b, luz = golpe > 1 ? cores("#a81c1c", "#ff5c34", "#ffd08c") : cores("#a8501c", "#ffb63c", "#fff4b0"), abre = i === 5 && !golpe ? 0 : 1;
+  q.ovo([4, cy, 20], [18, 16, 14], "elmo", BRONZE);
+  q.ovo([7, cy + 9, 22], [15, 9, 12], "elmo", BRONZE);
+  q.placa([[2, cy - 6], [23, cy - 6], [22, cy + 4], [15, cy + 5], [15, cy + 17], [11, cy + 17], [11, cy + 5], [2, cy + 4]], 38, "fresta", cores("#0a1318", "#0a1318", "#0a1318", "#0a1318", "#0a1318"), 0);
+  q.osso([-1, cy - 9, 34], [23, cy - 9, 34], 2.6, 2.4, "aba", BRONZE);
+  if (abre) for (const [x, w] of [[7, 3], [18, 2]]) for (let u = -w; u <= w; u++) for (let v = -1; v <= 1; v++) if (Math.abs(u) + Math.abs(v) < w + 1) q.ponto(x + u, cy - 1 + v, 40, "fresta", METAL, 0, luz[v < 0 ? 1 : 2]);
+  for (const [x, y] of [[-8, 2], [-9, 9], [-5, 14]]) q.bola([x, cy + y, 34], 1.6, "rebite" + y, METAL, 1);
+  // a taça e o que transborda dela: mais a cada golpe
+  const ty = topo - 6;
+  q.pano([treme, ty, 37], [treme, ty + 17, 15], 22, "taca", BRONZE, { dobras: 0, fundo: 12, abre: 1.7, vinco: 0, marca: (u, v) => (v > 0.3 && v < 0.46 ? METAL : 0) });
+  q.osso([-36 + treme, ty, 34], [36 + treme, ty, 34], 2.6, 2.6, "borda", BRONZE);
+  q.ovo([treme, ty - 2, 26], [34, 5 + golpe * 1.4, 8], "ouro", METAL, { aceso: true });
+  const escorre = [[[-22, 15], [27, 11]], [[-22, 34], [27, 26], [-8, 19], [12, 13]], [[-22, 58], [27, 46], [-8, 30], [12, 22], [-33, 24], [35, 32]]][golpe];
+  escorre.forEach(([x, h], k) => { const y1 = ty + h + 2 * vai(i, k * 0.21), m = 0.8 * vai(i, k * 0.3); q.tubo([[x + treme, ty - 1, 44], [x + m, lerp(ty, y1, 0.4), 44], [x - m, lerp(ty, y1, 0.75), 44], [x, y1, 44]], [4, 2.4, 1.5, 1.7, 3], "fio" + k, METAL, { aceso: true }); });
+  if (golpe) for (const linha of [[[-12, -58], [-8, -51], [-11, -46], [-5, -39]], [[10, -54], [6, -48], [11, -42]], ...(golpe > 1 ? [[[-5, -39], [1, -35]], [[16, -50], [11, -42], [16, -36]], [[-16, -22], [-12, -17], [-15, -10]]] : [])]) q.risco(linha.map(([x, y]) => [x, y + b]), METAL[i % 2 ? 1 : 2], ["tronco", "pernaP"]);
+  if (golpe > 1) q.risco([[-9, cy - 8], [-5, cy - 3], [-8, cy + 3], [-4, cy + 7]], METAL[1], "elmo");
+  const t = q.pronto({ sombra: 4 });
+  for (let k = 0; k < 4 + golpe * 3; k++) { const f = (i / 8 + k * 0.37) % 1, x = 62 + ((k * 37) % 64) - 32, y = 128 + ty - 5 - f * 12; if (f < 0.8 && y > 1) t.px(Math.round(x), Math.round(y), METAL[f < 0.4 ? 0 : 2]); }
+  return t;
+}
+
+salvarChefes({ aranha: [1, aranha], raposa: [1, raposa], kraken: [1, kraken], colosso: [3, colosso] }, process.argv[2]);

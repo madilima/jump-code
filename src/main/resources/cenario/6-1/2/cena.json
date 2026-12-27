@@ -1,0 +1,23 @@
+{
+  "nome": "O Farol",
+  "fundo": [
+    {"tipo":"imagem","arquivo":"ceu"},
+    {"tipo":"particulas","n":34,"semente":6103,"area":[0,0,480,340],"vx":0,"vy":0,"balanco":[0,0],"tamanho":[1,2],"cores":["dceaf6","ffffff","ffe0b4"],"pisca":2.6,"luz":[1,0]},
+    {"tipo":"imagem","arquivo":"nuvens","corre":3},
+    {"tipo":"imagem","arquivo":"ceu-dia","luz":[0,1]},
+    {"tipo":"imagem","arquivo":"nuvens-dia","corre":3,"luz":[0,1]},
+    {"tipo":"imagem","arquivo":"farol"},
+    {"tipo":"imagem","arquivo":"farol-dia","luz":[0,1]},
+    {"tipo":"luzes","cor":"7cf0a0","forca":0.5,"treme":0.6,"em":[[242,184,7],[216,218,7],[268,218,7],[242,235,7],[255,235,7],[268,235,7],[229,252,7],[203,269,7],[216,269,7]]},
+    {"tipo":"luzes","cor":"ffc05c","forca":0.5,"treme":0.6,"em":[[216,201,7]]},
+    {"tipo":"luzes","cor":"ff6a5c","forca":0.5,"treme":0.6,"em":[[229,201,7],[242,201,7],[268,201,7],[242,218,7],[281,218,7],[216,235,7],[242,269,7],[229,286,7]]}
+  ],
+  "atras": [
+    {"tipo":"imagem","arquivo":"blocos"},
+    {"tipo":"imagem","arquivo":"blocos-dia","luz":[0,1]}
+  ],
+  "frente": [
+    {"tipo":"particulas","n":30,"semente":6113,"area":[-10,-10,500,380],"vx":-4,"vy":9,"balanco":[12,6],"tamanho":[1,2],"cores":["ffdc8c","c8a4ec","fff0c8"],"pisca":2.2,"halo":4,"forca":0.7,"luz":[1,0]},
+    {"tipo":"particulas","n":44,"semente":6123,"area":[-10,-10,500,380],"vx":5,"vy":-8,"balanco":[10,6],"tamanho":[1,2],"cores":["ffffff","fff0c0","ffd8a0"],"pisca":2.4,"halo":6,"forca":0.9,"luz":[0,1]}
+  ]
+}

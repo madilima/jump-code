@@ -8,6 +8,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -25,6 +26,7 @@ import java.util.List;
  *   B  bandeira de chegada
  *   O  portal: abre quando todos os chefes do mundo foram vencidos
  *   C  chefe: aparece para quem pousa na plataforma embaixo deste bloco
+ *   L  lâmpada: acesa com a espada, chama a chefe final. O mundo que tem lâmpadas é a arena dela
  *   S  pergaminho
  *   .  vazio
  * As letras minúsculas são ninhos de inimigos, uma para cada Especie. Elas contam como vazio ou, no meio de uma
@@ -69,6 +71,8 @@ public final class Torre {
     private final char[][][] celulas; // [lado + 1][linha a partir da base][coluna]; null onde não há sala
     private Ponto inicio, bandeira, portal;
     private final List<Covil> covis = new ArrayList<>();
+    private final List<Ponto> lampadas = new ArrayList<>();
+    private final int chefeFinal;
     private final List<Pergaminho> pergaminhos = new ArrayList<>();
     private final List<Ninho> ninhos = new ArrayList<>();
 
@@ -98,6 +102,8 @@ public final class Torre {
             throw new IllegalArgumentException("O mundo " + mundo + " precisa de um início (P) e de uma bandeira (B) ou um portal (O)");
         }
         for (int[] c : comChefe) covis.add(covil(chefes + covis.size(), c[0], c[1]));
+        lampadas.sort(Comparator.comparingDouble(Ponto::y));
+        chefeFinal = lampadas.isEmpty() ? -1 : chefes + covis.size();
     }
 
     private void ler(List<String> linhas, int fase, int lado, List<int[]> comChefe, int rolos) {
@@ -125,6 +131,7 @@ public final class Torre {
                     case 'B' -> bandeira = ponto(coluna, linha);
                     case 'O' -> portal = ponto(coluna, linha);
                     case 'C' -> comChefe.add(new int[] {coluna, linha});
+                    case 'L' -> lampadas.add(ponto(coluna, linha));
                     case 'S' -> pergaminhos.add(
                         new Pergaminho(rolos + pergaminhos.size(), coluna * BLOCO, linha * BLOCO));
                     case '.' -> { }
@@ -173,7 +180,7 @@ public final class Torre {
             while (arquivo(nome(mundo, fases, 0)) != null) fases++;
             Torre torre = new Torre(mundo, fases, (fase, lado) -> arquivo(nome(mundo, fase, lado)), chefes, rolos);
             mundos.add(torre);
-            chefes += torre.covis.size();
+            chefes += torre.chefes();
             rolos += torre.pergaminhos.size();
         }
         return mundos;
@@ -294,6 +301,12 @@ public final class Torre {
     public Ponto portal() { return portal; }
     /** Os covis dos chefes, de baixo para cima. */
     public List<Covil> covis() { return List.copyOf(covis); }
+    /** As lâmpadas da arena da chefe final, de baixo para cima. Nos outros mundos não há nenhuma. */
+    public List<Ponto> lampadas() { return List.copyOf(lampadas); }
+    /** O número da chefe que as lâmpadas chamam, ou -1. */
+    public int chefeFinal() { return chefeFinal; }
+    /** Quantos chefes há neste mundo. */
+    public int chefes() { return covis.size() + (chefeFinal < 0 ? 0 : 1); }
     /** Os pergaminhos escondidos, de baixo para cima. */
     public List<Pergaminho> pergaminhos() { return List.copyOf(pergaminhos); }
     /** Onde os inimigos moram, de baixo para cima. */

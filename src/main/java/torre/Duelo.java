@@ -9,20 +9,24 @@ import java.util.Set;
 /**
  * O encontro com um chefe: em vez de luta, um problema de código. Um acerto vence o chefe, menos quem guarda um
  * portal: esse precisa de um acerto com cada uma de três armas. Cada erro custa uma vida, e sem vidas ele joga o cavaleiro
- * longe. Aqui ficam só as regras; quem desenha é TelaDoDuelo.
+ * longe. Contra a chefe final, cada problema precisa ser alcançado: entre um e outro o jogo volta a andar, e só uma
+ * lâmpada acesa a traz para perto. Aqui ficam só as regras; quem desenha é TelaDoDuelo.
  */
 final class Duelo {
     static final int VIDAS = 3;
     static final int RESPOSTA_MAX = 40;
     /** Quanto o chefe demora para se montar e para se desmanchar, em segundos. */
     static final float CHEGADA = 1.3f, DESPEDIDA = 2.4f, SOME_EM = 1.1f;
+    private static final float ADEUS = 5.4f, APAGA_EM = 2.2f; // a chefe final demora mais
 
-    enum Etapa { CHEGADA, FALA, ARMA, PERGUNTA, ERRO, ACERTO, DESPEDIDA, VENCIDO, PERDIDO }
+    /** Em LUTA e ATRAIDA, que só existem com a chefe final, quem anda é o jogo. */
+    enum Etapa { CHEGADA, FALA, LUTA, ATRAIDA, ARMA, PERGUNTA, ERRO, ACERTO, DESPEDIDA, VENCIDO, PERDIDO }
 
     final int qual;
     final Chefe chefe;
     private final Desafios desafios;
     private final Progresso progresso;
+    private final Mariposa mariposa; // null com os outros chefes
     private final Map<Linguagem, Desafio> abertos = new EnumMap<>(Linguagem.class);
     private final Set<Desafio> comDicaPaga = new HashSet<>();
     private final Set<Linguagem> gastas = EnumSet.noneOf(Linguagem.class);
@@ -38,11 +42,24 @@ final class Duelo {
 
     /** qual: o número do chefe, 0 para o primeiro, 1 para o segundo... */
     Duelo(int qual, Desafios desafios, Progresso progresso) {
+        this(qual, desafios, progresso, null);
+    }
+
+    /** O encontro com a chefe final, que voa entre um golpe e outro. */
+    Duelo(int qual, Desafios desafios, Progresso progresso, Mariposa mariposa) {
         this.qual = qual;
         this.desafios = desafios;
         this.progresso = progresso;
+        this.mariposa = mariposa;
         chefe = Chefe.da(qual);
         golpes = chefe.golpes;
+    }
+
+    /** Quem perde para a chefe final volta direto para a luta, com todas as vidas e nenhuma lâmpada acesa. */
+    Duelo deNovo() {
+        Duelo outro = new Duelo(qual, desafios, progresso, mariposa);
+        outro.lutar();
+        return outro;
     }
 
     int nivel() {
@@ -53,10 +70,50 @@ final class Duelo {
         return etapa == Etapa.VENCIDO || etapa == Etapa.PERDIDO;
     }
 
+    /** Quantos golpes ele já levou. */
+    int dados() {
+        return chefe.golpes - golpes;
+    }
+
+    /** Se é com a chefe final, em que cada golpe deixa uma lâmpada acesa. */
+    boolean comLampadas() {
+        return mariposa != null;
+    }
+
+    /** Se o jogo anda por trás do encontro: é a luta final. Nas outras etapas tudo espera pelo jogador. */
+    boolean solto() {
+        return etapa == Etapa.LUTA || etapa == Etapa.ATRAIDA;
+    }
+
+    /** Quanto dura a despedida, e em que momento dela o chefe começa a sumir. */
+    float despedida() {
+        return mariposa == null ? DESPEDIDA : ADEUS;
+    }
+
+    float someEm() {
+        return mariposa == null ? SOME_EM : APAGA_EM;
+    }
+
     void passar(float segundos) {
         tempo += segundos;
         if (etapa == Etapa.CHEGADA && tempo >= CHEGADA) ir(Etapa.FALA);
-        if (etapa == Etapa.DESPEDIDA && tempo >= DESPEDIDA) ir(Etapa.VENCIDO);
+        if (etapa == Etapa.DESPEDIDA && tempo >= despedida()) ir(Etapa.VENCIDO);
+    }
+
+    /** A cada passo da luta final. Com a mariposa na luz e o cavaleiro no chão, é hora do problema. */
+    void acompanhar(Jogador jogador) {
+        if (etapa == Etapa.LUTA && mariposa.atraida()) ir(Etapa.ATRAIDA);
+        if (etapa == Etapa.ATRAIDA && mariposa.acao == Mariposa.Acao.NA_LUZ && jogador.noChao) armar();
+    }
+
+    private void lutar() {
+        mariposa.lutar(dados());
+        ir(Etapa.LUTA);
+    }
+
+    private void armar() {
+        ir(Etapa.ARMA);
+        if (!serve(arma)) mover(1);
     }
 
     private void ir(Etapa nova) {
@@ -67,7 +124,10 @@ final class Duelo {
     /** ENTER: responde, ou segue adiante. */
     void confirmar() {
         switch (etapa) {
-            case FALA -> ir(Etapa.ARMA);
+            case FALA -> {
+                if (mariposa == null) armar();
+                else lutar();
+            }
             case ARMA -> perguntar();
             case PERGUNTA -> responder();
             case ERRO -> {
@@ -76,10 +136,8 @@ final class Duelo {
             }
             case ACERTO -> {
                 if (golpes == 0) ir(Etapa.DESPEDIDA);
-                else {
-                    ir(Etapa.ARMA);
-                    mover(1);
-                }
+                else if (mariposa == null) armar();
+                else ir(Etapa.FALA);
             }
             default -> { }
         }
@@ -100,6 +158,8 @@ final class Duelo {
             case CERTO -> {
                 golpes--;
                 gastas.add(arma);
+                abertos.remove(arma);
+                if (gastas.size() == Linguagem.values().length) gastas.clear();
                 ir(Etapa.ACERTO);
             }
             case QUASE -> quase = true;
@@ -133,7 +193,7 @@ final class Duelo {
         } while (!serve(arma));
     }
 
-    /** Uma arma que já acertou este chefe não serve de novo. */
+    /** Uma arma que já acertou este chefe não serve de novo, a não ser que todas já tenham acertado. */
     boolean serve(Linguagem arma) {
         return !gastas.contains(arma);
     }

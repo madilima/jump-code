@@ -65,7 +65,8 @@ final class Criaturas {
     void efeitos(SpriteBatch lote, Combate combate, Jogador j, int mundo, float x, float y, float t, float relogio) {
         float meio = x + Jogador.LARGURA / 2f;
         for (Combate.Disparo d : combate.disparos()) {
-            orbe(lote, mundo, d.passos / 4, (float) (d.antesX + (d.x - d.antesX) * t), (float) d.y, d.lado, 1);
+            float dx = (float) (d.antesX + (d.x - d.antesX) * t), dy = (float) (d.antesY + (d.y - d.antesY) * t);
+            orbe(lote, mundo, d.passos / 4, dx, dy, d.lado(), 1);
         }
         for (Combate.Tiro tiro : combate.tiros()) {
             Efeito e = tiro.poder == Poder.FOGO ? Efeito.FOGO : Efeito.GELO;

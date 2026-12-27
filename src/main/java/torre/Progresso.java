@@ -14,7 +14,7 @@ final class Progresso {
         visitadas = new boolean[mundos.size()][][];
         for (int m = 0; m < visitadas.length; m++) visitadas[m] = new boolean[mundos.get(m).telas()][3];
         pergaminhos = new boolean[mundos.stream().mapToInt(t -> t.pergaminhos().size()).sum()];
-        vencidos = new boolean[mundos.stream().mapToInt(t -> t.covis().size()).sum()];
+        vencidos = new boolean[mundos.stream().mapToInt(Torre::chefes).sum()];
     }
 
     /** Dá por feito tudo o que vem antes de uma tela, para começar o jogo por ela. */
@@ -26,6 +26,7 @@ final class Progresso {
             for (Torre.Covil c : t.covis()) {
                 if (t.mundo() < ate.mundo() || t == ate && c.tela() < tela) vencer(c.chefe());
             }
+            if (t.mundo() < ate.mundo() && t.chefeFinal() >= 0) vencer(t.chefeFinal());
         }
     }
 
@@ -97,8 +98,17 @@ final class Progresso {
         return -1;
     }
 
+    /** Na arena da chefe final, a bandeira só aparece depois que ela é vencida. */
+    boolean temBandeira(Torre torre) {
+        return torre.bandeira() != null && semChefeFinal(torre);
+    }
+
     /** O portal de um mundo só abre com todos os chefes dele vencidos. */
     boolean portalAberto(Torre torre) {
-        return torre.portal() != null && torre.covis().stream().allMatch(c -> vencidos[c.chefe()]);
+        return torre.portal() != null && semChefeFinal(torre) && torre.covis().stream().allMatch(c -> vencidos[c.chefe()]);
+    }
+
+    private boolean semChefeFinal(Torre torre) {
+        return torre.chefeFinal() < 0 || vencidos[torre.chefeFinal()];
     }
 }

@@ -3,7 +3,7 @@
 Plataforma vertical com pulo carregado, em Java 17 e libGDX. São cinco mundos de dez fases, de baixo para cima, e cada
 fase tem dois andares do tamanho da tela. Inimigos rondam as plataformas, e chefes guardam o caminho: quem quer passar
 resolve um problema de código. A partir do mundo 2, um gatinho ou um cachorro sobe junto. Os mundos 1 e 2 ensinam; do 3
-em diante, a torre cobra.
+em diante, a torre cobra. No alto de tudo há um farol apagado, e quem o apagou ainda está lá.
 
 ## Mundo 1
 
@@ -39,6 +39,11 @@ em diante, a torre cobra.
 |---|---|---|---|---|
 | ![](arte/fase5-1.png)<br>5-1. Rua da Chuva Elétrica | ![](arte/fase5-2.png)<br>5-2. Telhados do Fliperama | ![](arte/fase5-3.png)<br>5-3. Linha do Fim | ![](arte/fase5-4.png)<br>5-4. Corredor dos Servidores | ![](arte/fase5-5.png)<br>5-5. O Dissipador |
 | ![](arte/fase5-6.png)<br>5-6. Rio de Dados | ![](arte/fase5-7.png)<br>5-7. Pôr do Sol Vetorial | ![](arte/fase5-8.png)<br>5-8. Floresta de Circuitos | ![](arte/fase5-9.png)<br>5-9. A Nuvem | ![](arte/fase5-10.png)<br>5-10. O Núcleo |
+
+## O farol
+
+| ![](arte/fase6-1.png)<br>6-1. O Farol | ![](arte/luta-final.png) |
+|---|---|
 
 ## Como jogar
 
@@ -130,7 +135,7 @@ dorme quando você fica parado.
 | ![](arte/chefe.png) | ![](arte/duelo.png) |
 |---|---|
 
-**Chefes.** São vinte: um a cada três fases, e mais um no alto de cada mundo.
+**Chefes.** São vinte na subida, um a cada três fases e mais um no alto de cada mundo, e a chefe final no farol.
 
 | Fase | Chefe | Os problemas são sobre |
 |---|---|---|
@@ -154,14 +159,15 @@ dorme quando você fica parado.
 | 5-6 | Oráculo Overfit | médias, previsões e modelos |
 | 5-9 | Medusa da Injeção | segurança e dados escondidos |
 | 5-10 | Kernel Panic | de tudo um pouco, no nível mais alto |
+| 6-1 | Mariposa Zero | os bugs clássicos de cada linguagem |
 
 Escolha uma arma, que é a linguagem do problema: Java, SQL, Python (pandas e numpy) ou R. Um acerto vence quase todos.
 Os do alto de cada mundo só caem com três golpes, cada um com uma arma diferente, e o Kernel Panic, com quatro. Cada erro
 custa uma das três vidas e mostra a resposta com a explicação. Sem vidas, o cavaleiro é arremessado e precisa subir de
 novo. Chefe vencido não volta.
 
-**Portal.** Vencido o chefe do alto de um mundo, o portal atrás dele se abre e leva ao mundo seguinte. A bandeira fica no
-alto do mundo 5.
+**Portal.** Vencido o chefe do alto de um mundo, o portal atrás dele se abre e leva ao mundo seguinte. O do mundo 5 leva
+ao farol, e a bandeira só sobe depois da luta final.
 
 **Mapa.** Tem uma página para cada mundo e mostra as fases, onde você está e que chefes ainda guardam o caminho. As
 setas para cima e para baixo percorrem a torre, e as dos lados viram a página dos mundos em que você já esteve.
@@ -171,13 +177,37 @@ setas para cima e para baixo percorrem a torre, e as dos lados viram a página d
 **Salas secretas.** São três em cada mundo, fora do caminho principal. O mapa mostra ao lado de que fase cada uma fica e
 dá uma pista da entrada. Cada sala guarda um pergaminho, que vale uma dica contra um chefe: no duelo, aperte TAB.
 
+## A luta final
+
+A Mariposa Zero é o bug número zero. Em 9 de setembro de 1947, uma mariposa presa num relé parou o computador Harvard
+Mark II. Quem a achou colou o bicho no caderno e anotou que era o primeiro caso real de bug. Agora ela apagou o farol da
+torre, e nada a derruba no ar:
+
+1. Suba até a lâmpada que pisca e a acenda com a espada ou com o fogo.
+2. A luz atrai a mariposa. Com ela ali, escolha uma arma e resolva o problema.
+3. Acertou, a lâmpada fica acesa, e a seguinte, mais acima, começa a piscar. São cinco, e a última é a lente do farol.
+
+Cada linguagem acerta uma vez, e na quinta lâmpada todas voltam a valer. As três vidas são para a luta toda: sem elas, a
+mariposa apaga tudo, e a luta recomeça da primeira lâmpada. Enquanto você sobe, ela ataca, com menos descanso a cada
+lâmpada:
+
+| Ataque | Como se defender |
+|---|---|
+| Pó das asas | a espada o manda de volta, e as plataformas o seguram; nas duas últimas lâmpadas são três nuvens de uma vez |
+| Vento | só leva quem está no ar |
+| Investida | uma risca mostra a altura em que ela vai passar: saia dali ou use o escudo |
+
+O pó devolvido, um golpe de espada ou um poder a deixam tonta por uns segundos. Para ir direto à luta, use
+`./gradlew run --args="6-1"`.
+
 ## Onde mexer
 
 - `src/main/java/torre/Jogador.java`: física. As constantes no topo ajustam o pulo, a gravidade, o quique e quanto do
   corpo precisa estar em cima de um bloco para o cavaleiro não escorregar da quina.
 - `src/main/resources/mapas`: as fases, com 40 colunas e 30 linhas para cada andar. `1-3.txt` é a terceira do mundo 1. `#`
   é bloco, `=` é gelo, `.` é vazio, `<` e `>` são vento, `P` é o início, `B` é a bandeira, `O` é o portal, `C` é um chefe
-  (de pé na plataforma que ele guarda) e `S` é um pergaminho. As letras minúsculas são os inimigos da tabela acima.
+  (de pé na plataforma que ele guarda), `S` é um pergaminho e `L` é uma lâmpada da luta final. As letras minúsculas são os
+  inimigos da tabela acima.
 - `src/main/java/torre/Combate.java`: a espada, os poderes, o tranco e a energia. O alcance e as durações ficam no topo.
 - `src/main/java/torre/Inimigo.java`: como cada inimigo se mexe e até onde vai. A letra e a vida ficam em `Especie.java`.
 - `src/main/java/torre/Rigor.java`: o quanto os inimigos de cada mundo são rápidos, resistentes e fortes.
@@ -185,12 +215,15 @@ dá uma pista da entrada. Cada sala guarda um pergaminho, que vale uma dica cont
   nomes ficam em `Bicho.java`.
 - `src/main/java/torre/Duelo.java`: as regras do encontro com um chefe, como o número de vidas.
 - `src/main/java/torre/Chefe.java`: nome, falas, lugar e quantos acertos derrubam cada chefe.
+- `src/main/java/torre/Mariposa.java`: os ataques da chefe final, com a ordem, os avisos e os descansos no topo.
+- `src/main/java/torre/Epilogo.java`: os lugares por onde o fim do jogo passa e o que se lê em cada um.
 - `src/main/java/torre/Cavaleiro.java`: qual desenho do personagem aparece em cada momento.
 - `src/main/java/torre/Pintura.java`: como o jogo monta e anima o cenário. Os comentários explicam cada tipo de camada.
 
-**Mais uma fase:** crie `5-11.txt` e mova a bandeira para lá. Ela pode ter quantos andares quiser, um embaixo do outro no
-arquivo. Enquanto não tiver pintura, aparece com blocos simples. Os testes cobram um chefe a cada três fases, que não dê
-para passar sem vencê-lo e que os pulos de cada mundo, a partir do 3, peçam mais pontaria que os do anterior.
+**Mais uma fase:** crie `5-11.txt` e passe para ela o portal e o chefe da 5-10. Ela pode ter quantos andares quiser, um
+embaixo do outro no arquivo. Enquanto não tiver pintura, aparece com blocos simples. Os testes cobram um chefe a cada três
+fases e mais um na última, que não dê para passar sem vencê-los e que os pulos de cada mundo, a partir do 3, peçam mais
+pontaria que os do anterior.
 
 **Mais um inimigo:** escreva a letra dele no mapa da fase, em cima de uma plataforma se ele anda, ou no meio do caminho se
 ele voa. Os testes levam trancos em todo lugar que ele alcança e avisam se alguém pode ficar preso, se um tranco faz
@@ -202,18 +235,21 @@ pular um chefe ou se ele chega perto demais do começo e do fim do mundo.
 **Mais uma sala secreta:** crie `2-4-direita.txt` ou `2-4-esquerda.txt`, por exemplo. A passagem fica onde a coluna da
 sala que encosta na fase não tem bloco. A pista do mapa é o campo `pista` do `cena.json` da sala.
 
-**Mais um mundo:** crie as fases a partir de `6-1.txt` e, na última do mundo 5, troque a bandeira por um portal. O papel
-do mapa é pintado em `arte/icones.mjs`, e as cores do texto ficam no topo de `MapaDaTorre.java`. Sem uma linha nova em
-`Rigor.java`, os inimigos são tão duros quanto os do mundo 5.
+**Mais um mundo:** o farol precisa continuar no fim. Passe o que é dele de 6 para 7: `mapas/6-1.txt`, a pasta
+`cenario/6-1`, `arte/fase6-1.mjs` e o papel do mapa, pintado em `arte/icones.mjs`. Depois crie as fases a partir de
+`6-1.txt`, com um chefe e um portal na última, e abra uma linha para elas, antes da do farol, em `Rigor.java` e no topo de
+`MapaDaTorre.java`.
 
 **Mais um chefe:** acrescente-o em `Chefe.java`, na ordem em que aparece, e escreva os problemas do nível dele. O número
-de níveis fica em `Desafios.java`.
+de níveis fica em `Desafios.java`. Para o desenho combinar com o resto, faça como nos scripts `chefes`: cabeça grande,
+corpo montado com os volumes de `boneco.mjs`, que dão a ele o contorno e a luz do cavaleiro, e sempre virado para a
+direita. O jogo espelha quando precisa. São oito quadros, com uma fileira para cada golpe que ele leva antes de cair.
 
 ## Os problemas dos chefes
 
 Ficam em `src/main/resources/desafios`, um arquivo por linguagem. O primeiro chefe usa os de nível 1, o segundo, os de
-nível 2, e assim até o vigésimo. São três por nível em cada linguagem, 240 no total. Para criar um, copie um que já
-existe e troque:
+nível 2, e assim até a chefe final, no nível 21. São três por nível em cada linguagem, e cinco no último: 260 no total.
+Para criar um, copie um que já existe e troque:
 
 - `pergunta`, `dica` e `explicacao`: os textos.
 - `codigo`: as linhas do código, com `____` no lugar do que falta. Sem lacuna, a pergunta é o que aparece na tela.
@@ -238,11 +274,13 @@ Tudo é desenhado por scripts em `arte`, que precisam do Node, sem instalar mais
 | `inimigos.mjs` | os inimigos, com uma cor para cada mundo, e onde cada quadro tem corpo |
 | `efeitos.mjs` | o corte da espada, os poderes, as faíscas e a fumaça |
 | `chefes.mjs`, `chefes-mundo2.mjs` e os outros `chefes` | os chefes de cada mundo |
+| `chefe-final.mjs` | a mariposa, as lâmpadas e a lente do farol |
 | `icones.mjs` | os ícones, o papel do mapa de cada mundo e o portal |
 | `fonte.mjs` | as letras |
 
 Rodar `node arte/fase1-3.mjs`, por exemplo, pinta os dois andares da fase 1-3 e grava as imagens e o `cena.json` de cada
-um, que lista as camadas de trás para a frente e diz o que se mexe. As cores ficam no topo de cada script. Os pincéis que
+um, que lista as camadas de trás para a frente e diz o que se mexe. O `fase6-1.mjs` pinta o farol duas vezes, de noite e
+ao amanhecer. As cores ficam no topo de cada script. Os pincéis que
 todos usam ficam em `pincel.mjs`, e as peças que se repetem, como céus, ilhas e telhados, em `pecas.mjs`. Os outros:
 
 | Pincéis | Para pintar |
@@ -252,8 +290,9 @@ todos usam ficam em `pincel.mjs`, e as peças que se repetem, como céus, ilhas 
 | `ventania.mjs` | os céus a pinceladas |
 | `gelo.mjs` | o gelo, a neve e a aurora do mundo 4 |
 | `neon.mjs` | os letreiros, prédios, cabos e circuitos do mundo 5 |
-| `escultura.mjs` | os chefes |
-| `boneco.mjs` | o cavaleiro e os companheiros |
+| `escultura.mjs` | as estátuas, os vultos e os bichos dos cenários |
+| `boneco.mjs` | o cavaleiro, os companheiros e os chefes |
+| `chefe.mjs` | a folha de quadros de cada chefe |
 
 Também dá para editar os PNGs e o `cena.json` à mão, mas aí não rode mais o script correspondente: ele grava por cima.
 

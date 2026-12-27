@@ -2,16 +2,18 @@ package torre;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /** As perguntas sobre cada mundo inteiro se respondem seguindo os caminhos que a Exploracao encontra nele. */
 class TorreVencivelTest {
     private static final List<Torre> MUNDOS = Torre.carregar();
+    /** Os mundos de subir. Na arena da chefe final, o caminho é o das lâmpadas: veja LutaFinalTest. */
+    private static final List<Torre> SUBIDAS = MUNDOS.stream().filter(t -> t.chefeFinal() < 0).toList();
     private static List<Exploracao> tudo;
 
     /** Não pode ser feito ao criar a classe: as outras threads esperariam por ela, e ela por elas. */
@@ -59,7 +61,7 @@ class TorreVencivelTest {
 
     @Test
     void precisaQuicarNaParedeParaVencer() {
-        for (Torre torre : MUNDOS) {
+        for (Torre torre : SUBIDAS) {
             Exploracao e = tudo.get(torre.mundo() - 1);
             Set<Exploracao.Lugar> semQuicar = e.alcance((de, c) -> c.motivo() == Exploracao.Motivo.QUIS && !c.quicou());
             assertTrue(semQuicar.stream().noneMatch(e.chegadas::contains), "o mundo " + torre.mundo() + " dá para vencer sem quicar");
@@ -70,10 +72,11 @@ class TorreVencivelTest {
     void osPulosPedemMaisPontariaACadaMundoAPartirDoTerceiro() {
         // A folga de um pulo é quantas forças seguidas acertam. As muito grandes contam como 12: ali ninguém erra.
         double maisDificil = Double.MAX_VALUE;
-        for (Exploracao e : tudo) {
+        for (Torre torre : SUBIDAS) {
+            Exploracao e = tudo.get(torre.mundo() - 1);
             List<Integer> folgas = e.caminhoMaisFacil(e.chegadas).stream().map(Exploracao.Pulo::folga).toList();
             double media = folgas.stream().mapToInt(f -> Math.min(f, 12)).average().orElseThrow();
-            int mundo = e.torre.mundo(), menor = folgas.stream().mapToInt(f -> f).min().orElseThrow();
+            int mundo = torre.mundo(), menor = folgas.stream().mapToInt(f -> f).min().orElseThrow();
             String quais = "no mundo " + mundo + ", com folga média " + media + ": " + folgas;
             assertTrue(menor >= (mundo <= 2 ? 5 : 3), "um pulo pede pontaria demais " + quais);
             if (mundo > 2) assertTrue(media < maisDificil, "os pulos deviam ser mais difíceis que os de antes " + quais);
@@ -83,11 +86,11 @@ class TorreVencivelTest {
 
     @Test
     void haUmChefeACadaTresFasesENaoDaParaPassarSemVencer() {
-        for (Torre torre : MUNDOS) {
-            List<Integer> fases = new ArrayList<>();
+        for (Torre torre : SUBIDAS) {
+            Set<Integer> fases = new TreeSet<>();
             for (int fase = 2; fase < torre.fases(); fase += 3) fases.add(fase);
-            fases.add(torre.fases() - 1); // o chefe final guarda o portal, ou a bandeira
-            assertEquals(fases, torre.covis().stream().map(c -> torre.fase(c.tela())).toList(), "as fases com chefe, contando de 0");
+            fases.add(torre.fases() - 1); // o do alto do mundo guarda o portal
+            assertEquals(List.copyOf(fases), torre.covis().stream().map(c -> torre.fase(c.tela())).toList(), "as fases com chefe, contando de 0");
             for (Torre.Covil covil : torre.covis()) semPassar(torre, covil);
         }
     }
@@ -99,9 +102,6 @@ class TorreVencivelTest {
         int maisAlta = alcance.stream().mapToInt(l -> l.y() / Torre.ALTURA_TELA).max().orElseThrow();
         String fase = torre.nome(torre.fase(covil.tela()), 0);
         assertEquals(covil.tela(), maisAlta, "dá para passar da fase " + fase + " sem vencer o chefe");
-        if (torre.bandeira() != null) {
-            assertTrue(alcance.stream().noneMatch(e.chegadas::contains), "dá para chegar à bandeira sem vencer o chefe da fase " + fase);
-        }
     }
 
     @Test

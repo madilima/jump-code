@@ -8,6 +8,7 @@ final class TelaDoDuelo {
     // A coluna da esquerda tem o chefe e o cavaleiro; a janela da direita, o problema.
     private static final int COLUNA = 156, X = 158, Y = 8, LARGURA = 316, ALTURA = 344;
     private static final int DENTRO = X + 8;
+    private static final int CHAO = 208; // onde o chefe pisa, na coluna dele
     static final int COLUNAS = 50; // letras que cabem numa linha da janela
     static final int LINHA_DE_CODIGO = 11;
     private static final Color ESCURO = Color.valueOf("0b0914d8"), CODIGO = Color.valueOf("0f0c18"),
@@ -27,7 +28,7 @@ final class TelaDoDuelo {
     static float inteiro(Duelo d) {
         return switch (d.etapa) {
             case CHEGADA -> d.tempo / Duelo.CHEGADA;
-            case DESPEDIDA -> 1 - (d.tempo - Duelo.SOME_EM) / (Duelo.DESPEDIDA - Duelo.SOME_EM);
+            case DESPEDIDA -> 1 - (d.tempo - d.someEm()) / (d.despedida() - d.someEm());
             default -> 1;
         };
     }
@@ -43,7 +44,7 @@ final class TelaDoDuelo {
     /** companheiro: quem está com o jogador, ou null. */
     void desenhar(Painel p, Duelo d, Progresso progresso, Jogador jogador, Bicho companheiro, float relogio) {
         switch (d.etapa) {
-            case FALA -> fala(p, d.chefe, d.chefe.fala, d.tempo, true);
+            case FALA -> fala(p, d.chefe, d.chefe.fala(d.dados()), d.tempo, true);
             case DESPEDIDA -> fala(p, d.chefe, d.chefe.despedida, d.tempo, false);
             case ARMA, PERGUNTA, ERRO, ACERTO -> {
                 p.caixa(0, 0, Painel.LARGURA, Painel.ALTURA, ESCURO);
@@ -67,11 +68,12 @@ final class TelaDoDuelo {
 
     private void lutadores(Painel p, Duelo d, Progresso progresso, Jogador jogador, Bicho companheiro, float relogio) {
         Chefe c = d.chefe;
-        float x = (COLUNA - c.largura) / 2f, pes = 208;
+        p.caixa(18, CHAO, COLUNA - 36, 2, Painel.MOLDURA);
+        float x = (COLUNA - c.largura) / 2f, pes = CHAO + 4; // as imagens têm 4 pixels embaixo dos pés
         if (d.etapa == Duelo.Etapa.ERRO && d.tempo < 0.6f) pes -= Math.abs(MathUtils.sin(d.tempo * 21)) * 6; // ri
         if (d.etapa == Duelo.Etapa.ACERTO) x += Math.max(0, 0.5f - d.tempo) * 12 * MathUtils.sin(d.tempo * 70); // treme
-        retratos.desenhar(p.lote, c, Math.round(x), Math.round(Painel.ALTURA - pes), c.golpes - d.golpes, relogio);
-        p.centrado(c.nome, 0, COLUNA, 214, Color.valueOf(c.cor), 1);
+        retratos.desenhar(p.lote, c, Math.round(x), Math.round(Painel.ALTURA - pes), 1, d.dados(), relogio);
+        p.centrado(c.nome, 0, COLUNA, CHAO + 9, Color.valueOf(c.cor), 1);
 
         p.caixa(companheiro == null ? 18 : 4, 318, companheiro == null ? 40 : 58, 2, Painel.MOLDURA);
         cavaleiro.desenhar(p.lote, jogador, companheiro == null ? 29 : 37, Painel.ALTURA - 318, relogio, -1);
@@ -88,7 +90,8 @@ final class TelaDoDuelo {
 
     private void armas(Painel p, Duelo d) {
         p.centrado("Escolha a sua arma", X, X + LARGURA, 22, Painel.OURO, 2);
-        p.paragrafo(d.chefe.golpes == 1 ? "Acerte um problema de código para passar. Cada erro custa uma vida."
+        p.paragrafo(d.comLampadas() ? "Acerte um problema para esta lâmpada ficar acesa. Cada erro custa uma vida."
+            : d.chefe.golpes == 1 ? "Acerte um problema de código para passar. Cada erro custa uma vida."
             : "Ele só cai com " + d.chefe.golpes + " golpes, cada um com uma arma diferente. Cada erro custa uma vida.",
             DENTRO, 52, COLUNAS, Painel.FRACO);
         Linguagem[] armas = Linguagem.values();
@@ -133,12 +136,14 @@ final class TelaDoDuelo {
                 p.texto("Errou.", DENTRO, y, Painel.VERMELHO);
                 p.texto("A resposta é " + q.respostas().get(0), DENTRO + 42, y, Painel.CLARO);
                 p.paragrafo(q.explicacao(), DENTRO, y + 17, COLUNAS, Painel.CLARO);
-                rodape(p, d.vidas > 0 ? "ENTER → outro problema" : "Sem vidas! ENTER → segure-se");
+                rodape(p, d.vidas > 0 ? "ENTER → outro problema"
+                    : d.comLampadas() ? "Sem vidas! Ela apaga tudo. ENTER → segure-se" : "Sem vidas! ENTER → segure-se");
             }
             default -> {
                 p.texto("Certo!", DENTRO, y, Painel.VERDE);
                 p.paragrafo(q.explicacao(), DENTRO, y + 17, COLUNAS, Painel.CLARO);
-                rodape(p, d.golpes == 0 ? "ENTER →" : d.golpes == 1 ? "Falta um golpe! ENTER →" : "Faltam " + d.golpes + " golpes! ENTER →");
+                String um = d.comLampadas() ? "uma lâmpada" : "um golpe", mais = d.comLampadas() ? " lâmpadas" : " golpes";
+                rodape(p, d.golpes == 0 ? "ENTER →" : (d.golpes == 1 ? "Falta " + um : "Faltam " + d.golpes + mais) + "! ENTER →");
             }
         }
     }
