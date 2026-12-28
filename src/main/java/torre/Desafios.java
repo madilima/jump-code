@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 /**
  * Os problemas dos chefes. Cada linguagem tem o seu arquivo, em desafios/. Para criar um, acrescente um item ao
@@ -51,15 +52,20 @@ final class Desafios {
         return Collections.unmodifiableList(todos);
     }
 
-    /** Um problema ao acaso. Só repete depois de passar por todos os daquela linguagem e daquele nível. */
-    Desafio sortear(Linguagem linguagem, int nivel) {
+    /**
+     * Um problema ao acaso, fora os que já saíram no duelo. De um duelo para o outro, só repete depois de passar por
+     * todos os daquela linguagem e daquele nível.
+     */
+    Desafio sortear(Linguagem linguagem, int nivel, Set<Desafio> vistos) {
         Deque<Desafio> fila = filas.computeIfAbsent(new Tipo(linguagem, nivel), t -> new ArrayDeque<>());
-        if (fila.isEmpty()) {
-            List<Desafio> novos = new ArrayList<>(
-                todos.stream().filter(d -> d.linguagem() == linguagem && d.nivel() == nivel).toList());
+        if (vistos.containsAll(fila)) { // acabou, ou só sobraram os que já saíram
+            List<Desafio> novos = new ArrayList<>(todos.stream()
+                .filter(d -> d.linguagem() == linguagem && d.nivel() == nivel && !fila.contains(d)).toList());
             Collections.shuffle(novos, sorte);
             fila.addAll(novos);
         }
-        return fila.remove();
+        Desafio sorteado = fila.stream().filter(d -> !vistos.contains(d)).findFirst().orElseGet(fila::peek);
+        fila.remove(sorteado);
+        return sorteado;
     }
 }

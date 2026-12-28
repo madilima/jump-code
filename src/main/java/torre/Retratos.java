@@ -67,8 +67,9 @@ final class Retratos {
         return (tela + 1) * Torre.ALTURA_TELA - c.y - c.altura;
     }
 
-    private static int fileira(Chefe c, int golpe) {
-        return Math.min(golpe, c.golpes - 1) * c.altura;
+    /** Quem não muda com os golpes tem uma fileira só na imagem. */
+    private int fileira(Chefe c, int golpe) {
+        return Math.min(golpe, imagens[c.ordinal()].getHeight() / c.altura - 1) * c.altura;
     }
 
     static int quadro(Chefe c, float relogio) {

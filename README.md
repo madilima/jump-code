@@ -2,7 +2,7 @@
 
 Plataforma vertical com pulo carregado, em Java 17 e libGDX. São cinco mundos de dez fases, de baixo para cima, e cada
 fase tem dois andares do tamanho da tela. Inimigos rondam as plataformas, e chefes guardam o caminho: quem quer passar
-resolve um problema de código. A partir do mundo 2, um gatinho ou um cachorro sobe junto. Os mundos 1 e 2 ensinam; do 3
+resolve problemas de código. A partir do mundo 2, um gatinho ou um cachorro sobe junto. Os mundos 1 e 2 ensinam; do 3
 em diante, a torre cobra. No alto de tudo há um farol apagado, e quem o apagou ainda está lá.
 
 ## Mundo 1
@@ -140,9 +140,9 @@ dorme quando você fica parado.
 | Fase | Chefe | Os problemas são sobre |
 |---|---|---|
 | 1-3 | Gárgula Nula | o básico e os valores vazios |
-| 1-6 | Rainha Deadlock | grupos, junções e filtros |
-| 1-9 | Rei Recursivo | recursão e contas acumuladas |
-| 1-10 | Hidra do Legado | código antigo e dados sujos |
+| 1-6 | Rainha Deadlock | condições e filtros |
+| 1-9 | Rei Recursivo | laços, funções e somas |
+| 1-10 | Hidra do Legado | textos, números e dados sujos |
 | 2-3 | Aranha Assíncrona | esperas e séries no tempo |
 | 2-6 | Raposa Regex | textos e padrões |
 | 2-9 | Kraken Concorrente | cadeados, disputas e empates |
@@ -161,10 +161,12 @@ dorme quando você fica parado.
 | 5-10 | Kernel Panic | de tudo um pouco, no nível mais alto |
 | 6-1 | Mariposa Zero | os bugs clássicos de cada linguagem |
 
-Escolha uma arma, que é a linguagem do problema: Java, SQL, Python (pandas e numpy) ou R. Um acerto vence quase todos.
-Os do alto de cada mundo só caem com três golpes, cada um com uma arma diferente, e o Kernel Panic, com quatro. Cada erro
-custa uma das três vidas e mostra a resposta com a explicação. Sem vidas, o cavaleiro é arremessado e precisa subir de
-novo. Chefe vencido não volta.
+Escolha uma arma, que é a linguagem do problema: Java, SQL, Python (pandas e numpy) ou R. Dois acertos vencem quase
+todos, com a mesma arma ou trocando no meio com ESC. O chefe do alto de cada mundo precisa de quatro, no máximo dois com
+cada arma, e com o Kernel Panic é um com cada uma. Os quadradinhos embaixo do nome dele mostram quantos faltam.
+
+Cada erro custa uma das três vidas e mostra a resposta com a explicação. O problema seguinte é outro. Sem vidas, o
+cavaleiro é arremessado e precisa subir de novo. Chefe vencido não volta.
 
 **Portal.** Vencido o chefe do alto de um mundo, o portal atrás dele se abre e leva ao mundo seguinte. O do mundo 5 leva
 ao farol, e a bandeira só sobe depois da luta final.
@@ -240,15 +242,28 @@ sala que encosta na fase não tem bloco. A pista do mapa é o campo `pista` do `
 `6-1.txt`, com um chefe e um portal na última, e abra uma linha para elas, antes da do farol, em `Rigor.java` e no topo de
 `MapaDaTorre.java`.
 
-**Mais um chefe:** acrescente-o em `Chefe.java`, na ordem em que aparece, e escreva os problemas do nível dele. O número
-de níveis fica em `Desafios.java`. Para o desenho combinar com o resto, faça como nos scripts `chefes`: cabeça grande,
-corpo montado com os volumes de `boneco.mjs`, que dão a ele o contorno e a luz do cavaleiro, e sempre virado para a
-direita. O jogo espelha quando precisa. São oito quadros, com uma fileira para cada golpe que ele leva antes de cair.
+**Mais um chefe:** acrescente-o em `Chefe.java`, na ordem em que aparece, com o número de acertos que o derrubam
+(`golpes`) e quantos deles podem vir da mesma arma (`porArma`), e escreva os problemas do nível dele. O número de níveis
+fica em `Desafios.java`. Para o desenho combinar com o resto, faça como nos scripts `chefes`: cabeça grande, corpo
+montado com os volumes de `boneco.mjs`, que dão a ele o contorno e a luz do cavaleiro, e sempre virado para a direita. O
+jogo espelha quando precisa. São oito quadros, numa fileira só ou, se ele muda conforme apanha, numa fileira para cada
+golpe que leva antes de cair.
 
 ## Os problemas dos chefes
 
 Ficam em `src/main/resources/desafios`, um arquivo por linguagem. O primeiro chefe usa os de nível 1, o segundo, os de
-nível 2, e assim até a chefe final, no nível 21. São três por nível em cada linguagem, e cinco no último: 260 no total.
+nível 2, e assim até a chefe final, no nível 21. A dificuldade sobe com os mundos, e a janela do duelo diz qual é:
+
+| Mundo | Níveis | Faixa | O que cai |
+|---|---|---|---|
+| 1 | 1 a 4 | básico | variáveis, condições, laços, somas e textos simples, sempre com uma tabela só |
+| 2 e 3 | 5 a 12 | intermediário | grupos, junções, datas, padrões de texto, cópias, sorteios e recursão curta |
+| 4 | 13 a 16 | avançado | records, herança, regras das tabelas, tratamento de erros e coletores |
+| 5 e o farol | 17 a 21 | mestre | funções de janela, etapas encadeadas, modelos, segurança e bugs famosos |
+
+São quatro por nível em cada linguagem, e cinco no último: 340 no total. Quatro bastam para a pior luta que ainda se
+vence, com dois acertos e dois erros da mesma arma, sem nenhum problema repetido.
+
 Para criar um, copie um que já existe e troque:
 
 - `pergunta`, `dica` e `explicacao`: os textos.
@@ -259,8 +274,8 @@ Para criar um, copie um que já existe e troque:
   `@@` no lugar do código.
 
 Depois rode `node desafios/confere.mjs`, que executa cada resposta na linguagem de verdade e compara a saída. Ele usa
-`java`, `sqlite3`, `python3` com pandas e `Rscript` com dplyr e ggplot2, e avisa o que pulou por não estar instalado.
-O `./gradlew test` confere se o texto cabe na tela.
+`java`, `sqlite3`, `python3` com pandas e `Rscript` com o tidyverse, e avisa o que pulou por não estar instalado.
+O `./gradlew test` confere se o texto cabe na tela e se há problemas bastantes para cada chefe.
 
 ## A arte
 

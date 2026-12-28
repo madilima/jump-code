@@ -38,97 +38,133 @@
     "prova": { "saida": "[1] 3" }
   },
   {
-    "nivel": 2,
-    "pergunta": "Fique só com os cavaleiros de força maior que 7. Que função do dplyr falta?",
+    "nivel": 1,
+    "pergunta": "Quantas alturas foram anotadas? Que função conta os itens do vetor?",
     "codigo": [
-      "library(dplyr)",
-      "",
-      "cavaleiros |>",
-      "  ____(forca > 7)"
+      "alturas <- c(3, 10, 2, 10)",
+      "____(alturas)",
+      "# [1] 4"
     ],
-    "respostas": ["filter", "dplyr::filter", "subset"],
-    "dica": "Em inglês, é o verbo de quem só deixa passar o que interessa.",
-    "explicacao": "filter() escolhe linhas por uma condição. Para escolher colunas, seria select().",
-    "prova": {
-      "modelo": ["cavaleiros <- data.frame(nome = c('Ana', 'Rui', 'Lia'), forca = c(9, 5, 8))", "resposta <- {", "@@", "}", "cat(resposta$nome)"],
-      "saida": "Ana Lia"
-    }
+    "respostas": ["length", "NROW"],
+    "dica": "É 'comprimento' em inglês.",
+    "explicacao": "length() diz quantos itens há num vetor. Numa tabela, conta as colunas: para contar as linhas, use nrow().",
+    "prova": { "saida": "[1] 4" }
   },
   {
     "nivel": 2,
-    "pergunta": "Some o ouro de cada reino. Que função resume cada grupo em uma linha?",
+    "pergunta": "Só passa quem tem mais de 7 de força. Que sinal filtra o vetor?",
     "codigo": [
-      "library(dplyr)",
-      "",
-      "castelos |>",
-      "  group_by(reino) |>",
-      "  ____(total = sum(ouro))"
+      "forca <- c(9, 7, 8, 4)",
+      "forca[forca ____ 7]",
+      "# [1] 9 8"
     ],
-    "respostas": ["summarise", "summarize", "dplyr::summarise", "dplyr::summarize", "reframe"],
-    "dica": "É 'resumir' em inglês. Vale com s ou com z.",
-    "explicacao": "summarise() troca cada grupo por uma linha com o resultado. mutate() criaria a coluna sem juntar as linhas.",
-    "prova": {
-      "modelo": ["castelos <- data.frame(reino = c('gelo', 'gelo', 'sol'), ouro = c(10, 20, 5))", "resposta <- {", "@@", "}", "cat(paste(resposta$reino, resposta$total))"],
-      "saida": "gelo 30 sol 5"
-    }
+    "respostas": [">"],
+    "dica": "É o mesmo sinal de 'maior que' da matemática.",
+    "explicacao": "A condição dá TRUE ou FALSE para cada item, e os colchetes ficam só com os TRUE. Com >=, o 7 também passaria.",
+    "prova": { "saida": "[1] 9 8" }
   },
   {
     "nivel": 2,
-    "pergunta": "Desenhe a altura ao longo dos dias com uma linha. Que camada falta?",
+    "pergunta": "Sem a chave, a porta fica trancada. Que palavra falta?",
     "codigo": [
-      "library(ggplot2)",
-      "",
-      "ggplot(diario, aes(x = dia, y = altura)) +",
-      "  ____()"
-    ],
-    "respostas": ["geom_line", "geom_path"],
-    "dica": "As camadas começam com geom_. Os pontos seriam geom_point.",
-    "explicacao": "ggplot() prepara os eixos, e cada geom_ acrescenta um desenho. geom_line() liga os dias em ordem.",
-    "prova": {
-      "modelo": ["diario <- data.frame(dia = 1:3, altura = c(30, 42, 50))", "resposta <- {", "@@", "}", "cat(inherits(resposta$layers[[1]]$geom, 'GeomPath'))"],
-      "saida": "TRUE"
-    }
-  },
-  {
-    "nivel": 3,
-    "pergunta": "Aplique a função a cada número e receba um vetor de volta.",
-    "codigo": [
-      "quadrado <- function(n) n^2",
-      "",
-      "____(1:4, quadrado)",
-      "# [1]  1  4  9 16"
-    ],
-    "respostas": ["sapply"],
-    "dica": "É da família do lapply(), que devolve lista. Esta começa com s, de simplificar.",
-    "explicacao": "sapply() chama a função para cada item e simplifica o resultado em um vetor. lapply() devolveria uma lista.",
-    "prova": { "saida": "[1]  1  4  9 16" }
-  },
-  {
-    "nivel": 3,
-    "pergunta": "Uma potência é a base vezes a potência anterior. Complete a recursão.",
-    "codigo": [
-      "potencia <- function(base, n) {",
-      "  if (n == 0) return(1)",
-      "  base * potencia(base, ____)",
+      "tem_chave <- FALSE",
+      "if (tem_chave) {",
+      "  \"aberta\"",
+      "} ____ {",
+      "  \"trancada\"",
       "}",
-      "potencia(2, 10)",
-      "# [1] 1024"
+      "# [1] \"trancada\""
     ],
-    "respostas": ["n - 1", "n = n - 1"],
-    "dica": "A cada chamada falta um passo a menos para chegar em n == 0.",
-    "explicacao": "Cada chamada diminui n em 1 até o caso base, n == 0, que devolve 1. No caminho de volta, o 2 é multiplicado dez vezes.",
-    "prova": { "saida": "[1] 1024" }
+    "respostas": ["else"],
+    "dica": "É 'senão' em inglês.",
+    "explicacao": "O else roda quando a condição do if é FALSE. No R, ele precisa ficar na mesma linha da chave que fecha o if.",
+    "prova": { "saida": "[1] \"trancada\"" }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "São duas portas e várias trancas. Que símbolo pega a coluna da tabela pelo nome?",
+    "codigo": [
+      "portas <- data.frame(sala = c(\"a\", \"b\"),",
+      "                     trancas = c(2, 3))",
+      "sum(portas____trancas)",
+      "# [1] 5"
+    ],
+    "respostas": ["$"],
+    "dica": "É o símbolo do dinheiro.",
+    "explicacao": "tabela$coluna devolve a coluna como um vetor, pronto para sum(), mean() e as outras contas.",
+    "prova": { "saida": "[1] 5" }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "A tranca certa pede três voltas. Que símbolo pergunta se os números são iguais?",
+    "codigo": [
+      "voltas <- c(2, 3, 4)",
+      "voltas ____ 3",
+      "# [1] FALSE  TRUE FALSE"
+    ],
+    "respostas": ["==", "%in%"],
+    "dica": "Um só guarda um valor. Para comparar, são dois.",
+    "explicacao": "Com um = só, o R guardaria o 3 em voltas, sem perguntar nada. O contrário de == é !=, 'diferente de'.",
+    "prova": { "saida": "[1] FALSE  TRUE FALSE" }
   },
   {
     "nivel": 3,
-    "pergunta": "Que números aparecem na tela?",
+    "pergunta": "O rei soma os degraus, um de cada vez. O que aparece na tela?",
     "codigo": [
-      "Reduce(`+`, 1:4, accumulate = TRUE)"
+      "total <- 0",
+      "for (degrau in 1:4) {",
+      "  total <- total + degrau",
+      "}",
+      "total"
     ],
-    "respostas": ["1 3 6 10"],
-    "dica": "Ele soma um número de cada vez e guarda todos os resultados do caminho.",
-    "explicacao": "Reduce() junta os itens dois a dois: 1, 1 + 2 = 3, 3 + 3 = 6 e 6 + 4 = 10. accumulate = TRUE guarda cada etapa.",
+    "respostas": ["10"],
+    "dica": "São 1 + 2 + 3 + 4.",
+    "explicacao": "No R, 1:4 inclui as duas pontas. A cada volta, total guarda a soma até ali: 1, 3, 6 e 10.",
     "prova": {}
+  },
+  {
+    "nivel": 3,
+    "pergunta": "Pule os pares e some os outros. Que palavra do R passa para a próxima volta?",
+    "codigo": [
+      "soma <- 0",
+      "for (i in 1:5) {",
+      "  if (i %% 2 == 0) ____",
+      "  soma <- soma + i",
+      "}",
+      "soma",
+      "# [1] 9"
+    ],
+    "respostas": ["next"],
+    "dica": "É 'próximo' em inglês.",
+    "explicacao": "next faz no R o que continue faz em Java e Python: larga esta volta e começa a seguinte. Aqui, 1 + 3 + 5 = 9.",
+    "prova": { "saida": "[1] 9" }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "Guarde a conta num nome, para usar quando quiser. Que palavra cria uma função?",
+    "codigo": [
+      "dobro <- ____(x) x * 2",
+      "",
+      "dobro(21)",
+      "# [1] 42"
+    ],
+    "respostas": ["function", "\\"],
+    "dica": "É 'função' em inglês.",
+    "explicacao": "function(x) recebe o x e devolve o resultado da última conta, sem precisar de return().",
+    "prova": { "saida": "[1] 42" }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "Quanto ouro o rei juntou em todos os baús? Que função soma o vetor?",
+    "codigo": [
+      "ouro <- c(5, 10, 20)",
+      "____(ouro)",
+      "# [1] 35"
+    ],
+    "respostas": ["sum"],
+    "dica": "É 'soma' em inglês, com três letras.",
+    "explicacao": "sum() soma o vetor inteiro, sem precisar de um laço. As vizinhas dela são mean(), max() e min().",
+    "prova": { "saida": "[1] 35" }
   },
   {
     "nivel": 4,
@@ -159,15 +195,30 @@
   },
   {
     "nivel": 4,
-    "pergunta": "O sistema antigo guardou os números como fator. O que aparece na tela?",
+    "pergunta": "Cada cabeça escreveu de um jeito. Que função põe tudo em maiúsculas?",
     "codigo": [
-      "f <- factor(c(\"10\", \"20\", \"10\"))",
-      "as.numeric(f)"
+      "nomes <- c(\"Hidra\", \"hidra\")",
+      "____(nomes)",
+      "# [1] \"HIDRA\" \"HIDRA\""
     ],
-    "respostas": ["1 2 1"],
-    "dica": "Um fator guarda o número do nível, e não o texto.",
-    "explicacao": "Os níveis são 10 e 20, guardados como 1 e 2. Para ter os valores de volta, use as.numeric(as.character(f)).",
-    "prova": {}
+    "respostas": ["toupper", "stringr::str_to_upper"],
+    "dica": "'Para' e 'de cima' em inglês, juntas: as maiúsculas são as letras de cima.",
+    "explicacao": "toupper() põe em maiúsculas, e tolower(), em minúsculas. Deixar tudo igual antes de comparar evita muito bug.",
+    "prova": { "saida": "[1] \"HIDRA\" \"HIDRA\"" }
+  },
+  {
+    "nivel": 4,
+    "pergunta": "Junte o nome e a idade num texto só, com um espaço no meio. Que função cola os dois?",
+    "codigo": [
+      "nome <- \"Ana\"",
+      "idade <- 20",
+      "____(nome, idade)",
+      "# [1] \"Ana 20\""
+    ],
+    "respostas": ["paste"],
+    "dica": "É 'colar' em inglês, com cinco letras.",
+    "explicacao": "paste() transforma tudo em texto e põe um espaço no meio. Com sep = \"-\", o espaço vira um traço, e paste0() cola sem nada.",
+    "prova": { "saida": "[1] \"Ana 20\"" }
   },
   {
     "nivel": 5,
@@ -197,17 +248,33 @@
   },
   {
     "nivel": 5,
-    "pergunta": "Em R, cada argumento é uma promessa, cumprida só quando alguém precisa. O que aparece na tela?",
+    "pergunta": "Desenhe a altura ao longo dos dias com uma linha. Que camada falta?",
     "codigo": [
-      "f <- function(x, y) {",
-      "  x * 2",
-      "}",
-      "f(4, stop(\"a teia arrebentou\"))"
+      "library(ggplot2)",
+      "",
+      "ggplot(diario, aes(x = dia, y = altura)) +",
+      "  ____()"
     ],
-    "respostas": ["8"],
-    "dica": "Procure onde o y é usado dentro da função.",
-    "explicacao": "O corpo da função nunca usa y, e por isso o stop() nunca roda. Sai 4 * 2 = 8. Isso se chama avaliação preguiçosa.",
-    "prova": {}
+    "respostas": ["geom_line", "geom_path"],
+    "dica": "As camadas começam com geom_. Os pontos seriam geom_point.",
+    "explicacao": "ggplot() prepara os eixos, e cada geom_ acrescenta um desenho. geom_line() liga os dias em ordem.",
+    "prova": {
+      "modelo": ["diario <- data.frame(dia = 1:3, altura = c(30, 42, 50))", "resposta <- {", "@@", "}", "cat(inherits(resposta$layers[[1]]$geom, 'GeomPath'))"],
+      "saida": "TRUE"
+    }
+  },
+  {
+    "nivel": 5,
+    "pergunta": "Conte de 10 até 0, de 2 em 2. Que função faz a sequência?",
+    "codigo": [
+      "espera <- ____(10, 0, by = -2)",
+      "length(espera)",
+      "# [1] 6"
+    ],
+    "respostas": ["seq", "seq.int"],
+    "dica": "São as três primeiras letras de 'sequência'.",
+    "explicacao": "seq(de, até, by = passo) anda para a frente ou para trás. Também aceita datas: by = \"week\" vai de 7 em 7 dias.",
+    "prova": { "saida": "[1] 6" }
   },
   {
     "nivel": 6,
@@ -236,14 +303,27 @@
   },
   {
     "nivel": 6,
-    "pergunta": "O que aparece na tela?",
+    "pergunta": "Os rastros vieram num texto só. Que função corta o texto onde há vírgula?",
     "codigo": [
-      "frase <- \"raposa astuta\"",
-      "sub(\"(\\\\w+) (\\\\w+)\", \"\\\\2 \\\\1\", frase)"
+      "rastros <- \"fogo,gelo,raio\"",
+      "partes <- ____(rastros, \",\")[[1]]",
+      "partes[2]",
+      "# [1] \"gelo\""
     ],
-    "respostas": ["\"astuta raposa\""],
-    "dica": "Cada par de parênteses guarda o que achou. O 1 e o 2 chamam os dois de volta.",
-    "explicacao": "Os parênteses guardam uma palavra cada, e a troca as escreve ao contrário: primeiro a segunda, depois a primeira.",
+    "respostas": ["strsplit", "stringr::str_split"],
+    "dica": "'Texto' abreviado (str) e 'rachar' (split) em inglês, juntas.",
+    "explicacao": "strsplit() devolve uma lista, com um item para cada texto que recebeu. Por isso o [[1]]: ele abre a lista e pega as partes.",
+    "prova": { "saida": "[1] \"gelo\"" }
+  },
+  {
+    "nivel": 6,
+    "pergunta": "Fique só com um pedaço do nome. O que aparece na tela?",
+    "codigo": [
+      "substr(\"raposa\", 1, 3)"
+    ],
+    "respostas": ["\"rap\""],
+    "dica": "No R, a contagem começa no 1, e o fim entra na fatia.",
+    "explicacao": "As letras de 1 a 3 são r, a e p. No Python, a mesma fatia seria [0:3], porque lá se começa do 0 e o fim fica de fora.",
     "prova": {}
   },
   {
@@ -296,6 +376,30 @@
     "prova": {}
   },
   {
+    "nivel": 7,
+    "pergunta": "Some a força de cada time de braços. Que função resume cada grupo em uma linha?",
+    "codigo": [
+      "library(dplyr)",
+      "",
+      "bracos |>",
+      "  group_by(time) |>",
+      "  ____(total = sum(forca))"
+    ],
+    "respostas": ["summarise", "summarize", "dplyr::summarise", "dplyr::summarize", "reframe"],
+    "dica": "É 'resumir' em inglês. Vale com s ou com z.",
+    "explicacao": "summarise() troca cada grupo por uma linha com o resultado. mutate() criaria a coluna sem juntar as linhas.",
+    "prova": {
+      "modelo": [
+        "bracos <- data.frame(time = c('x', 'x', 'y'), forca = c(10, 20, 5))",
+        "resposta <- {",
+        "@@",
+        "}",
+        "cat(paste(resposta$time, resposta$total))"
+      ],
+      "saida": "x 30 y 5"
+    }
+  },
+  {
     "nivel": 8,
     "pergunta": "O inteiro do R também tem limite, e este é o último. Além do aviso, o que aparece na tela?",
     "codigo": [
@@ -330,6 +434,19 @@
     "dica": "'Tudo' e 'igual' em inglês, com um ponto no meio.",
     "explicacao": "Em binário, 0.1 nunca fica exato, e sobra uma diferença mínima na soma. all.equal() perdoa essa diferença, e == não perdoa.",
     "prova": { "saida": "[1] TRUE" }
+  },
+  {
+    "nivel": 8,
+    "pergunta": "Nenhum golem pode pesar mais de 100. Que função fica com o menor, posição por posição?",
+    "codigo": [
+      "peso <- c(80, 130, 95)",
+      "____(peso, 100)",
+      "# [1]  80 100  95"
+    ],
+    "respostas": ["pmin", "pmin.int"],
+    "dica": "É min() com um p na frente, de 'paralelo'.",
+    "explicacao": "pmin() compara 80 com 100, depois 130 com 100, e assim por diante. Já min(peso, 100) daria um número só, 80.",
+    "prova": { "saida": "[1]  80 100  95" }
   },
   {
     "nivel": 9,
@@ -379,6 +496,19 @@
     "prova": {}
   },
   {
+    "nivel": 9,
+    "pergunta": "A função sort mudou o x? O que aparece na tela?",
+    "codigo": [
+      "x <- c(3, 1, 2)",
+      "y <- sort(x)",
+      "x[1]"
+    ],
+    "respostas": ["3"],
+    "dica": "O resultado em ordem foi para o y.",
+    "explicacao": "No R, uma função não muda o que recebe: ela devolve outro valor. O x continua sendo 3, 1, 2.",
+    "prova": {}
+  },
+  {
     "nivel": 10,
     "pergunta": "Sorteie dois números de 1 a 6, sem repetir. Que função do R tira uma amostra?",
     "codigo": [
@@ -417,6 +547,19 @@
     "dica": "É metade da metade.",
     "explicacao": "dbinom() dá a chance de 2 acertos em 2 tentativas: metade vezes metade, 0.25. pbinom() daria a chance de até 2 acertos.",
     "prova": {}
+  },
+  {
+    "nivel": 10,
+    "pergunta": "Abra as caixas e conte cada resultado. Que função diz quantas vezes cada valor aparece?",
+    "codigo": [
+      "caixas <- c(\"vivo\", \"morto\", \"vivo\")",
+      "____(caixas)[[\"vivo\"]]",
+      "# [1] 2"
+    ],
+    "respostas": ["table"],
+    "dica": "É 'tabela' em inglês.",
+    "explicacao": "table() conta cada valor diferente. Com prop.table() em volta, as contagens viram proporções, que estimam a chance de cada um.",
+    "prova": { "saida": "[1] 2" }
   },
   {
     "nivel": 11,
@@ -458,6 +601,20 @@
     "prova": { "saida": "[1] \"proc_time\"" }
   },
   {
+    "nivel": 11,
+    "pergunta": "Aplique a função a cada número e receba um vetor de volta.",
+    "codigo": [
+      "quadrado <- function(n) n^2",
+      "",
+      "____(1:4, quadrado)",
+      "# [1]  1  4  9 16"
+    ],
+    "respostas": ["sapply"],
+    "dica": "É da família do lapply(), que devolve lista. Esta começa com s, de simplificar.",
+    "explicacao": "sapply() chama a função para cada item e simplifica o resultado em um vetor. lapply() devolveria uma lista.",
+    "prova": { "saida": "[1]  1  4  9 16" }
+  },
+  {
     "nivel": 12,
     "pergunta": "O laço não tem condição: só acaba no break. Que palavra do R o começa?",
     "codigo": [
@@ -476,23 +633,6 @@
   },
   {
     "nivel": 12,
-    "pergunta": "Pule os pares e some os outros. Que palavra do R passa para a próxima volta?",
-    "codigo": [
-      "soma <- 0",
-      "for (i in 1:5) {",
-      "  if (i %% 2 == 0) ____",
-      "  soma <- soma + i",
-      "}",
-      "soma",
-      "# [1] 9"
-    ],
-    "respostas": ["next"],
-    "dica": "É 'próximo' em inglês.",
-    "explicacao": "next faz no R o que continue faz em Java e Python: larga esta volta e começa a seguinte. Aqui, 1 + 3 + 5 = 9.",
-    "prova": { "saida": "[1] 9" }
-  },
-  {
-    "nivel": 12,
     "pergunta": "O vetor está vazio. Quantas voltas o laço dá? Diga o que aparece na tela.",
     "codigo": [
       "x <- c()",
@@ -506,6 +646,39 @@
     "prova": {}
   },
   {
+    "nivel": 12,
+    "pergunta": "Uma potência é a base vezes a potência anterior. Complete a recursão.",
+    "codigo": [
+      "potencia <- function(base, n) {",
+      "  if (n == 0) return(1)",
+      "  base * potencia(base, ____)",
+      "}",
+      "potencia(2, 10)",
+      "# [1] 1024"
+    ],
+    "respostas": ["n - 1", "n = n - 1"],
+    "dica": "A cada chamada falta um passo a menos para chegar em n == 0.",
+    "explicacao": "Cada chamada diminui n em 1 até o caso base, n == 0, que devolve 1. No caminho de volta, o 2 é multiplicado dez vezes.",
+    "prova": { "saida": "[1] 1024" }
+  },
+  {
+    "nivel": 12,
+    "pergunta": "O número cai pela metade a cada volta. O que aparece na tela?",
+    "codigo": [
+      "n <- 100",
+      "voltas <- 0",
+      "while (n > 1) {",
+      "  n <- n %/% 2",
+      "  voltas <- voltas + 1",
+      "}",
+      "voltas"
+    ],
+    "respostas": ["6"],
+    "dica": "%/% divide e joga fora o que sobra: 100, 50, 25, 12...",
+    "explicacao": "100, 50, 25, 12, 6, 3 e 1: são 6 voltas. Com a condição n >= 0, o n pararia no 0, e o laço não acabaria nunca.",
+    "prova": {}
+  },
+  {
     "nivel": 13,
     "pergunta": "Só valem três tamanhos, nesta ordem. Que função cria a categoria?",
     "codigo": [
@@ -514,23 +687,10 @@
       "as.integer(t)",
       "# [1] 2 1 2"
     ],
-    "respostas": ["factor"],
+    "respostas": ["factor", "ordered"],
     "dica": "É 'fator' em inglês.",
     "explicacao": "Um factor só aceita os níveis da lista, e a ordem deles vale nos gráficos e nas tabelas. Por dentro, cada nível é um número.",
     "prova": { "saida": "[1] 2 1 2" }
-  },
-  {
-    "nivel": 13,
-    "pergunta": "A função sort mudou o x? O que aparece na tela?",
-    "codigo": [
-      "x <- c(3, 1, 2)",
-      "y <- sort(x)",
-      "x[1]"
-    ],
-    "respostas": ["3"],
-    "dica": "O resultado em ordem foi para o y.",
-    "explicacao": "No R, uma função não muda o que recebe: ela devolve outro valor. O x continua sendo 3, 1, 2.",
-    "prova": {}
   },
   {
     "nivel": 13,
@@ -547,16 +707,31 @@
     "prova": { "saida": "[1] 18" }
   },
   {
-    "nivel": 14,
-    "pergunta": "Um vetor só guarda um tipo. O que aparece na tela?",
+    "nivel": 13,
+    "pergunta": "Nem o pi está a salvo no R. O que aparece na tela?",
     "codigo": [
-      "x <- c(1, \"cisne\", TRUE)",
-      "class(x)"
+      "pi <- 3",
+      "rm(pi)",
+      "round(pi, 2)"
     ],
-    "respostas": ["character"],
-    "dica": "Número vira texto, mas nem todo texto vira número.",
-    "explicacao": "O R converte todos para o tipo que serve a todos: texto, que se chama character. O 1 vira \"1\", e o TRUE vira \"TRUE\".",
+    "respostas": ["3.14"],
+    "dica": "pi <- 3 criou outro pi, na frente do original. Qual dos dois o rm() apagou?",
+    "explicacao": "O pi de verdade mora no pacote base e nunca mudou: o seu só estava na frente dele. rm() tirou o seu, e o original voltou a aparecer.",
     "prova": {}
+  },
+  {
+    "nivel": 13,
+    "pergunta": "Quem tentar mudar o peso deve receber um erro. Que função tranca o nome?",
+    "codigo": [
+      "peso <- 6000",
+      "____(\"peso\", globalenv())",
+      "tryCatch(peso <- 1, error = function(e) \"preso\")",
+      "# [1] \"preso\""
+    ],
+    "respostas": ["lockBinding"],
+    "dica": "'Trancar' (lock) e 'ligação' (binding) em inglês, com um B maiúsculo.",
+    "explicacao": "O R não tem final nem const, mas lockBinding() prende o nome ao valor. unlockBinding() solta de novo.",
+    "prova": { "saida": "[1] \"preso\"" }
   },
   {
     "nivel": 14,
@@ -591,6 +766,32 @@
     "prova": { "saida": "[1] 2" }
   },
   {
+    "nivel": 14,
+    "pergunta": "O cisne também é uma ave. Que função pergunta se o objeto tem uma classe?",
+    "codigo": [
+      "x <- structure(list(), class = c(\"cisne\", \"ave\"))",
+      "____(x, \"ave\")",
+      "# [1] TRUE"
+    ],
+    "respostas": ["inherits", "is", "isa"],
+    "dica": "É 'herda' em inglês, com s no fim.",
+    "explicacao": "No R, a classe pode ser um vetor: o objeto é cisne e, depois, ave. Se não houver um método para cisne, vale o de ave.",
+    "prova": { "saida": "[1] TRUE" }
+  },
+  {
+    "nivel": 14,
+    "pergunta": "sapply adivinha o tipo do resultado. Que parente dele exige um inteiro para cada item?",
+    "codigo": [
+      "aves <- list(\"pato\", \"cisne\")",
+      "____(aves, nchar, integer(1))",
+      "# [1] 4 5"
+    ],
+    "respostas": ["vapply"],
+    "dica": "É sapply com outra letra no começo: a de 'valor'.",
+    "explicacao": "integer(1) diz como cada resposta tem de ser. Se vier outra coisa, vapply() para com um erro, e sapply() deixaria passar.",
+    "prova": { "saida": "[1] 4 5" }
+  },
+  {
     "nivel": 15,
     "pergunta": "O código para com um erro. Que função o segura e devolve outra coisa?",
     "codigo": [
@@ -604,18 +805,6 @@
     "dica": "'Tente' e 'pegue' em inglês, juntas, com um C maiúsculo.",
     "explicacao": "tryCatch() roda o código e, se der erro, chama a função que está em error. O que ela devolve fica sendo o resultado.",
     "prova": { "saida": "[1] \"404\"" }
-  },
-  {
-    "nivel": 15,
-    "pergunta": "A lista não tem yeti. O que aparece na tela?",
-    "codigo": [
-      "pegadas <- list(urso = 3)",
-      "is.null(pegadas$yeti)"
-    ],
-    "respostas": ["TRUE"],
-    "dica": "O $ não dá erro quando o nome não existe.",
-    "explicacao": "Pedir um nome que não existe numa lista devolve NULL. Cuidado: um erro de digitação passa em silêncio.",
-    "prova": {}
   },
   {
     "nivel": 15,
@@ -634,18 +823,36 @@
     "prova": { "saida": "[1] 2" }
   },
   {
-    "nivel": 16,
-    "pergunta": "Empilhe as duas tabelas. Que função do R base junta as linhas?",
+    "nivel": 15,
+    "pergunta": "A limpeza deve rodar quando a função acabar, com erro ou sem erro. Que função agenda isso?",
     "codigo": [
-      "a <- data.frame(lobo = \"Fen\")",
-      "b <- data.frame(lobo = \"Geri\")",
-      "nrow(____(a, b))",
-      "# [1] 2"
+      "procurar <- function() {",
+      "  ____(cat(\"fim\"))",
+      "  cat(\"busca \")",
+      "}",
+      "procurar()",
+      "# busca fim"
     ],
-    "respostas": ["rbind"],
-    "dica": "O r é de row, 'linha', e bind é 'amarrar' em inglês.",
-    "explicacao": "rbind() junta por linhas, e cbind(), por colunas. No dplyr, é bind_rows(), que aceita até colunas diferentes.",
-    "prova": { "saida": "[1] 2" }
+    "respostas": ["on.exit"],
+    "dica": "'Na saída' em inglês, com um ponto no meio.",
+    "explicacao": "on.exit() guarda o comando e só o roda na saída da função, até quando ela para com um erro. É bom para fechar arquivos.",
+    "prova": { "saida": "busca fim" }
+  },
+  {
+    "nivel": 15,
+    "pergunta": "Quando o sensor falha, vale a medida de reserva. Que função do dplyr escolhe, item por item?",
+    "codigo": [
+      "library(dplyr)",
+      "",
+      "sensor <- c(5, NA, 8)",
+      "reserva <- c(4, 6, 9)",
+      "____(sensor, reserva)",
+      "# [1] 5 6 8"
+    ],
+    "respostas": ["coalesce", "dplyr::coalesce"],
+    "dica": "Tem o mesmo nome no SQL. Começa com coa e quer dizer 'juntar-se'.",
+    "explicacao": "coalesce() pega o primeiro valor que não é NA. É mais curto que ifelse(is.na(sensor), reserva, sensor), que daria no mesmo.",
+    "prova": { "saida": "[1] 5 6 8" }
   },
   {
     "nivel": 16,
@@ -665,70 +872,110 @@
   },
   {
     "nivel": 16,
-    "pergunta": "setdiff é a diferença entre dois conjuntos. O que aparece na tela?",
+    "pergunta": "São várias tabelas, dentro de uma lista. Que função entrega todas de uma vez ao rbind?",
     "codigo": [
-      "norte <- c(1, 2, 3)",
-      "sul <- c(2, 3, 4)",
-      "setdiff(norte, sul)"
+      "partes <- lapply(1:3, \\(i) data.frame(n = i))",
+      "tudo <- ____(rbind, partes)",
+      "nrow(tudo)",
+      "# [1] 3"
     ],
-    "respostas": ["1"],
-    "dica": "O que está no primeiro e não está no segundo?",
-    "explicacao": "Só o 1 é do norte e não é do sul. A ordem importa: setdiff(sul, norte) daria 4.",
-    "prova": {}
+    "respostas": ["do.call", "Reduce"],
+    "dica": "'Faça' e 'chame' em inglês, com um ponto no meio.",
+    "explicacao": "do.call(f, lista) é o mesmo que f(item1, item2, item3). O rbind junta tudo de uma vez, sem copiar a tabela a cada volta de um laço.",
+    "prova": { "saida": "[1] 3" }
   },
   {
-    "nivel": 17,
-    "pergunta": "Mande o vetor para dentro da função seguinte. Que operador o R tem para isso, desde a versão 4.1?",
-    "codigo": [
-      "c(4, 9, 16) ____ sum()",
-      "# [1] 29"
-    ],
-    "respostas": ["|>"],
-    "dica": "Uma barra em pé e um sinal de maior: parece uma seta.",
-    "explicacao": "x |> f() é o mesmo que f(x), só que se lê na ordem em que acontece. O %>% do dplyr veio antes e faz quase o mesmo.",
-    "prova": { "saida": "[1] 29" }
-  },
-  {
-    "nivel": 17,
-    "pergunta": "Crie uma coluna nova na tabela. Que função do dplyr falta?",
+    "nivel": 16,
+    "pergunta": "Que lobos do norte também andam no sul? Que junção do dplyr só filtra, sem repetir ninguém?",
     "codigo": [
       "library(dplyr)",
       "",
-      "d <- tibble(carga = 1:3) |>",
-      "  ____(dobro = carga * 2)",
-      "sum(d$dobro)",
-      "# [1] 12"
+      "norte <- tibble(id = c(1, 2, 3))",
+      "sul <- tibble(id = c(2, 2, 3))",
+      "nrow(____(norte, sul, by = \"id\"))",
+      "# [1] 2"
     ],
-    "respostas": ["mutate"],
-    "dica": "É 'transforme' em inglês: lembra 'mutante'.",
-    "explicacao": "mutate() cria ou muda colunas e guarda todas as linhas. summarise() resumiria tudo numa linha só.",
-    "prova": { "saida": "[1] 12" }
+    "respostas": ["semi_join", "dplyr::semi_join"],
+    "dica": "'Metade' em inglês, como em semifinal, e join, com _ no meio.",
+    "explicacao": "semi_join() fica com as linhas da primeira que têm par na segunda. inner_join() daria 3 linhas, porque o 2 aparece duas vezes no sul.",
+    "prova": { "saida": "[1] 2" }
+  },
+  {
+    "nivel": 16,
+    "pergunta": "Empilhe as tabelas sem esquecer de onde veio cada linha. Que argumento cria essa coluna?",
+    "codigo": [
+      "library(dplyr)",
+      "",
+      "a <- tibble(lobo = \"fen\")",
+      "b <- tibble(lobo = c(\"geri\", \"hati\"))",
+      "t <- bind_rows(norte = a, sul = b, ____ = \"lado\")",
+      "t$lado",
+      "# [1] \"norte\" \"sul\"   \"sul\""
+    ],
+    "respostas": [".id"],
+    "dica": "Um ponto e a abreviação de 'identidade'.",
+    "explicacao": "O nome dado a cada tabela, norte ou sul, vira o valor da coluna nova. Sem isso, não dá mais para saber quem veio de onde.",
+    "prova": { "saida": "[1] \"norte\" \"sul\"   \"sul\"" }
   },
   {
     "nivel": 17,
-    "pergunta": "Leia da esquerda para a direita. O que aparece na tela?",
+    "pergunta": "Que números aparecem na tela?",
     "codigo": [
-      "1:4 |> rev() |> head(2)"
+      "Reduce(`+`, 1:4, accumulate = TRUE)"
     ],
-    "respostas": ["4 3"],
-    "dica": "rev() vira o vetor ao contrário.",
-    "explicacao": "1:4 vira 4, 3, 2, 1, e head(2) fica com os dois primeiros. Sem o pipe, seria head(rev(1:4), 2), lido de dentro para fora.",
+    "respostas": ["1 3 6 10"],
+    "dica": "Ele soma um número de cada vez e guarda todos os resultados do caminho.",
+    "explicacao": "Reduce() junta os itens dois a dois: 1, 1 + 2 = 3, 3 + 3 = 6 e 6 + 4 = 10. accumulate = TRUE guarda cada etapa.",
     "prova": {}
   },
   {
-    "nivel": 18,
-    "pergunta": "Ajuste uma reta de y em função de x. Que função do R falta?",
+    "nivel": 17,
+    "pergunta": "A mesma conta vale para várias colunas. Que função do dplyr aplica a média em cada uma?",
     "codigo": [
-      "x <- c(0, 1, 2)",
-      "y <- c(1, 3, 5)",
-      "reta <- ____(y ~ x)",
-      "round(coef(reta)[[\"x\"]])",
-      "# [1] 2"
+      "library(dplyr)",
+      "",
+      "d <- tibble(v1 = c(2, 4), v2 = c(6, 8))",
+      "m <- summarise(d, ____(c(v1, v2), mean))",
+      "m$v2",
+      "# [1] 7"
     ],
-    "respostas": ["lm", "glm"],
-    "dica": "São as iniciais de 'modelo linear' em inglês: linear model.",
-    "explicacao": "y ~ x se lê 'y em função de x'. lm() acha a reta y = 2x + 1, e summary(reta) mostra o quanto confiar nela.",
-    "prova": { "saida": "[1] 2" }
+    "respostas": ["across", "dplyr::across"],
+    "dica": "É 'através de' em inglês: ela atravessa as colunas.",
+    "explicacao": "across(colunas, função) repete a conta em cada coluna escolhida. Sem ela, seria preciso escrever a média de cada uma.",
+    "prova": { "saida": "[1] 7" }
+  },
+  {
+    "nivel": 17,
+    "pergunta": "Fique com o vagão mais pesado de cada linha do trem. Que função do dplyr falta?",
+    "codigo": [
+      "library(dplyr)",
+      "",
+      "d <- tibble(l = c(\"a\", \"a\", \"b\"), t = c(5, 9, 4))",
+      "d |>",
+      "  group_by(l) |>",
+      "  ____(t, n = 1) |>",
+      "  pull(t)",
+      "# [1] 9 4"
+    ],
+    "respostas": ["slice_max", "dplyr::slice_max", "top_n"],
+    "dica": "'Fatia' (slice) e 'máximo' em inglês, com _ no meio.",
+    "explicacao": "Depois do group_by(), slice_max() trabalha dentro de cada grupo e devolve a linha inteira. No SQL, seria preciso numerar as linhas.",
+    "prova": { "saida": "[1] 9 4" }
+  },
+  {
+    "nivel": 17,
+    "pergunta": "Passe cada vagão pela soma e receba um vetor de números. Que função do purrr falta?",
+    "codigo": [
+      "library(purrr)",
+      "",
+      "vagoes <- list(c(1, 2), c(3, 4, 5))",
+      "vagoes |> ____(sum)",
+      "# [1]  3 12"
+    ],
+    "respostas": ["map_dbl", "purrr::map_dbl", "map_int", "purrr::map_int", "map_vec", "purrr::map_vec", "sapply"],
+    "dica": "É map_ com a abreviação de double no fim.",
+    "explicacao": "map() devolveria uma lista. map_dbl() devolve um vetor de números e para com um erro se alguma resposta não for um número.",
+    "prova": { "saida": "[1]  3 12" }
   },
   {
     "nivel": 18,
@@ -756,15 +1003,31 @@
     "prova": {}
   },
   {
-    "nivel": 19,
-    "pergunta": "Esconda os números antes de mostrar. O que aparece na tela?",
+    "nivel": 18,
+    "pergunta": "Uma curva de grau 2 passa por três pontos quaisquer. O que aparece na tela?",
     "codigo": [
-      "gsub(\"[0-9]\", \"*\", \"ana 42\")"
+      "x <- c(1, 2, 3)",
+      "y <- c(4, 9, 1)",
+      "modelo <- lm(y ~ poly(x, 2))",
+      "round(sum(resid(modelo)^2), 2)"
     ],
-    "respostas": ["ana **"],
-    "dica": "Cada algarismo vira um asterisco.",
-    "explicacao": "gsub() troca todas as vezes que o padrão aparece. sub() trocaria só a primeira, e o 2 ficaria à vista.",
+    "respostas": ["0"],
+    "dica": "resid() é o erro em cada ponto. Se a curva passa pelos três, quanto ela erra?",
+    "explicacao": "O erro no treino é zero porque o modelo decorou os pontos, e não porque aprendeu. É o overfitting: num ponto novo, ele erra feio.",
     "prova": {}
+  },
+  {
+    "nivel": 18,
+    "pergunta": "Qual é o valor que deixa 90% das notas abaixo dele? Que função do R responde?",
+    "codigo": [
+      "notas <- 0:100",
+      "____(notas, 0.9)[[1]]",
+      "# [1] 90"
+    ],
+    "respostas": ["quantile"],
+    "dica": "É 'quantil' em inglês, com um e no fim.",
+    "explicacao": "Com 0.5 ela dá a mediana, e com 0.25 e 0.75, os quartis. É um jeito de achar valores fora da curva sem ser puxado por eles.",
+    "prova": { "saida": "[1] 90" }
   },
   {
     "nivel": 19,
@@ -793,40 +1056,84 @@
     "prova": { "saida": "[1] 6" }
   },
   {
-    "nivel": 20,
-    "pergunta": "Junte a lista inteira, de dois em dois, com a função dada. Que função do R faz isso?",
+    "nivel": 19,
+    "pergunta": "Troque a por 4, e por 3 e o por 0. Que função troca letra por letra, na ordem?",
     "codigo": [
-      "____(\"+\", list(1, 2, 3, 4))",
-      "# [1] 10"
+      "____(\"aeo\", \"430\", \"medusa\")",
+      "# [1] \"m3dus4\""
     ],
-    "respostas": ["Reduce"],
-    "dica": "É 'reduzir' em inglês, com a primeira letra maiúscula.",
-    "explicacao": "Reduce faz ((1 + 2) + 3) + 4. Com accumulate = TRUE, mostraria também os passos: 1, 3, 6, 10.",
-    "prova": { "saida": "[1] 10" }
+    "respostas": ["chartr"],
+    "dica": "'Caractere' (char) e 'traduzir' (tr) em inglês, abreviadas e juntas.",
+    "explicacao": "Cada letra da primeira lista vira a que está no mesmo lugar da segunda. Disfarçar não é proteger: qualquer um faz o caminho de volta.",
+    "prova": { "saida": "[1] \"m3dus4\"" }
+  },
+  {
+    "nivel": 19,
+    "pergunta": "O que a pessoa digitou virou código. O que aparece na tela?",
+    "codigo": [
+      "digitado <- \"2 + 3\"",
+      "eval(parse(text = digitado))"
+    ],
+    "respostas": ["5"],
+    "dica": "parse() lê o texto como código, e eval() manda rodar.",
+    "explicacao": "É uma injeção: quem digita decide o que roda, e podia ser um comando que apaga arquivos. Nunca faça isso com o que vem de fora.",
+    "prova": {}
   },
   {
     "nivel": 20,
-    "pergunta": "Acima de 90 graus, é pane. Que função escolhe entre dois valores, item por item?",
+    "pergunta": "Em R, cada argumento é uma promessa, cumprida só quando alguém precisa. O que aparece na tela?",
     "codigo": [
-      "t <- c(70, 95)",
-      "____(t > 90, \"pane\", \"ok\")",
-      "# [1] \"ok\"   \"pane\""
+      "f <- function(x, y) {",
+      "  x * 2",
+      "}",
+      "f(4, stop(\"pane\"))"
     ],
-    "respostas": ["ifelse"],
-    "dica": "'Se' e 'senão' em inglês, juntas.",
-    "explicacao": "ifelse() responde para o vetor inteiro. O if comum só aceita uma condição e dá erro com duas.",
-    "prova": { "saida": "[1] \"ok\"   \"pane\"" }
+    "respostas": ["8"],
+    "dica": "Procure onde o y é usado dentro da função.",
+    "explicacao": "O corpo da função nunca usa y, e por isso o stop() nunca roda. Sai 4 * 2 = 8. Isso se chama avaliação preguiçosa.",
+    "prova": {}
   },
   {
     "nivel": 20,
-    "pergunta": "No R, um índice negativo tira o item. O que aparece na tela?",
+    "pergunta": "A função devolve outra função. O que aparece na tela?",
     "codigo": [
-      "quadrados <- sapply(1:3, function(i) i^2)",
-      "sum(quadrados[-1])"
+      "soma <- function(a) {",
+      "  function(b) a + b",
+      "}",
+      "soma(10)(5)"
     ],
-    "respostas": ["13"],
-    "dica": "Os quadrados são 1, 4 e 9. Qual sai?",
-    "explicacao": "[-1] tira o primeiro, e sobram 4 + 9 = 13. No Python, [-1] pegaria o último: cuidado ao trocar de linguagem.",
+    "respostas": ["15"],
+    "dica": "soma(10) devolve uma função que ainda se lembra do a.",
+    "explicacao": "A função de dentro leva junto o ambiente em que nasceu, com a = 10. Isso se chama closure, e serve para fabricar funções.",
+    "prova": {}
+  },
+  {
+    "nivel": 20,
+    "pergunta": "O R enche a matriz coluna por coluna. O que aparece na tela?",
+    "codigo": [
+      "m <- matrix(1:4, nrow = 2)",
+      "c(m %*% c(1, 1))"
+    ],
+    "respostas": ["4 6"],
+    "dica": "As linhas da matriz são 1 3 e 2 4.",
+    "explicacao": "%*% é o produto de matrizes: cada linha vezes o vetor, somando tudo. Com byrow = TRUE, as linhas seriam 1 2 e 3 4, e daria 3 7.",
+    "prova": {}
+  },
+  {
+    "nivel": 20,
+    "pergunta": "Cada chamada soma 1 no contador. Quantas fib(5) faz? Diga o que aparece na tela.",
+    "codigo": [
+      "chamadas <- 0",
+      "fib <- function(n) {",
+      "  chamadas <<- chamadas + 1",
+      "  if (n < 2) n else fib(n - 1) + fib(n - 2)",
+      "}",
+      "x <- fib(5)",
+      "chamadas"
+    ],
+    "respostas": ["15"],
+    "dica": "fib(5) chama fib(4) e fib(3), e cada uma chama mais duas. Desenhe a árvore.",
+    "explicacao": "fib(2) é refeita três vezes, e fib(1), cinco. Com fib(30) seriam mais de 2 milhões de chamadas: por isso vale guardar as respostas.",
     "prova": {}
   },
   {

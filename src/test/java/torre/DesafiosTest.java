@@ -20,13 +20,17 @@ class DesafiosTest {
         return new Desafio(linguagem, 1, "?", List.of(codigo), List.of(resposta), "", "");
     }
 
+    /** A pior luta que ainda se vence com uma arma só: todos os acertos que ela pode dar e um erro a menos que as vidas. */
     @Test
-    void cadaChefeTemProblemasParaTodasAsVidasSemRepetir() {
+    void cadaChefeTemProblemasParaAPiorLutaSemRepetir() {
+        Desafios desafios = new Desafios(new Random(3));
         for (Linguagem l : Linguagem.values()) {
-            for (int nivel = 1; nivel <= Desafios.NIVEIS; nivel++) {
+            for (Chefe c : Chefe.values()) {
+                int porRodada = Linguagem.values().length * c.porArma, rodadas = (c.golpes + porRodada - 1) / porRodada;
+                int pior = Math.min(c.golpes, rodadas * c.porArma) + Duelo.VIDAS - 1;
                 Set<Desafio> vistos = new HashSet<>();
-                for (int i = 0; i < Duelo.VIDAS; i++) vistos.add(DESAFIOS.sortear(l, nivel));
-                assertEquals(Duelo.VIDAS, vistos.size(), l + ", nível " + nivel);
+                for (int i = 0; i < pior; i++) vistos.add(desafios.sortear(l, c.ordinal() + 1, vistos));
+                assertEquals(pior, vistos.size(), l + ", " + c);
             }
         }
     }

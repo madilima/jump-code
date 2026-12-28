@@ -16,6 +16,16 @@ record Desafio(Linguagem linguagem, int nivel, String pergunta, List<String> cod
     /** QUASE: só errou as maiúsculas, que em Java, Python e R fazem diferença. */
     enum Nota { CERTO, QUASE, ERRADO }
 
+    /** O que o problema exige. Cada mundo tem quatro chefes, e por isso quatro níveis. O farol, no fim, segue o mundo 5. */
+    String faixa() {
+        return switch ((nivel - 1) / 4) {
+            case 0 -> "básico";
+            case 1, 2 -> "intermediário";
+            case 3 -> "avançado";
+            default -> "mestre";
+        };
+    }
+
     boolean temLacuna() {
         return codigo.stream().anyMatch(l -> l.contains(LACUNA));
     }

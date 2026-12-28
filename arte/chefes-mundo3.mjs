@@ -138,7 +138,7 @@ function leao(i, golpe) {
   const laco = (u) => { const g = u * TAU, d = 1 + Math.sin(g) ** 2; return [-46 + (19 * Math.cos(g)) / d, -42 + (17 * Math.sin(g) * Math.cos(g)) / d + r]; };
   q.tubo([[-14, -10, -24], [-26, -16, -24], [-31, -34, -24], [...laco(0.02), -24]], [4, 3.4, 3, 3], "rabo", COURO, 1);
   q.tubo(Array.from({ length: 25 }, (_, k) => [...laco(k / 24), -22 + (k > 6 && k < 14 ? 3 : 0)]), 3, "laco", COURO);
-  if (golpe < 2) q.bola([...laco(i / QUADROS + 0.1), -12], 3.6, "faisca", JUBA, { aceso: true });
+  if (golpe < 3) q.bola([...laco(i / QUADROS + 0.1), -12], 3.6, "faisca", JUBA, { aceso: true });
   // corpo sentado
   q.osso([22, -30, -4], [28, -5, -4], 6.4, 5, "frenteL", COURO, 1); q.ovo([30, -4, -2], [8, 4.4, 6], "pataL", CREME, 1);
   q.osso([-10, -19, 0], [9, -36, 2], 17, 15, "corpo", COURO, { pelo: [0.16, 5, 0.5] });
@@ -146,7 +146,7 @@ function leao(i, golpe) {
   q.osso([13, -30, 12], [17, -6, 14], 7, 5.4, "frenteP", COURO); q.ovo([19, -4, 16], [8.6, 4.6, 6], "pataP", CREME);
   for (const [x, z] of [[8, 24], [22, 24]]) for (const d of [-3, 0, 3]) q.risco([[x + d, -4], [x + d, -2]], CREME[4], ["pataT", "pataP"]);
   // a juba: línguas de fogo em volta da cabeça
-  const alto = [26, 17, 8][golpe], calor = golpe === 2 ? cores("#ffd850", "#ff9a34", "#e4502c", "#902838", "#5c1c30") : JUBA;
+  const alto = [26, 20, 14, 7][golpe], calor = golpe === 3 ? cores("#ffd850", "#ff9a34", "#e4502c", "#902838", "#5c1c30") : JUBA;
   for (const [n, k, z, comp, raio] of [[14, 1, 4, 1, 7.6], [14, 0, 8, 0.72, 6.4]]) for (let j = 0; j < n; j++) {
     const g = giro + ((j + k * 0.5) / n) * TAU, d = 13 + alto * comp * (1 + 0.14 * Math.sin(j * 2.4 + (i / QUADROS) * TAU)), torce = 0.34;
     q.tubo([[cx + Math.cos(g) * 9, cy + Math.sin(g) * 9, z], [cx + Math.cos(g + torce * 0.4) * lerp(12, d, 0.6), cy + Math.sin(g + torce * 0.4) * lerp(12, d, 0.6), z], [cx + Math.cos(g + torce) * (d + 4), cy + Math.sin(g + torce) * (d + 4), z]], [raio, raio * 0.8, 0.6], "juba" + k + (j % 2), calor, { aceso: true, escurece: k });
@@ -159,13 +159,13 @@ function leao(i, golpe) {
   q.placa([[cx + 3, cy + 1], [cx + 14, cy + 1], [cx + 11, cy + 6], [cx + 6, cy + 6]], 48, "nariz", cores("#a85c4c", "#7c3c3c", "#542830", "#3a1c24", "#3a1c24"), (x, y) => (y < cy + 3 ? 0 : 1));
   q.risco([[cx + 8, cy + 6], [cx + 8, cy + 11]], TINTA, "bochecha");
   for (const x of [cx + 1, cx + 14]) q.placa([[x - 2, cy + 13], [x + 2, cy + 13], [x, cy + 19]], 46, "presa" + x, OSSO, 0);
-  const azul = cores("#1c5c9c", "#48c4f4", "#d8fcff"), abre = i === 3 ? 0 : golpe === 2 ? 0.6 : 1;
+  const azul = cores("#1c5c9c", "#48c4f4", "#d8fcff"), abre = i === 3 ? 0 : golpe === 3 ? 0.6 : 1;
   q.olho([cx - 5, cy - 3, 48], [4.8, 4.4], { cores: azul, brabo: 0.42, abre }); q.olho([cx + 13, cy - 3, 48], [4, 4.2], { cores: azul, brabo: -0.42, abre });
   q.osso([cx - 11, cy - 10, 40], [cx, cy - 6, 42], 2.4, 2, "sobrancelha", JUBA, 2); q.osso([cx + 9, cy - 6, 42], [cx + 18, cy - 10, 40], 2, 2.2, "sobrancelha", JUBA, 2);
   const t = q.pronto({ sombra: 4 });
   // brasas que a juba solta
-  for (let k = 0; k < 10 - golpe * 2; k++) { const f = (i / QUADROS + k * 0.29) % 1, g = k * 2.1, d = 30 - golpe * 8 + f * 20, x = Math.round(74 + cx + Math.cos(g) * d), y = Math.round(104 + cy + Math.sin(g) * d - f * 8); if (!(t.ler(x, y) >>> 24)) t.px(x, y, rgba(JUBA[f < 0.5 ? 1 : 2], 1 - f * 0.6)); }
+  for (let k = 0; k < 10 - golpe * 2; k++) { const f = (i / QUADROS + k * 0.29) % 1, g = k * 2.1, d = 30 - golpe * 6 + f * 20, x = Math.round(74 + cx + Math.cos(g) * d), y = Math.round(104 + cy + Math.sin(g) * d - f * 8); if (!(t.ler(x, y) >>> 24)) t.px(x, y, rgba(JUBA[f < 0.5 ? 1 : 2], 1 - f * 0.6)); }
   return t;
 }
 
-salvarChefes({ sombra: [1, sombra], schrodinger: [1, gato], ouroboros: [1, ouroboros], leao: [3, leao] }, process.argv[2]);
+salvarChefes({ sombra: [1, sombra], schrodinger: [1, gato], ouroboros: [1, ouroboros], leao: [4, leao] }, process.argv[2]);

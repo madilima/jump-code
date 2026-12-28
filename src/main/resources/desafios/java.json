@@ -1,19 +1,17 @@
 [
   {
     "nivel": 1,
-    "pergunta": "O laço precisa passar por todas as alturas. O que falta?",
+    "pergunta": "O nome do cavaleiro é um texto. Que tipo falta?",
     "codigo": [
-      "int[] alturas = {3, 5, 7};",
-      "int total = 0;",
-      "for (int a : ____) {",
-      "    total += a;",
-      "}",
-      "System.out.println(total);  // 15"
+      "____ nome = \"Ana\";",
+      "int vidas = 3;",
+      "System.out.println(nome + \" tem \" + vidas);",
+      "// Ana tem 3"
     ],
-    "respostas": ["alturas"],
-    "dica": "Depois dos dois-pontos vem a coleção que o laço percorre.",
-    "explicacao": "for (int a : alturas) quer dizer 'para cada a em alturas'. O laço entrega um valor do vetor por vez.",
-    "prova": { "saida": "15" }
+    "respostas": ["String", "var", "final String", "final var", "CharSequence", "Object"],
+    "dica": "É 'fio' em inglês: um texto é um fio de letras. Começa com maiúscula.",
+    "explicacao": "String guarda texto, sempre entre aspas duplas. Para números inteiros há int; para os quebrados, double; para true ou false, boolean.",
+    "prova": { "saida": "Ana tem 3" }
   },
   {
     "nivel": 1,
@@ -45,227 +43,194 @@
     "prova": { "saida": "sem espada" }
   },
   {
-    "nivel": 2,
-    "pergunta": "O que aparece na tela?",
+    "nivel": 1,
+    "pergunta": "O cavaleiro cai e perde uma vida. O que aparece na tela?",
     "codigo": [
-      "String a = \"chave\";",
-      "String b = new String(\"chave\");",
-      "System.out.println(a == b);"
+      "int vidas = 3;",
+      "vidas = vidas - 1;",
+      "System.out.println(vidas);"
     ],
-    "respostas": ["false"],
-    "dica": "Entre objetos, == não olha o conteúdo.",
-    "explicacao": "== pergunta se é o mesmo objeto, e new criou outro. Para comparar os textos, use a.equals(b), que daria true.",
+    "respostas": ["2"],
+    "dica": "Primeiro sai a conta do lado direito. Depois o resultado vai para o lado esquerdo.",
+    "explicacao": "vidas - 1 dá 2, e o = guarda esse valor de volta em vidas. Dá para escrever mais curto: vidas -= 1, ou vidas--.",
     "prova": {}
   },
   {
     "nivel": 2,
-    "pergunta": "Duas threads giram o mesmo cadeado. Que palavra deixa entrar só uma por vez?",
+    "pergunta": "Sem a chave, a porta fica trancada. Que palavra falta?",
     "codigo": [
-      "class Cadeado {",
-      "    int voltas = 0;",
-      "",
-      "    ____ void girar() {",
-      "        voltas++;",
+      "boolean temChave = false;",
+      "if (temChave) {",
+      "    System.out.println(\"aberta\");",
+      "} ____ {",
+      "    System.out.println(\"trancada\");  // trancada",
+      "}"
+    ],
+    "respostas": ["else"],
+    "dica": "É 'senão' em inglês.",
+    "explicacao": "O bloco do else roda quando a condição do if é false. Os dois nunca rodam juntos: é sempre um ou o outro.",
+    "prova": { "saida": "trancada" }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "A porta tem duas trancas e só abre com as duas chaves. Que símbolo exige as duas?",
+    "codigo": [
+      "boolean ouro = true, prata = false;",
+      "if (ouro ____ prata) {",
+      "    System.out.println(\"aberta\");",
+      "} else {",
+      "    System.out.println(\"trancada\");  // trancada",
+      "}"
+    ],
+    "respostas": ["&&", "&"],
+    "dica": "É o 'e' dos programas: o símbolo de Romeu & Julieta, escrito duas vezes.",
+    "explicacao": "&& só dá true quando os dois lados são true. Se bastasse uma das chaves, o símbolo seria ||.",
+    "prova": { "saida": "trancada" }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "A porta pede mais de 7 de força. O que aparece na tela?",
+    "codigo": [
+      "int forca = 7;",
+      "if (forca > 7) {",
+      "    System.out.println(\"abre\");",
+      "} else {",
+      "    System.out.println(\"trava\");",
+      "}"
+    ],
+    "respostas": ["trava"],
+    "dica": "7 é maior que 7?",
+    "explicacao": "O > não aceita o próprio 7, e o programa vai para o else. Para o 7 valer também, a condição seria forca >= 7.",
+    "prova": {}
+  },
+  {
+    "nivel": 2,
+    "pergunta": "A porta só abre na terceira volta. Que símbolo pergunta se os dois números são iguais?",
+    "codigo": [
+      "for (int volta = 1; volta <= 5; volta++) {",
+      "    if (volta ____ 3) {",
+      "        System.out.println(\"abriu na \" + volta);",
       "    }",
-      "}"
-    ],
-    "respostas": ["synchronized", "public synchronized", "synchronized public", "protected synchronized", "final synchronized"],
-    "dica": "É a palavra de Java para acesso sincronizado.",
-    "explicacao": "voltas++ são três passos: ler, somar e gravar. Com synchronized, uma thread termina os três antes de a outra começar, e nenhuma volta se perde.",
-    "prova": {
-      "modelo": [
-        "public class Prova {",
-        "    static @@",
-        "    public static void main(String[] args) throws Exception {",
-        "        Cadeado c = new Cadeado();",
-        "        Runnable gira = () -> { for (int i = 0; i < 300000; i++) c.girar(); };",
-        "        Thread a = new Thread(gira), b = new Thread(gira);",
-        "        a.start(); b.start(); a.join(); b.join();",
-        "        System.out.println(c.voltas);",
-        "    }",
-        "}"
-      ],
-      "saida": "600000"
-    }
-  },
-  {
-    "nivel": 2,
-    "pergunta": "Some só os números ímpares de 1 a 5. Que método do stream falta?",
-    "codigo": [
-      "int soma = IntStream.rangeClosed(1, 5)",
-      "    .____(n -> n % 2 == 1)",
-      "    .sum();",
-      "System.out.println(soma);  // 9"
-    ],
-    "respostas": ["filter"],
-    "dica": "Em inglês, é o verbo de quem só deixa passar o que interessa.",
-    "explicacao": "filter mantém só os elementos em que a condição dá true: 1, 3 e 5. Depois, sum() soma o que sobrou.",
-    "prova": { "saida": "9" }
-  },
-  {
-    "nivel": 3,
-    "pergunta": "O fatorial de n é n vezes o fatorial do número anterior. Complete a chamada.",
-    "codigo": [
-      "static int fatorial(int n) {",
-      "    if (n <= 1) return 1;",
-      "    return n * ____;",
       "}",
-      "// fatorial(5) devolve 120"
+      "// abriu na 3"
     ],
-    "respostas": ["fatorial(n - 1)", "fatorial(--n)"],
-    "dica": "A função chama a si mesma com um número menor.",
-    "explicacao": "fatorial(n - 1) resolve o problema menor, e o if é o caso base, que faz a recursão parar. Sem ele, ela nunca terminaria.",
-    "prova": {
-      "modelo": ["public class Prova {", "@@", "    public static void main(String[] a) { System.out.println(fatorial(5)); }", "}"],
-      "saida": "120"
-    }
+    "respostas": ["=="],
+    "dica": "Um só guarda um valor. Para comparar, são dois.",
+    "explicacao": "volta = 3 guardaria o 3, e o Java nem compila isso dentro de um if. Para comparar números, use ==. Para textos, equals().",
+    "prova": { "saida": "abriu na 3" }
   },
   {
     "nivel": 3,
-    "pergunta": "O que aparece na tela?",
+    "pergunta": "O laço precisa passar por todas as alturas. O que falta?",
     "codigo": [
-      "static int f(int n) {",
-      "    if (n < 2) return n;",
-      "    return f(n - 1) + f(n - 2);",
+      "int[] alturas = {3, 5, 7};",
+      "int total = 0;",
+      "for (int a : ____) {",
+      "    total += a;",
       "}",
-      "",
-      "System.out.println(f(7));"
+      "System.out.println(total);  // 15"
     ],
-    "respostas": ["13"],
-    "dica": "Comece de baixo: f(0) é 0, f(1) é 1, f(2) é 1, f(3) é 2...",
-    "explicacao": "É a sequência de Fibonacci, em que cada número é a soma dos dois anteriores: 0, 1, 1, 2, 3, 5, 8, 13.",
-    "prova": {
-      "modelo": [
-        "public class Prova {",
-        "    static int f(int n) { if (n < 2) return n; return f(n - 1) + f(n - 2); }",
-        "    public static void main(String[] a) { System.out.println(f(7)); }",
-        "}"
-      ]
-    }
+    "respostas": ["alturas"],
+    "dica": "Depois dos dois-pontos vem a coleção que o laço percorre.",
+    "explicacao": "for (int a : alturas) quer dizer 'para cada a em alturas'. O laço entrega um valor do vetor por vez.",
+    "prova": { "saida": "15" }
   },
   {
     "nivel": 3,
-    "pergunta": "A busca binária descarta metade do vetor a cada chamada. Onde ela recomeça quando x está à direita do meio?",
+    "pergunta": "O rei soma os degraus, um de cada vez. O que aparece na tela?",
     "codigo": [
-      "static int busca(int[] v, int x, int i, int f) {",
-      "    if (i > f) return -1;",
-      "    int meio = (i + f) / 2;",
-      "    if (v[meio] == x) return meio;",
-      "    if (v[meio] > x)",
-      "        return busca(v, x, i, meio - 1);",
-      "    return busca(v, x, ____, f);",
-      "}"
+      "int soma = 0;",
+      "for (int i = 1; i <= 4; i++) {",
+      "    soma += i;",
+      "}",
+      "System.out.println(soma);"
     ],
-    "respostas": ["meio + 1", "1 + meio", "++meio"],
-    "dica": "Compare com a linha de cima, que vai para a esquerda. O próprio meio já foi testado.",
-    "explicacao": "Se x é maior que v[meio], ele só pode estar depois do meio, e a parte que falta olhar começa em meio + 1.",
-    "prova": {
-      "modelo": [
-        "public class Prova {",
-        "@@",
-        "    public static void main(String[] a) {",
-        "        int[] v = {2, 5, 8, 12, 16, 23, 38};",
-        "        String s = \"\";",
-        "        for (int x : new int[] {2, 5, 8, 12, 16, 23, 38, 40}) s += busca(v, x, 0, 6) + \" \";",
-        "        System.out.println(s.trim());",
-        "    }",
-        "}"
-      ],
-      "saida": "0 1 2 3 4 5 6 -1"
-    }
+    "respostas": ["10"],
+    "dica": "São 1 + 2 + 3 + 4.",
+    "explicacao": "O laço roda com i em 1, 2, 3 e 4, e soma += i é o mesmo que soma = soma + i. Com i < 4, o 4 ficaria de fora, e daria 6.",
+    "prova": {}
+  },
+  {
+    "nivel": 3,
+    "pergunta": "O laço não acaba nunca. Que palavra sai dele quando i chega a 5?",
+    "codigo": [
+      "int i = 0;",
+      "while (true) {",
+      "    if (i == 5) ____;",
+      "    i++;",
+      "}",
+      "System.out.println(i);  // 5"
+    ],
+    "respostas": ["break"],
+    "dica": "É 'quebrar' em inglês.",
+    "explicacao": "break sai do laço na hora, e o programa segue depois dele. while (true) sem nenhum break é o laço infinito de verdade.",
+    "prova": { "saida": "5" }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "Pule os múltiplos de 3 e some os outros. Que palavra passa direto para a próxima volta?",
+    "codigo": [
+      "int soma = 0;",
+      "for (int i = 1; i <= 6; i++) {",
+      "    if (i % 3 == 0) ____;",
+      "    soma += i;",
+      "}",
+      "System.out.println(soma);  // 12"
+    ],
+    "respostas": ["continue"],
+    "dica": "Quase igual em português: é o que se diz para alguém não parar.",
+    "explicacao": "continue abandona só esta volta e vai para a próxima. A soma fica 1 + 2 + 4 + 5 = 12, sem o 3 e o 6.",
+    "prova": { "saida": "12" }
   },
   {
     "nivel": 4,
-    "pergunta": "Este código tem vinte anos e nunca funcionou. O que aparece na tela?",
+    "pergunta": "O nome veio com espaços sobrando nas pontas. Que método de String tira esses espaços?",
     "codigo": [
-      "String nome = \"hidra\";",
-      "nome.toUpperCase();",
-      "System.out.println(nome);"
+      "String nome = \"  Ana  \";",
+      "System.out.println(\"[\" + nome.____() + \"]\");",
+      "// [Ana]"
     ],
-    "respostas": ["hidra"],
-    "dica": "Uma String nunca muda. toUpperCase() devolve outra.",
-    "explicacao": "String é imutável: toUpperCase() cria um texto novo, que aqui ninguém guardou. O certo seria nome = nome.toUpperCase().",
+    "respostas": ["trim", "strip"],
+    "dica": "É 'aparar' em inglês.",
+    "explicacao": "trim() devolve o texto sem os espaços das pontas, e os do meio ficam. strip() faz o mesmo e conhece mais tipos de espaço.",
+    "prova": { "saida": "[Ana]" }
+  },
+  {
+    "nivel": 4,
+    "pergunta": "A idade veio como texto. Que método de Integer faz dela um número?",
+    "codigo": [
+      "String idade = \"20\";",
+      "int anos = Integer.____(idade) + 1;",
+      "System.out.println(anos);  // 21"
+    ],
+    "respostas": ["parseInt", "valueOf", "decode"],
+    "dica": "Duas palavras em inglês, juntas: 'analisar' (parse) e o nome curto do tipo.",
+    "explicacao": "parseInt() lê o texto e devolve o número. Sem ele, idade + 1 juntaria os textos e daria 201. Se não for um número, lança uma exceção.",
+    "prova": { "saida": "21" }
+  },
+  {
+    "nivel": 4,
+    "pergunta": "Um bug antigo: um dos dois é texto. O que aparece na tela?",
+    "codigo": [
+      "String dentes = \"5\";",
+      "System.out.println(dentes + 5);"
+    ],
+    "respostas": ["55"],
+    "dica": "Entre um texto e um número, o + não faz conta.",
+    "explicacao": "Quando um dos lados é texto, o + junta os dois. Para somar, transforme antes: Integer.parseInt(dentes) + 5 dá 10.",
     "prova": {}
   },
   {
     "nivel": 4,
-    "pergunta": "Remover itens dentro de um for-each lança uma exceção. Que método de List faz isso em uma linha?",
+    "pergunta": "Cada cabeça escreveu de um jeito. Que método deixa tudo em minúsculas?",
     "codigo": [
-      "List<String> bugs = new ArrayList<>(",
-      "    List.of(\"novo\", \"velho\", \"novo\"));",
-      "bugs.____(b -> b.equals(\"velho\"));",
-      "System.out.println(bugs);  // [novo, novo]"
+      "String lido = \"HiDrA\";",
+      "System.out.println(lido.____());  // hidra"
     ],
-    "respostas": ["removeIf"],
-    "dica": "Em inglês, 'remova se', tudo junto.",
-    "explicacao": "removeIf tira da lista todo item em que a condição dá true. Mexer na lista dentro do for-each daria ConcurrentModificationException.",
-    "prova": { "saida": "[novo, novo]" }
-  },
-  {
-    "nivel": 4,
-    "pergunta": "O que foi aberto precisa ser fechado, mesmo quando dá erro. Que palavra começa este bloco?",
-    "codigo": [
-      "____ (Scanner s = new Scanner(\"9 vidas\")) {",
-      "    System.out.println(s.nextInt());",
-      "}  // 9"
-    ],
-    "respostas": ["try"],
-    "dica": "É a palavra que costuma vir antes de um catch.",
-    "explicacao": "Com parênteses, é o try-with-resources: o que se abre ali é fechado no fim do bloco, com erro ou sem erro.",
-    "prova": { "saida": "9" }
-  },
-  {
-    "nivel": 5,
-    "pergunta": "O fio já prometeu um número. Que método espera por ele e devolve o valor?",
-    "codigo": [
-      "CompletableFuture<Integer> fio =",
-      "    CompletableFuture.supplyAsync(() -> 6 * 6);",
-      "System.out.println(fio.____());  // 36"
-    ],
-    "respostas": ["join", "get"],
-    "dica": "Em inglês, é 'juntar-se'. Uma Thread tem um método com o mesmo nome.",
-    "explicacao": "supplyAsync faz a conta em outra thread. join() espera ela acabar e devolve o resultado. get() também, mas obriga a tratar exceções.",
-    "prova": {
-      "modelo": [
-        "import java.util.*;",
-        "import java.util.concurrent.*;",
-        "import java.util.concurrent.atomic.*;",
-        "import java.util.concurrent.locks.*;",
-        "public class Prova {",
-        "    public static void main(String[] args) throws Exception {",
-        "@@",
-        "    }",
-        "}"
-      ],
-      "saida": "36"
-    }
-  },
-  {
-    "nivel": 5,
-    "pergunta": "Quando o número chegar, faça outro valor com ele. Que método encadeia o próximo passo?",
-    "codigo": [
-      "CompletableFuture<String> teia =",
-      "    CompletableFuture.supplyAsync(() -> 4)",
-      "        .____(n -> n * 2 + \" patas\");",
-      "System.out.println(teia.join());  // 8 patas"
-    ],
-    "respostas": ["thenApply", "thenApplyAsync"],
-    "dica": "'Então aplique', em inglês. É como o map de um stream.",
-    "explicacao": "thenApply recebe o valor quando ele fica pronto e devolve outro. thenAccept só consome o valor, sem devolver nada.",
-    "prova": {
-      "modelo": [
-        "import java.util.*;",
-        "import java.util.concurrent.*;",
-        "import java.util.concurrent.atomic.*;",
-        "import java.util.concurrent.locks.*;",
-        "public class Prova {",
-        "    public static void main(String[] args) throws Exception {",
-        "@@",
-        "    }",
-        "}"
-      ],
-      "saida": "8 patas"
-    }
+    "respostas": ["toLowerCase"],
+    "dica": "Três palavras em inglês, juntas: 'para' (to), 'baixa' (lower) e 'caixa' (case).",
+    "explicacao": "toLowerCase() devolve o texto em minúsculas, e toUpperCase(), em maiúsculas. Deixar tudo igual antes de comparar evita muito bug.",
+    "prova": { "saida": "hidra" }
   },
   {
     "nivel": 5,
@@ -293,6 +258,67 @@
         "}"
       ]
     }
+  },
+  {
+    "nivel": 5,
+    "pergunta": "A encomenda chega em 10 dias. Que método de LocalDate soma os dias?",
+    "codigo": [
+      "LocalDate pedido = LocalDate.of(2026, 1, 25);",
+      "System.out.println(pedido.____(10));",
+      "// 2026-02-04"
+    ],
+    "respostas": ["plusDays"],
+    "dica": "Duas palavras em inglês, juntas: 'mais' e 'dias'.",
+    "explicacao": "plusDays() devolve outra data e já vira o mês quando precisa. A original não muda: para usar a nova, guarde numa variável.",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "import java.time.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) throws Exception {",
+        "@@",
+        "    }",
+        "}"
+      ],
+      "saida": "2026-02-04"
+    }
+  },
+  {
+    "nivel": 5,
+    "pergunta": "Espere meio segundo entre um fio e o outro. Que método de Thread faz a pausa?",
+    "codigo": [
+      "System.out.print(\"fio... \");",
+      "Thread.____(500);",
+      "System.out.println(\"teia\");  // fio... teia"
+    ],
+    "respostas": ["sleep"],
+    "dica": "É 'dormir' em inglês.",
+    "explicacao": "sleep() recebe o tempo em milissegundos: 500 é meio segundo. Só a thread que chamou dorme, e as outras continuam.",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) throws Exception {",
+        "@@",
+        "    }",
+        "}"
+      ],
+      "saida": "fio... teia"
+    }
+  },
+  {
+    "nivel": 5,
+    "pergunta": "Numa fila, cada um espera a sua vez. O que aparece na tela?",
+    "codigo": [
+      "Queue<String> espera = new LinkedList<>();",
+      "espera.add(\"ana\");",
+      "espera.add(\"rui\");",
+      "System.out.println(espera.poll());"
+    ],
+    "respostas": ["ana"],
+    "dica": "add() põe no fim da fila, e poll() tira do começo.",
+    "explicacao": "Numa fila, sai primeiro quem chegou primeiro. Numa pilha seria o contrário: sairia o último a chegar, que é rui.",
+    "prova": {}
   },
   {
     "nivel": 6,
@@ -336,28 +362,47 @@
     "prova": {}
   },
   {
-    "nivel": 7,
-    "pergunta": "Com n++, dois braços ao mesmo tempo perdem uma soma. Que método soma 1 de uma vez e devolve o novo valor?",
+    "nivel": 6,
+    "pergunta": "As caudas vieram num texto só. Que método corta o texto onde há vírgula?",
     "codigo": [
-      "AtomicInteger n = new AtomicInteger(7);",
-      "System.out.println(n.____());  // 8"
+      "String rastro = \"ruiva,preta,branca\";",
+      "String[] caudas = rastro.____(\",\");",
+      "System.out.println(caudas.length);  // 3"
     ],
-    "respostas": ["incrementAndGet"],
-    "dica": "Três palavras em inglês, juntas: 'aumente e pegue'.",
-    "explicacao": "incrementAndGet() lê, soma e grava sem ninguém entrar no meio. getAndIncrement() também soma, mas devolve o valor antigo.",
+    "respostas": ["split"],
+    "dica": "É 'rachar' em inglês.",
+    "explicacao": "split() devolve um vetor com os pedaços. O separador é uma regex: com [,;] ele cortaria na vírgula e no ponto e vírgula.",
+    "prova": { "saida": "3" }
+  },
+  {
+    "nivel": 7,
+    "pergunta": "Duas threads giram o mesmo cadeado. Que palavra deixa entrar só uma por vez?",
+    "codigo": [
+      "class Cadeado {",
+      "    int voltas = 0;",
+      "",
+      "    ____ void girar() {",
+      "        voltas++;",
+      "    }",
+      "}"
+    ],
+    "respostas": ["synchronized", "public synchronized", "synchronized public", "protected synchronized", "final synchronized"],
+    "dica": "É a palavra de Java para acesso sincronizado.",
+    "explicacao": "voltas++ são três passos: ler, somar e gravar. Com synchronized, uma thread termina os três antes de a outra começar, e nenhuma volta se perde.",
     "prova": {
       "modelo": [
-        "import java.util.*;",
-        "import java.util.concurrent.*;",
-        "import java.util.concurrent.atomic.*;",
-        "import java.util.concurrent.locks.*;",
         "public class Prova {",
+        "    static @@",
         "    public static void main(String[] args) throws Exception {",
-        "@@",
+        "        Cadeado c = new Cadeado();",
+        "        Runnable gira = () -> { for (int i = 0; i < 300000; i++) c.girar(); };",
+        "        Thread a = new Thread(gira), b = new Thread(gira);",
+        "        a.start(); b.start(); a.join(); b.join();",
+        "        System.out.println(c.voltas);",
         "    }",
         "}"
       ],
-      "saida": "8"
+      "saida": "600000"
     }
   },
   {
@@ -392,16 +437,16 @@
   },
   {
     "nivel": 7,
-    "pergunta": "Cada letra é um braço que pegou o recurso. O que aparece na tela?",
+    "pergunta": "Cada braço do kraken é uma thread. Que método põe a dela para rodar ao lado da main?",
     "codigo": [
-      "var m = new ConcurrentHashMap<String, Integer>();",
-      "for (String braco : \"a b a c a b\".split(\" \"))",
-      "    m.merge(braco, 1, Integer::sum);",
-      "System.out.println(m.get(\"a\"));"
+      "Runnable puxar = () -> System.out.println(",
+      "    Thread.currentThread().getName());",
+      "Thread braco = new Thread(puxar, \"kraken\");",
+      "braco.____();  // kraken"
     ],
-    "respostas": ["3"],
-    "dica": "merge põe 1 na primeira vez e soma 1 nas outras.",
-    "explicacao": "merge lê e soma em uma operação só, sem ninguém no meio. Por isso a conta sai certa mesmo com várias threads.",
+    "respostas": ["start"],
+    "dica": "É 'começar' em inglês.",
+    "explicacao": "start() cria a thread, e ela segue sozinha. Com run(), o código rodaria na própria main, e na tela apareceria main.",
     "prova": {
       "modelo": [
         "import java.util.*;",
@@ -413,8 +458,23 @@
         "@@",
         "    }",
         "}"
-      ]
+      ],
+      "saida": "kraken"
     }
+  },
+  {
+    "nivel": 7,
+    "pergunta": "Quem tem mais força vem primeiro. Que método de Comparator põe do maior para o menor?",
+    "codigo": [
+      "List<Integer> forcas = new ArrayList<>(",
+      "    List.of(5, 9, 7));",
+      "forcas.sort(Comparator.____());",
+      "System.out.println(forcas);  // [9, 7, 5]"
+    ],
+    "respostas": ["reverseOrder"],
+    "dica": "Duas palavras em inglês, juntas: 'inversa' (reverse) e 'ordem'.",
+    "explicacao": "reverseOrder() compara ao contrário. naturalOrder() é a ordem comum: números do menor para o maior e textos de A a Z.",
+    "prova": { "saida": "[9, 7, 5]" }
   },
   {
     "nivel": 8,
@@ -443,19 +503,42 @@
   },
   {
     "nivel": 8,
-    "pergunta": "Some 1, mas lance um erro se passar do limite. Que método de Math faz isso?",
+    "pergunta": "O colosso encheu 9 das 10 taças. O que aparece na tela?",
     "codigo": [
-      "int ouro = Integer.MAX_VALUE;",
-      "try {",
-      "    ouro = Math.____(ouro, 1);",
-      "} catch (ArithmeticException e) {",
-      "    System.out.println(\"o cofre encheu\");",
-      "}"
+      "int cheias = 9, tacas = 10;",
+      "double parte = cheias / tacas;",
+      "System.out.println(parte);"
     ],
-    "respostas": ["addExact"],
-    "dica": "Duas palavras em inglês, juntas: 'some' e 'exato'.",
-    "explicacao": "addExact() soma e confere: se o resultado não cabe no tipo, lança ArithmeticException. Há também subtractExact() e multiplyExact().",
-    "prova": { "saida": "o cofre encheu" }
+    "respostas": ["0.0"],
+    "dica": "A divisão acontece antes de virar double.",
+    "explicacao": "9 / 10 entre inteiros dá 0, e só depois vira 0.0. O certo é (double) cheias / tacas, que dá 0.9.",
+    "prova": {}
+  },
+  {
+    "nivel": 8,
+    "pergunta": "Um corta, e o outro arredonda. O que aparece na tela?",
+    "codigo": [
+      "double ouro = 2.9;",
+      "System.out.print((int) ouro + \" \");",
+      "System.out.println(Math.round(ouro));"
+    ],
+    "respostas": ["2 3"],
+    "dica": "(int) joga fora tudo o que vem depois do ponto.",
+    "explicacao": "(int) 2.9 perde a parte decimal e fica 2. Math.round(2.9) vai para o inteiro mais perto, que é 3.",
+    "prova": {}
+  },
+  {
+    "nivel": 9,
+    "pergunta": "O que aparece na tela?",
+    "codigo": [
+      "String a = \"chave\";",
+      "String b = new String(\"chave\");",
+      "System.out.println(a == b);"
+    ],
+    "respostas": ["false"],
+    "dica": "Entre objetos, == não olha o conteúdo.",
+    "explicacao": "== pergunta se é o mesmo objeto, e new criou outro. Para comparar os textos, use a.equals(b), que daria true.",
+    "prova": {}
   },
   {
     "nivel": 9,
@@ -577,6 +660,36 @@
     }
   },
   {
+    "nivel": 10,
+    "pergunta": "Math.random() sorteia de 0 até quase 1. Por quanto multiplicar para dar um inteiro de 0 a 5?",
+    "codigo": [
+      "int vida = (int) (Math.random() * ____);",
+      "System.out.println(vida);  // 0, 1, 2, 3, 4 ou 5"
+    ],
+    "respostas": ["6", "6.0"],
+    "dica": "Conte quantos valores são possíveis, com o 0.",
+    "explicacao": "São seis valores. O sorteio nunca chega a 1, então a conta nunca chega a 6, e o (int) corta o que vem depois do ponto.",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) throws Exception {",
+        "        var saiu = new TreeSet<Integer>();",
+        "        var tela = System.out;",
+        "        for (int i = 0; i < 5000; i++) {",
+        "            var texto = new java.io.ByteArrayOutputStream();",
+        "            System.setOut(new java.io.PrintStream(texto));",
+        "@@",
+        "            saiu.add(Integer.parseInt(texto.toString().trim()));",
+        "        }",
+        "        tela.println(saiu);",
+        "    }",
+        "}"
+      ],
+      "saida": "[0, 1, 2, 3, 4, 5]"
+    }
+  },
+  {
     "nivel": 11,
     "pergunta": "O laço de dentro cresce a cada volta. O que aparece na tela?",
     "codigo": [
@@ -622,20 +735,76 @@
     "prova": { "saida": "true" }
   },
   {
-    "nivel": 12,
-    "pergunta": "O laço não acaba nunca. Que palavra sai dele quando i chega a 5?",
+    "nivel": 11,
+    "pergunta": "A busca binária descarta metade do vetor a cada chamada. Onde ela recomeça quando x está à direita do meio?",
     "codigo": [
-      "int i = 0;",
-      "while (true) {",
-      "    if (i == 5) ____;",
-      "    i++;",
-      "}",
-      "System.out.println(i);  // 5"
+      "static int busca(int[] v, int x, int i, int f) {",
+      "    if (i > f) return -1;",
+      "    int meio = (i + f) / 2;",
+      "    if (v[meio] == x) return meio;",
+      "    if (v[meio] > x)",
+      "        return busca(v, x, i, meio - 1);",
+      "    return busca(v, x, ____, f);",
+      "}"
     ],
-    "respostas": ["break"],
-    "dica": "É 'quebrar' em inglês.",
-    "explicacao": "break sai do laço na hora, e o programa segue depois dele. while (true) sem nenhum break é o laço infinito de verdade.",
-    "prova": { "saida": "5" }
+    "respostas": ["meio + 1", "1 + meio", "++meio"],
+    "dica": "Compare com a linha de cima, que vai para a esquerda. O próprio meio já foi testado.",
+    "explicacao": "Se x é maior que v[meio], ele só pode estar depois do meio, e a parte que falta olhar começa em meio + 1.",
+    "prova": {
+      "modelo": [
+        "public class Prova {",
+        "@@",
+        "    public static void main(String[] a) {",
+        "        int[] v = {2, 5, 8, 12, 16, 23, 38};",
+        "        String s = \"\";",
+        "        for (int x : new int[] {2, 5, 8, 12, 16, 23, 38, 40}) s += busca(v, x, 0, 6) + \" \";",
+        "        System.out.println(s.trim());",
+        "    }",
+        "}"
+      ],
+      "saida": "0 1 2 3 4 5 6 -1"
+    }
+  },
+  {
+    "nivel": 12,
+    "pergunta": "O fatorial de n é n vezes o fatorial do número anterior. Complete a chamada.",
+    "codigo": [
+      "static int fatorial(int n) {",
+      "    if (n <= 1) return 1;",
+      "    return n * ____;",
+      "}",
+      "// fatorial(5) devolve 120"
+    ],
+    "respostas": ["fatorial(n - 1)", "fatorial(--n)"],
+    "dica": "A função chama a si mesma com um número menor.",
+    "explicacao": "fatorial(n - 1) resolve o problema menor, e o if é o caso base, que faz a recursão parar. Sem ele, ela nunca terminaria.",
+    "prova": {
+      "modelo": ["public class Prova {", "@@", "    public static void main(String[] a) { System.out.println(fatorial(5)); }", "}"],
+      "saida": "120"
+    }
+  },
+  {
+    "nivel": 12,
+    "pergunta": "O que aparece na tela?",
+    "codigo": [
+      "static int f(int n) {",
+      "    if (n < 2) return n;",
+      "    return f(n - 1) + f(n - 2);",
+      "}",
+      "",
+      "System.out.println(f(7));"
+    ],
+    "respostas": ["13"],
+    "dica": "Comece de baixo: f(0) é 0, f(1) é 1, f(2) é 1, f(3) é 2...",
+    "explicacao": "É a sequência de Fibonacci, em que cada número é a soma dos dois anteriores: 0, 1, 1, 2, 3, 5, 8, 13.",
+    "prova": {
+      "modelo": [
+        "public class Prova {",
+        "    static int f(int n) { if (n < 2) return n; return f(n - 1) + f(n - 2); }",
+        "    public static void main(String[] a) { System.out.println(f(7)); }",
+        "}"
+      ]
+    }
   },
   {
     "nivel": 12,
@@ -655,32 +824,17 @@
   },
   {
     "nivel": 12,
-    "pergunta": "Pule os múltiplos de 3 e some os outros. Que palavra passa direto para a próxima volta?",
+    "pergunta": "Remover itens dentro de um for-each lança uma exceção. Que método de List faz isso em uma linha?",
     "codigo": [
-      "int soma = 0;",
-      "for (int i = 1; i <= 6; i++) {",
-      "    if (i % 3 == 0) ____;",
-      "    soma += i;",
-      "}",
-      "System.out.println(soma);  // 12"
+      "List<String> bugs = new ArrayList<>(",
+      "    List.of(\"novo\", \"velho\", \"novo\"));",
+      "bugs.____(b -> b.equals(\"velho\"));",
+      "System.out.println(bugs);  // [novo, novo]"
     ],
-    "respostas": ["continue"],
-    "dica": "Quase igual em português: é o que se diz para alguém não parar.",
-    "explicacao": "continue abandona só esta volta e vai para a próxima. A soma fica 1 + 2 + 4 + 5 = 12, sem o 3 e o 6.",
-    "prova": { "saida": "12" }
-  },
-  {
-    "nivel": 13,
-    "pergunta": "O valor não pode mudar depois de definido. Que palavra falta?",
-    "codigo": [
-      "____ int GRAUS = -18;",
-      "// GRAUS = 0;   daria erro ao compilar",
-      "System.out.println(GRAUS);  // -18"
-    ],
-    "respostas": ["final"],
-    "dica": "Escreve-se igual em português: é o que vem por último.",
-    "explicacao": "final só deixa dar valor uma vez. Num objeto, o que fica preso é a variável: o conteúdo dele ainda pode mudar.",
-    "prova": { "saida": "-18" }
+    "respostas": ["removeIf"],
+    "dica": "Em inglês, 'remova se', tudo junto.",
+    "explicacao": "removeIf tira da lista todo item em que a condição dá true. Mexer na lista dentro do for-each daria ConcurrentModificationException.",
+    "prova": { "saida": "[novo, novo]" }
   },
   {
     "nivel": 13,
@@ -698,16 +852,45 @@
   },
   {
     "nivel": 13,
-    "pergunta": "O texto mudou? O que aparece na tela?",
+    "pergunta": "A variável é final, mas a manada cresce. O que aparece na tela?",
     "codigo": [
-      "String s = \"gelo\";",
-      "s.toUpperCase();",
-      "System.out.println(s);"
+      "final List<String> manada = new ArrayList<>();",
+      "manada.add(\"Ada\");",
+      "manada.add(\"Bia\");",
+      "System.out.println(manada.size());"
     ],
-    "respostas": ["gelo"],
-    "dica": "Uma String nunca muda. O que foi feito com o resultado?",
-    "explicacao": "toUpperCase() devolve um texto novo, e aqui ninguém o guardou. O certo seria s = s.toUpperCase();",
+    "respostas": ["2"],
+    "dica": "final prende a variável na mesma lista. O que há dentro da lista é outra história.",
+    "explicacao": "final só proíbe trocar de lista, com manada = outra. O conteúdo continua livre: para travar isso, a própria lista precisa ser imutável.",
     "prova": {}
+  },
+  {
+    "nivel": 13,
+    "pergunta": "As eras são só estas três, e ninguém cria outra. Que palavra define um tipo assim?",
+    "codigo": [
+      "____ Era { GELO, PEDRA, FOGO }",
+      "",
+      "Era agora = Era.PEDRA;",
+      "System.out.println(agora.ordinal());  // 1"
+    ],
+    "respostas": ["enum"],
+    "dica": "São as quatro primeiras letras de 'enumeração'.",
+    "explicacao": "Um enum tem uma lista fixa de valores. Escrever Era.GELLO nem compila; com textos, o erro só apareceria com o jogo rodando.",
+    "prova": { "saida": "1" }
+  },
+  {
+    "nivel": 13,
+    "pergunta": "Guarde uma cópia que ninguém consiga mudar. Que método de List faz isso?",
+    "codigo": [
+      "var pesos = new ArrayList<>(List.of(6, 5));",
+      "var placa = List.____(pesos);",
+      "pesos.clear();",
+      "System.out.println(placa);  // [6, 5]"
+    ],
+    "respostas": ["copyOf"],
+    "dica": "'Cópia de' em inglês, tudo junto.",
+    "explicacao": "A cópia não aceita add() nem remove(), e mudar a lista original depois não muda a cópia. List.of(pesos) faria uma lista com outra dentro.",
+    "prova": { "saida": "[6, 5]" }
   },
   {
     "nivel": 14,
@@ -756,6 +939,22 @@
     "prova": { "saida": "7" }
   },
   {
+    "nivel": 14,
+    "pergunta": "O ninho guarda uma ave de qualquer tipo. O que falta entre < e >?",
+    "codigo": [
+      "class Ninho<____> {",
+      "    T ave;",
+      "    Ninho(T ave) { this.ave = ave; }",
+      "}",
+      "var n = new Ninho<String>(\"cisne\");",
+      "System.out.println(n.ave.length());  // 5"
+    ],
+    "respostas": ["T", "T extends Object"],
+    "dica": "É uma letra só. Veja o tipo do campo ave, na linha de baixo.",
+    "explicacao": "T é um tipo que só se decide na hora de usar. Em Ninho<String>, todo T vira String, e o Java confere tudo ao compilar.",
+    "prova": { "saida": "5" }
+  },
+  {
     "nivel": 15,
     "pergunta": "Se ninguém achar o yeti, use outro texto. Que método do Optional falta?",
     "codigo": [
@@ -770,31 +969,58 @@
   },
   {
     "nivel": 15,
-    "pergunta": "Avise quem chamou que deu errado. Que palavra lança a exceção?",
+    "pergunta": "O que foi aberto precisa ser fechado, mesmo quando dá erro. Que palavra começa este bloco?",
     "codigo": [
-      "try {",
-      "    ____ new RuntimeException(\"404\");",
-      "} catch (RuntimeException e) {",
-      "    System.out.println(e.getMessage());  // 404",
-      "}"
+      "____ (Scanner s = new Scanner(\"9 vidas\")) {",
+      "    System.out.println(s.nextInt());",
+      "}  // 9"
     ],
-    "respostas": ["throw"],
-    "dica": "É 'arremessar' em inglês. Não confunda com a que tem S no fim.",
-    "explicacao": "throw lança a exceção, e ela sobe até achar um catch. Já throws, com S, fica na assinatura do método e avisa o que ele pode lançar.",
-    "prova": { "saida": "404" }
+    "respostas": ["try"],
+    "dica": "É a palavra que costuma vir antes de um catch.",
+    "explicacao": "Com parênteses, é o try-with-resources: o que se abre ali é fechado no fim do bloco, com erro ou sem erro.",
+    "prova": { "saida": "9" }
   },
   {
     "nivel": 15,
-    "pergunta": "O yeti não está no mapa. O que aparece na tela?",
+    "pergunta": "O try já tem a resposta, mas falta o finally. O que aparece na tela?",
     "codigo": [
-      "Map<String, Integer> pegadas = new HashMap<>();",
-      "pegadas.put(\"urso\", 3);",
-      "System.out.println(pegadas.get(\"yeti\"));"
+      "static String procurar() {",
+      "    try {",
+      "        return \"404\";",
+      "    } finally {",
+      "        System.out.print(\"fim \");",
+      "    }",
+      "}",
+      "",
+      "System.out.println(procurar());"
     ],
-    "respostas": ["null"],
-    "dica": "Não dá erro: o Java tem um valor para 'nada'.",
-    "explicacao": "get() devolve null quando a chave não existe. Para receber 0 no lugar, use getOrDefault(\"yeti\", 0).",
-    "prova": {}
+    "respostas": ["fim 404"],
+    "dica": "O finally roda antes de o método sair, mesmo depois de um return.",
+    "explicacao": "O return guarda o 404, o finally imprime fim, e só então o método sai. O println de fora é o último a escrever.",
+    "prova": {
+      "modelo": [
+        "public class Prova {",
+        "    static String procurar() { try { return \"404\"; } finally { System.out.print(\"fim \"); } }",
+        "    public static void main(String[] a) { System.out.println(procurar()); }",
+        "}"
+      ]
+    }
+  },
+  {
+    "nivel": 15,
+    "pergunta": "Os dois erros têm o mesmo tratamento. Que símbolo junta os tipos num catch só?",
+    "codigo": [
+      "try {",
+      "    System.out.println(Integer.parseInt(\"yeti\"));",
+      "} catch (NullPointerException",
+      "        ____ NumberFormatException e) {",
+      "    System.out.println(\"404\");  // 404",
+      "}"
+    ],
+    "respostas": ["|"],
+    "dica": "É a barra em pé, uma só. Duas delas são o 'ou' do if.",
+    "explicacao": "Com | um catch só trata os dois tipos. Eles não podem ser pai e filho: nesse caso, basta escrever o tipo pai.",
+    "prova": { "saida": "404" }
   },
   {
     "nivel": 16,
@@ -825,85 +1051,114 @@
   },
   {
     "nivel": 16,
-    "pergunta": "Um conjunto não repete, e o TreeSet guarda em ordem. O que aparece na tela?",
+    "pergunta": "São três listas, e no fim deve ficar uma só. Que etapa abre cada lista na mesma esteira?",
     "codigo": [
-      "Set<Integer> a = new TreeSet<>(List.of(3, 1));",
-      "a.addAll(List.of(1, 2));",
-      "System.out.println(a);"
+      "var cabecas = List.of(List.of(1, 2),",
+      "    List.of(3), List.of(4, 5));",
+      "System.out.println(cabecas.stream()",
+      "    .____(List::stream)",
+      "    .toList());  // [1, 2, 3, 4, 5]"
     ],
-    "respostas": ["[1, 2, 3]"],
-    "dica": "Junte os dois, tire o repetido e ponha em ordem.",
-    "explicacao": "O 1 já estava lá e não entra de novo. Um HashSet teria os mesmos números, mas sem prometer a ordem.",
-    "prova": {}
+    "respostas": ["flatMap"],
+    "dica": "É o map com 'plano' (flat) na frente.",
+    "explicacao": "map daria uma esteira de listas. flatMap troca cada lista pelos itens dela, e todos ficam no mesmo nível.",
+    "prova": { "saida": "[1, 2, 3, 4, 5]" }
   },
   {
-    "nivel": 17,
-    "pergunta": "Cada vagão entra na esteira e sai multiplicado por 10. Que etapa troca cada item por outro?",
+    "nivel": 16,
+    "pergunta": "Três nomes, uma coleira só. Que coletor junta os textos, com um + no meio?",
     "codigo": [
-      "int total = Stream.of(1, 2, 3)",
-      "    .____(v -> v * 10)",
-      "    .reduce(0, Integer::sum);",
-      "System.out.println(total);  // 60"
-    ],
-    "respostas": ["map"],
-    "dica": "São três letras. Em inglês, também é o que se abre com a tecla M.",
-    "explicacao": "map aplica a função a cada item e passa o resultado adiante. filter escolhe quem fica, e reduce junta tudo num valor só.",
-    "prova": { "saida": "60" }
-  },
-  {
-    "nivel": 17,
-    "pergunta": "Siga os vagões, uma etapa de cada vez. O que aparece na tela?",
-    "codigo": [
-      "System.out.println(Stream.of(5, 2, 8, 1)",
-      "    .sorted()",
-      "    .skip(1)",
-      "    .findFirst()",
-      "    .get());"
-    ],
-    "respostas": ["2"],
-    "dica": "Ponha em ordem e pule o primeiro.",
-    "explicacao": "Em ordem, são 1, 2, 5, 8. skip(1) pula o 1, e findFirst() pega o 2: é o segundo menor.",
-    "prova": {}
-  },
-  {
-    "nivel": 17,
-    "pergunta": "Engate os nomes num texto só, com um traço no meio. Que coletor falta?",
-    "codigo": [
-      "String trem = Stream.of(\"a\", \"b\", \"c\")",
-      "    .collect(Collectors.____(\"-\"));",
-      "System.out.println(trem);  // a-b-c"
+      "String coleira = Stream.of(\"rex\", \"fen\", \"lua\")",
+      "    .collect(Collectors.____(\"+\"));",
+      "System.out.println(coleira);  // rex+fen+lua"
     ],
     "respostas": ["joining"],
     "dica": "É 'juntando' em inglês, com -ing no fim.",
     "explicacao": "Collectors.joining() cola os textos com o separador. Outros coletores bem usados são toList(), counting() e groupingBy().",
-    "prova": { "saida": "a-b-c" }
+    "prova": { "saida": "rex+fen+lua" }
   },
   {
-    "nivel": 18,
-    "pergunta": "Tire a média dos números. Que método do IntStream falta?",
+    "nivel": 17,
+    "pergunta": "Quando o número de vagões chegar, faça outro valor com ele. Que método encadeia o próximo passo?",
     "codigo": [
-      "double m = IntStream.of(2, 4, 9)",
-      "    .____()",
-      "    .orElse(0);",
-      "System.out.println(m);  // 5.0"
+      "CompletableFuture<String> trem =",
+      "    CompletableFuture.supplyAsync(() -> 4)",
+      "        .____(n -> n * 8 + \" rodas\");",
+      "System.out.println(trem.join());  // 32 rodas"
     ],
-    "respostas": ["average"],
-    "dica": "É 'média' em inglês, mas não é mean.",
-    "explicacao": "average() devolve um valor que pode não existir, porque não há média de zero números. orElse(0) diz o que usar nesse caso.",
-    "prova": { "saida": "5.0" }
+    "respostas": ["thenApply", "thenApplyAsync"],
+    "dica": "'Então aplique', em inglês. É como o map de um stream.",
+    "explicacao": "thenApply recebe o valor quando ele fica pronto e devolve outro. thenAccept só consome o valor, sem devolver nada.",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "import java.util.concurrent.*;",
+        "import java.util.concurrent.atomic.*;",
+        "import java.util.concurrent.locks.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) throws Exception {",
+        "@@",
+        "    }",
+        "}"
+      ],
+      "saida": "32 rodas"
+    }
   },
   {
-    "nivel": 18,
-    "pergunta": "O oráculo acertou 9 de 10. O que aparece na tela?",
+    "nivel": 17,
+    "pergunta": "Dois trens vêm de threads diferentes. Que método espera os dois e junta os resultados?",
     "codigo": [
-      "int acertos = 9, total = 10;",
-      "double precisao = acertos / total;",
-      "System.out.println(precisao);"
+      "var a = CompletableFuture.supplyAsync(() -> 20);",
+      "var b = CompletableFuture.supplyAsync(() -> 22);",
+      "var os2 = a.____(b, (x, y) -> x + y);",
+      "System.out.println(os2.join());  // 42"
     ],
-    "respostas": ["0.0"],
-    "dica": "A divisão acontece antes de virar double.",
-    "explicacao": "9 / 10 entre inteiros dá 0, e só depois vira 0.0. O certo é (double) acertos / total, que dá 0.9.",
+    "respostas": ["thenCombine", "thenCombineAsync"],
+    "dica": "'Então combine', em inglês, tudo junto.",
+    "explicacao": "Os dois correm ao mesmo tempo, e a função só roda quando ambos chegam. Para esperar muitos de uma vez, há allOf().",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "import java.util.concurrent.*;",
+        "import java.util.concurrent.atomic.*;",
+        "import java.util.concurrent.locks.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) throws Exception {",
+        "@@",
+        "    }",
+        "}"
+      ],
+      "saida": "42"
+    }
+  },
+  {
+    "nivel": 17,
+    "pergunta": "Ninguém pediu o resultado desta esteira. O que aparece na tela?",
+    "codigo": [
+      "Stream.of(\"a\", \"b\", \"c\")",
+      "    .peek(System.out::print)",
+      "    .map(String::toUpperCase);",
+      "System.out.println(\"fim\");"
+    ],
+    "respostas": ["fim"],
+    "dica": "peek e map só combinam o que fazer. Falta uma etapa que puxe os itens.",
+    "explicacao": "Streams são preguiçosos: sem uma operação final, como toList() ou forEach(), nenhuma etapa roda, e o peek não imprime nada.",
     "prova": {}
+  },
+  {
+    "nivel": 17,
+    "pergunta": "Separe a carga pelo tamanho do nome. Que coletor faz os grupos?",
+    "codigo": [
+      "var grupos = Stream.of(\"sal\", \"trigo\", \"mel\")",
+      "    .collect(Collectors",
+      "        .____(String::length));",
+      "System.out.println(grupos);",
+      "// {3=[sal, mel], 5=[trigo]}"
+    ],
+    "respostas": ["groupingBy", "groupingByConcurrent"],
+    "dica": "'Agrupando por' em inglês, tudo junto. A primeira palavra termina em -ing.",
+    "explicacao": "groupingBy() devolve um Map: a chave é o que a função deu, e o valor, a lista de quem caiu ali. É o GROUP BY do Java.",
+    "prova": { "saida": "{3=[sal, mel], 5=[trigo]}" }
   },
   {
     "nivel": 18,
@@ -917,6 +1172,52 @@
     "dica": "'Resumo' (summary) e 'estatísticas' (statistics) em inglês, juntas.",
     "explicacao": "summaryStatistics() percorre os dados uma vez e guarda tudo: getMin(), getMax(), getAverage(), getSum() e getCount().",
     "prova": { "saida": "8" }
+  },
+  {
+    "nivel": 18,
+    "pergunta": "O erro quadrático pesa mais os erros grandes. O que aparece na tela?",
+    "codigo": [
+      "double[] previsto = {2, 4}, veio = {3, 6};",
+      "double erro = 0;",
+      "for (int i = 0; i < 2; i++)",
+      "    erro += Math.pow(veio[i] - previsto[i], 2);",
+      "System.out.println(erro / 2);"
+    ],
+    "respostas": ["2.5"],
+    "dica": "As diferenças são 1 e 2. Eleve cada uma ao quadrado e tire a média.",
+    "explicacao": "1 ao quadrado é 1, e 2 ao quadrado é 4: a média dá 2.5. É o MSE, a conta que muitos modelos tentam deixar pequena.",
+    "prova": {}
+  },
+  {
+    "nivel": 18,
+    "pergunta": "Metade para treino, metade para teste. Que coletor separa em dois grupos, false e true?",
+    "codigo": [
+      "var p = IntStream.rangeClosed(1, 5).boxed()",
+      "    .collect(Collectors",
+      "        .____(n -> n % 2 == 0));",
+      "System.out.println(p);",
+      "// {false=[1, 3, 5], true=[2, 4]}"
+    ],
+    "respostas": ["partitioningBy", "groupingBy"],
+    "dica": "'Particionando por' em inglês, tudo junto.",
+    "explicacao": "partitioningBy() recebe um teste e sempre devolve os dois grupos, mesmo vazios. groupingBy() só cria os grupos que aparecem.",
+    "prova": { "saida": "{false=[1, 3, 5], true=[2, 4]}" }
+  },
+  {
+    "nivel": 18,
+    "pergunta": "O palpite mais simples é a média de cada um. Que coletor tira a média dentro do grupo?",
+    "codigo": [
+      "record Nota(String quem, int n) { }",
+      "var m = Stream.of(new Nota(\"ana\", 8),",
+      "        new Nota(\"rui\", 5), new Nota(\"ana\", 10))",
+      "    .collect(Collectors.groupingBy(Nota::quem,",
+      "        Collectors.____(Nota::n)));",
+      "System.out.println(m);  // {ana=9.0, rui=5.0}"
+    ],
+    "respostas": ["averagingInt", "averagingDouble", "averagingLong"],
+    "dica": "'Tirando a média' em inglês (averaging), grudado no tipo do número.",
+    "explicacao": "O segundo coletor trabalha dentro de cada grupo: averagingInt() tira a média, summingInt() soma e counting() conta.",
+    "prova": { "saida": "{ana=9.0, rui=5.0}" }
   },
   {
     "nivel": 19,
@@ -948,47 +1249,90 @@
   },
   {
     "nivel": 19,
-    "pergunta": "Aceite só letras e números. Que método de String confere o texto inteiro com o padrão?",
+    "pergunta": "Quem descobre a semente do Random adivinha a senha. Que classe faz um sorteio seguro?",
     "codigo": [
-      "String nome = \"x' OR '1'='1\";",
-      "System.out.println(nome.____(\"[a-zA-Z0-9]+\"));",
-      "// false"
+      "Random sorte = new ____();",
+      "byte[] senha = new byte[16];",
+      "sorte.nextBytes(senha);",
+      "System.out.println(senha.length);  // 16"
     ],
-    "respostas": ["matches"],
-    "dica": "É 'combina' em inglês, com -es no fim.",
-    "explicacao": "Diga o que é permitido, e não o que é proibido: sempre falta alguma coisa na lista do proibido. matches() olha o texto todo.",
-    "prova": { "saida": "false" }
+    "respostas": ["SecureRandom", "java.security.SecureRandom"],
+    "dica": "'Seguro' em inglês, grudado no nome da classe comum.",
+    "explicacao": "SecureRandom usa o acaso do sistema operacional, que ninguém consegue prever. Random serve para dados e jogos, não para senhas.",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "import java.security.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) throws Exception {",
+        "@@",
+        "    }",
+        "}"
+      ],
+      "saida": "16"
+    }
   },
   {
     "nivel": 19,
-    "pergunta": "A senha só pode ser vista de dentro da classe. Que palavra falta?",
+    "pergunta": "Parece uma senha secreta, mas qualquer um desfaz. Que método de Base64 abre o texto?",
     "codigo": [
-      "class Cofre {",
-      "    ____ String senha = \"ouro\";",
-      "    boolean abre(String s) {",
-      "        return senha.equals(s);",
-      "    }",
-      "}",
-      "Cofre c = new Cofre();",
-      "System.out.println(c.abre(\"ouro\"));  // true"
+      "var ler = Base64.____();",
+      "byte[] b = ler.decode(\"b3Vybw==\");",
+      "System.out.println(new String(b));  // ouro"
     ],
-    "respostas": ["private", "private final"],
-    "dica": "É 'privado' em inglês.",
-    "explicacao": "private esconde o campo: quem está fora só usa o método abre(). Num programa de verdade, a senha nem ficaria no código.",
-    "prova": { "saida": "true" }
+    "respostas": ["getDecoder", "getMimeDecoder", "getUrlDecoder"],
+    "dica": "'Pegue o decodificador' em inglês: get e Decoder, juntas.",
+    "explicacao": "Base64 não esconde nada: só troca os símbolos, sem chave nenhuma. Senhas se guardam com hashes lentos, como o bcrypt.",
+    "prova": { "saida": "ouro" }
+  },
+  {
+    "nivel": 19,
+    "pergunta": "equals() para na primeira diferença, e o tempo dá uma pista. Que método de MessageDigest olha sempre tudo?",
+    "codigo": [
+      "byte[] a = {1, 2, 3}, b = {1, 2, 3};",
+      "System.out.println(MessageDigest.____(a, b));",
+      "// true"
+    ],
+    "respostas": ["isEqual"],
+    "dica": "'É igual' em inglês, tudo junto.",
+    "explicacao": "isEqual() compara todos os bytes, certos ou errados, e leva sempre o mesmo tempo. Assim o relógio não conta quantos estão certos.",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "import java.security.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) throws Exception {",
+        "@@",
+        "    }",
+        "}"
+      ],
+      "saida": "true"
+    }
   },
   {
     "nivel": 20,
-    "pergunta": "Resolva de dentro para fora. O que aparece na tela?",
+    "pergunta": "Com n++, duas threads ao mesmo tempo perdem uma soma. Que método soma 1 de uma vez e devolve o novo valor?",
     "codigo": [
-      "int[] v = {2, 0, 1};",
-      "int x = v[v[v[0]]] + v.length;",
-      "System.out.println(x);"
+      "AtomicInteger n = new AtomicInteger(7);",
+      "System.out.println(n.____());  // 8"
     ],
-    "respostas": ["3"],
-    "dica": "v[0] é 2. Quanto é v[2]? E a posição que ele aponta?",
-    "explicacao": "v[0] = 2, v[2] = 1 e v[1] = 0. Com o tamanho, 0 + 3 = 3. É assim que se seguem ponteiros na memória.",
-    "prova": {}
+    "respostas": ["incrementAndGet"],
+    "dica": "Três palavras em inglês, juntas: 'aumente e pegue'.",
+    "explicacao": "incrementAndGet() lê, soma e grava sem ninguém entrar no meio. getAndIncrement() também soma, mas devolve o valor antigo.",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "import java.util.concurrent.*;",
+        "import java.util.concurrent.atomic.*;",
+        "import java.util.concurrent.locks.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) throws Exception {",
+        "@@",
+        "    }",
+        "}"
+      ],
+      "saida": "8"
+    }
   },
   {
     "nivel": 20,
@@ -1022,18 +1366,49 @@
     "prova": {}
   },
   {
-    "nivel": 21,
-    "pergunta": "Com ==, o Java pergunta se é o mesmo objeto, e não o mesmo texto. Que método compara as letras?",
+    "nivel": 20,
+    "pergunta": "Some 1, mas dê erro se passar do limite do int. Que método de Math faz isso?",
     "codigo": [
-      "String senha = new String(\"luz\");",
-      "if (senha.____(\"luz\")) {",
-      "    System.out.println(\"abre\");  // abre",
+      "int processos = Integer.MAX_VALUE;",
+      "try {",
+      "    processos = Math.____(processos, 1);",
+      "} catch (ArithmeticException e) {",
+      "    System.out.println(\"pane\");  // pane",
       "}"
     ],
-    "respostas": ["equals", "contentEquals", "equalsIgnoreCase"],
-    "dica": "'Igual' em inglês, com s no fim.",
-    "explicacao": "Às vezes o == funciona, porque o Java reaproveita textos iguais. Por isso este bug passa no teste e só aparece depois.",
-    "prova": { "saida": "abre" }
+    "respostas": ["addExact"],
+    "dica": "Duas palavras em inglês, juntas: 'some' e 'exato'.",
+    "explicacao": "addExact() soma e confere: se o resultado não cabe no tipo, lança ArithmeticException. Há também subtractExact() e multiplyExact().",
+    "prova": { "saida": "pane" }
+  },
+  {
+    "nivel": 21,
+    "pergunta": "São luzes iguais, mas o HashSet não acha. Quem muda equals() precisa mudar também que método?",
+    "codigo": [
+      "class Luz {",
+      "    public boolean equals(Object o) {",
+      "        return o instanceof Luz;",
+      "    }",
+      "    public int ____() { return 7; }",
+      "}",
+      "var acesas = new HashSet<>(List.of(new Luz()));",
+      "// agora acesas.contains(new Luz()) dá true"
+    ],
+    "respostas": ["hashCode"],
+    "dica": "'Código de hash' em inglês, as duas palavras juntas.",
+    "explicacao": "O HashSet procura primeiro pelo hashCode() e só depois usa equals(). Se os iguais têm códigos diferentes, ele olha no lugar errado.",
+    "prova": {
+      "modelo": [
+        "import java.util.*;",
+        "public class Prova {",
+        "    public static void main(String[] args) throws Exception {",
+        "@@",
+        "        System.out.println(acesas.contains(new Luz()));",
+        "    }",
+        "}"
+      ],
+      "saida": "true"
+    }
   },
   {
     "nivel": 21,
@@ -1065,15 +1440,16 @@
   },
   {
     "nivel": 21,
-    "pergunta": "A contagem começa no 0, e o último lugar não é o length. O que falta para chegar nele?",
+    "pergunta": "Com números grandes, (i + f) / 2 passa do limite do int. Que conta, entre parênteses, evita isso?",
     "codigo": [
-      "int[] luz = {10, 20, 30, 40, 50};",
-      "System.out.println(luz[luz.length ____]);  // 50"
+      "int i = 2_000_000_000, f = 2_000_000_100;",
+      "int meio = i + ____ / 2;",
+      "System.out.println(meio);  // 2000000050"
     ],
-    "respostas": ["- 1"],
-    "dica": "São 5 lugares, e o último é o 4.",
-    "explicacao": "É o erro por um, o mais famoso dos bugs. luz[luz.length] fica fora do vetor e lança ArrayIndexOutOfBoundsException.",
-    "prova": { "saida": "50" }
+    "respostas": ["(f - i)", "(-i + f)"],
+    "dica": "Saia de i e ande metade da distância até f. Ponha os parênteses.",
+    "explicacao": "O bug (i + f) / 2 ficou uns nove anos na busca binária do próprio Java, até 2006: a soma passava do limite e virava negativa.",
+    "prova": { "saida": "2000000050" }
   },
   {
     "nivel": 21,

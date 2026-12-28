@@ -1,7 +1,7 @@
 // Confere os problemas dos chefes: roda cada resposta aceita na linguagem de verdade e compara o que ela mostra.
 //   node desafios/confere.mjs           confere todos
 //   node desafios/confere.mjs sql r     só os dessas linguagens
-// Usa java, sqlite3, python3 (com pandas) e Rscript (com dplyr e ggplot2). O que não estiver instalado é pulado, com aviso.
+// Usa java, sqlite3, python3 (com pandas) e Rscript (com o tidyverse). O que não estiver instalado é pulado, com aviso.
 //
 // Em "prova", "saida" é o que o programa completo deve mostrar, e "modelo" é o que falta em volta do código do
 // problema, que entra no lugar de @@. Quando o código não tem lacuna, a pergunta é o que ele mostra, e a saída de

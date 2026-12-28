@@ -36,7 +36,9 @@ class FonteTest {
         for (Chefe c : Chefe.values()) {
             BufferedImage folha = imagem("chefes/" + c.imagem + ".png");
             assertEquals(c.quadros * c.largura, folha.getWidth(), c.nome);
-            assertEquals(c.golpes * c.altura, folha.getHeight(), c.nome);
+            int fileiras = folha.getHeight() / c.altura;
+            assertEquals(fileiras * c.altura, folha.getHeight(), c.nome);
+            assertTrue(fileiras == 1 || fileiras == c.golpes, c.nome + ": uma fileira só, ou uma para cada golpe");
             // Os 4 pixels embaixo dos pés são vazios e podem passar da beirada da tela.
             assertTrue(c.x >= 0 && c.x + c.largura <= Torre.LARGURA && c.y >= -4 && c.y + c.altura <= Torre.ALTURA_TELA, c.nome);
             List.of(c.nome, c.despedida).forEach(FonteTest::conferir);

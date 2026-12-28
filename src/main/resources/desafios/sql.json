@@ -48,230 +48,341 @@
     }
   },
   {
-    "nivel": 2,
-    "pergunta": "Quantos castelos há em cada reino?",
+    "nivel": 1,
+    "pergunta": "Mostre todas as colunas, sem escrever o nome de cada uma. Que símbolo falta?",
     "codigo": [
-      "SELECT reino, COUNT(*) AS castelos",
-      "FROM mapa",
-      "____ reino;"
+      "SELECT ____",
+      "FROM cavaleiros;"
     ],
-    "respostas": ["GROUP BY"],
-    "dica": "São duas palavras: junte as linhas em grupos, um por reino.",
-    "explicacao": "GROUP BY junta as linhas do mesmo reino, e COUNT(*) conta quantas há em cada grupo.",
-    "prova": {
-      "modelo": ["CREATE TABLE mapa(castelo TEXT, reino TEXT);", "INSERT INTO mapa VALUES ('a', 'gelo'), ('b', 'sol'), ('c', 'gelo'), ('d', 'gelo');", "@@"],
-      "saida": "gelo|3\nsol|1"
-    }
-  },
-  {
-    "nivel": 2,
-    "pergunta": "Agora fique só com os reinos que têm mais de 2 castelos.",
-    "codigo": [
-      "SELECT reino, COUNT(*) AS castelos",
-      "FROM mapa",
-      "GROUP BY reino",
-      "____ COUNT(*) > 2;"
-    ],
-    "respostas": ["HAVING"],
-    "dica": "Não é WHERE: ele filtra as linhas antes de os grupos existirem.",
-    "explicacao": "HAVING filtra os grupos já contados. WHERE vem antes do GROUP BY e só enxerga linhas soltas.",
-    "prova": {
-      "modelo": ["CREATE TABLE mapa(castelo TEXT, reino TEXT);", "INSERT INTO mapa VALUES ('a', 'gelo'), ('b', 'sol'), ('c', 'gelo'), ('d', 'gelo');", "@@"],
-      "saida": "gelo|3"
-    }
-  },
-  {
-    "nivel": 2,
-    "pergunta": "Liste todos os cavaleiros, mesmo quem não tem cavalo. Cavalo sem dono fica de fora.",
-    "codigo": [
-      "SELECT c.nome, h.nome",
-      "FROM cavaleiros c",
-      "____ cavalos h ON h.dono = c.id;"
-    ],
-    "respostas": ["LEFT JOIN", "LEFT OUTER JOIN"],
-    "dica": "É um JOIN que guarda tudo o que está na tabela da esquerda.",
-    "explicacao": "LEFT JOIN mantém todas as linhas da primeira tabela e põe NULL onde não há par. Um JOIN comum esconderia quem não tem cavalo.",
+    "respostas": ["*", "cavaleiros.*"],
+    "dica": "É o asterisco, a estrelinha que costuma ficar na tecla do 8.",
+    "explicacao": "O * quer dizer 'todas as colunas'. Num programa de verdade, é melhor escrever só as que vão ser usadas: a consulta fica mais leve.",
     "prova": {
       "modelo": [
-        "CREATE TABLE cavaleiros(id INT, nome TEXT);",
-        "CREATE TABLE cavalos(nome TEXT, dono INT);",
-        "INSERT INTO cavaleiros VALUES (1, 'Ana'), (2, 'Rui'), (3, 'Lia');",
-        "INSERT INTO cavalos VALUES ('Trovão', 1), ('Brisa', 3), ('Fumaça', NULL);",
+        "CREATE TABLE cavaleiros(nome TEXT, forca INT);",
+        "INSERT INTO cavaleiros VALUES ('Ana', 9), ('Rui', 5);",
         "@@"
       ],
-      "saida": "Ana|Trovão\nRui|\nLia|Brisa"
+      "saida": "Ana|9\nRui|5"
+    }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "Que portas estão trancadas e sem nenhuma chave? Que palavra exige as duas condições?",
+    "codigo": [
+      "SELECT sala",
+      "FROM portas",
+      "WHERE trancada = 1 ____ chaves = 0;"
+    ],
+    "respostas": ["AND"],
+    "dica": "É 'e' em inglês.",
+    "explicacao": "AND só deixa passar a linha em que as duas condições são verdadeiras. Com OR bastaria uma delas, e viriam mais salas.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE portas(sala TEXT, trancada INT, chaves INT);",
+        "INSERT INTO portas VALUES ('torre', 1, 0), ('cripta', 1, 2), ('forja', 0, 0);",
+        "@@"
+      ],
+      "saida": "torre"
+    }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "Há várias chaves do mesmo metal. Que palavra mostra cada metal uma vez só?",
+    "codigo": [
+      "SELECT ____ metal",
+      "FROM chaves;"
+    ],
+    "respostas": ["DISTINCT"],
+    "dica": "É 'distinto' em inglês.",
+    "explicacao": "DISTINCT tira as linhas repetidas do resultado. A tabela não muda: as chaves iguais continuam lá.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE chaves(metal TEXT);",
+        "INSERT INTO chaves VALUES ('ferro'), ('ouro'), ('ferro');",
+        "@@"
+      ],
+      "saida": "ferro\nouro"
+    }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "Só estas três salas interessam. Que palavra testa se o valor está na lista?",
+    "codigo": [
+      "SELECT sala, moedas",
+      "FROM baus",
+      "WHERE sala ____ ('torre', 'forja', 'cripta');"
+    ],
+    "respostas": ["IN"],
+    "dica": "É 'em' em inglês.",
+    "explicacao": "IN vale por vários OR seguidos: sala = 'torre' OR sala = 'forja', e assim por diante. NOT IN faz o contrário.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE baus(sala TEXT, moedas INT);",
+        "INSERT INTO baus VALUES ('torre', 25), ('horta', 3), ('forja', 12);",
+        "@@"
+      ],
+      "saida": "torre|25\nforja|12"
+    }
+  },
+  {
+    "nivel": 2,
+    "pergunta": "Ache as salas que começam com T. Que símbolo vale por qualquer resto?",
+    "codigo": [
+      "SELECT nome",
+      "FROM salas",
+      "WHERE nome LIKE 'T____';"
+    ],
+    "respostas": ["%"],
+    "dica": "Aparece nos descontos das lojas e costuma ficar na tecla do 5.",
+    "explicacao": "% vale por qualquer sequência de caracteres, até nenhuma. Para um caractere só, seria o sublinhado.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE salas(nome TEXT);",
+        "INSERT INTO salas VALUES ('Torre'), ('Cripta'), ('Tumba');",
+        "@@"
+      ],
+      "saida": "Torre\nTumba"
     }
   },
   {
     "nivel": 3,
-    "pergunta": "Esta consulta lê a si mesma para contar os degraus. Que palavra avisa isso ao banco?",
+    "pergunta": "Quanto ouro há em todos os baús juntos? Que função soma a coluna?",
     "codigo": [
-      "WITH ____ degraus(n) AS (",
-      "  SELECT 1",
-      "  UNION ALL",
-      "  SELECT n + 1 FROM degraus WHERE n < 5",
-      ")",
-      "SELECT SUM(n) FROM degraus;  -- 15"
+      "SELECT ____(ouro)",
+      "FROM baus;  -- 45"
     ],
-    "respostas": ["RECURSIVE"],
-    "dica": "Olhe o nome do rei e passe para o inglês.",
-    "explicacao": "WITH RECURSIVE começa pelo primeiro SELECT e repete o segundo até não vir linha nova. O WHERE é o caso base.",
-    "prova": { "saida": "15" }
-  },
-  {
-    "nivel": 3,
-    "pergunta": "Que número esta consulta devolve?",
-    "codigo": [
-      "WITH RECURSIVE d(n) AS (",
-      "  SELECT 1",
-      "  UNION ALL",
-      "  SELECT n * 2 FROM d WHERE n < 10",
-      ")",
-      "SELECT MAX(n) FROM d;"
-    ],
-    "respostas": ["16"],
-    "dica": "Escreva as linhas: 1, 2, 4... e veja qual é a última que passa no WHERE.",
-    "explicacao": "As linhas são 1, 2, 4, 8 e 16. O 8 ainda é menor que 10 e gera o 16. O 16 já não passa no WHERE, e tudo para.",
-    "prova": {}
-  },
-  {
-    "nivel": 3,
-    "pergunta": "Quanto o cavaleiro subiu desde o dia anterior? Falta a função que lê a linha de trás.",
-    "codigo": [
-      "SELECT dia,",
-      "       altura - ____(altura)",
-      "         OVER (ORDER BY dia) AS subiu",
-      "FROM diario;"
-    ],
-    "respostas": ["LAG"],
-    "dica": "Três letras. O contrário dela é LEAD, que lê a linha da frente.",
-    "explicacao": "LAG(altura) traz a altura da linha anterior, na ordem do OVER. No primeiro dia não há linha antes, e o resultado é NULL.",
+    "respostas": ["SUM"],
+    "dica": "É 'soma' em inglês, com três letras.",
+    "explicacao": "SUM passa por todas as linhas e devolve um número só. Os valores vazios (NULL) ficam de fora da conta.",
     "prova": {
-      "modelo": ["CREATE TABLE diario(dia INT, altura INT);", "INSERT INTO diario VALUES (1, 30), (2, 42), (3, 50);", "@@"],
-      "saida": "1|\n2|12\n3|8"
+      "modelo": [
+        "CREATE TABLE baus(ouro INT);",
+        "INSERT INTO baus VALUES (10), (20), (15);",
+        "@@"
+      ],
+      "saida": "45"
+    }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "Qual é a altura da torre mais alta? Que função devolve o maior valor?",
+    "codigo": [
+      "SELECT ____(altura)",
+      "FROM torres;  -- 90"
+    ],
+    "respostas": ["MAX"],
+    "dica": "São as três primeiras letras de 'máximo'.",
+    "explicacao": "MAX olha todas as linhas e fica com o maior valor. MIN fica com o menor. As duas também servem para textos e datas.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE torres(nome TEXT, altura INT);",
+        "INSERT INTO torres VALUES ('sul', 40), ('norte', 90), ('leste', 65);",
+        "@@"
+      ],
+      "saida": "90"
+    }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "Quantos cavaleiros já subiram? Que função conta as linhas?",
+    "codigo": [
+      "SELECT ____(*)",
+      "FROM cavaleiros;  -- 3"
+    ],
+    "respostas": ["COUNT"],
+    "dica": "É 'contar' em inglês.",
+    "explicacao": "COUNT(*) conta as linhas, seja qual for o conteúdo. Com um WHERE, conta só as que passam no filtro.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE cavaleiros(nome TEXT);",
+        "INSERT INTO cavaleiros VALUES ('Ana'), ('Rui'), (NULL);",
+        "@@"
+      ],
+      "saida": "3"
+    }
+  },
+  {
+    "nivel": 3,
+    "pergunta": "O rei só quer ver as três maiores torres. Que palavra corta o resultado?",
+    "codigo": [
+      "SELECT nome, altura",
+      "FROM torres",
+      "ORDER BY altura DESC",
+      "____ 3;"
+    ],
+    "respostas": ["LIMIT"],
+    "dica": "É 'limite' em inglês.",
+    "explicacao": "LIMIT corta o resultado depois de ele estar em ordem. No SQL Server, a mesma ideia se escreve SELECT TOP 3.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE torres(nome TEXT, altura INT);",
+        "INSERT INTO torres VALUES ('sul', 40), ('norte', 90), ('leste', 65), ('oeste', 50);",
+        "@@"
+      ],
+      "saida": "norte|90\nleste|65\noeste|50"
     }
   },
   {
     "nivel": 4,
-    "pergunta": "Há bugs sem dono (NULL). Que função troca o vazio por outro valor?",
+    "pergunta": "Alguns nomes têm espaços sobrando nas pontas. Que função tira esses espaços?",
     "codigo": [
-      "SELECT bug, ____(dono, 'ninguém')",
-      "FROM bugs;"
+      "SELECT ____(nome)",
+      "FROM cadastro;"
+    ],
+    "respostas": ["TRIM"],
+    "dica": "É 'aparar' em inglês.",
+    "explicacao": "TRIM limpa as duas pontas. Sem isso, ' Ana' e 'Ana' são textos diferentes, e um filtro por 'Ana' perderia a metade.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE cadastro(nome TEXT);",
+        "INSERT INTO cadastro VALUES ('  Ana '), ('Rui');",
+        "CREATE VIEW limpos(nome) AS",
+        "@@",
+        "SELECT '[' || nome || ']' FROM limpos;"
+      ],
+      "saida": "[Ana]\n[Rui]"
+    }
+  },
+  {
+    "nivel": 4,
+    "pergunta": "Cada pessoa escreveu a cidade de um jeito. Que função põe tudo em maiúsculas?",
+    "codigo": [
+      "SELECT ____(cidade)",
+      "FROM cadastro;  -- NATAL"
+    ],
+    "respostas": ["UPPER"],
+    "dica": "É 'de cima' em inglês, como as maiúsculas nas antigas caixas de letras.",
+    "explicacao": "UPPER põe em maiúsculas, e LOWER, em minúsculas. Com tudo igual fica fácil comparar: para o banco, 'Natal' e 'NATAL' são diferentes.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE cadastro(cidade TEXT);",
+        "INSERT INTO cadastro VALUES ('Natal'), ('natal');",
+        "@@"
+      ],
+      "saida": "NATAL\nNATAL"
+    }
+  },
+  {
+    "nivel": 4,
+    "pergunta": "A idade da Ana foi digitada errada. Que comando muda uma linha que já existe?",
+    "codigo": [
+      "____ cadastro",
+      "SET idade = 20",
+      "WHERE nome = 'Ana';"
+    ],
+    "respostas": ["UPDATE"],
+    "dica": "É 'atualizar' em inglês.",
+    "explicacao": "UPDATE muda só as linhas que passam no WHERE. Sem o WHERE, todas as idades da tabela virariam 20.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE cadastro(nome TEXT, idade INT);",
+        "INSERT INTO cadastro VALUES ('Ana', 200), ('Rui', 31);",
+        "@@",
+        "SELECT nome, idade FROM cadastro;"
+      ],
+      "saida": "Ana|20\nRui|31"
+    }
+  },
+  {
+    "nivel": 4,
+    "pergunta": "Há uma linha de teste no meio dos dados de verdade. Que comando apaga essa linha?",
+    "codigo": [
+      "____ FROM cadastro",
+      "WHERE nome = 'teste';"
+    ],
+    "respostas": ["DELETE"],
+    "dica": "É 'apagar' em inglês, e também uma tecla.",
+    "explicacao": "DELETE apaga as linhas que passam no WHERE. Sem o WHERE, a tabela inteira fica vazia. Vale conferir antes, com um SELECT.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE cadastro(nome TEXT);",
+        "INSERT INTO cadastro VALUES ('Ana'), ('teste'), ('Rui');",
+        "@@",
+        "SELECT nome FROM cadastro;"
+      ],
+      "saida": "Ana\nRui"
+    }
+  },
+  {
+    "nivel": 5,
+    "pergunta": "Quantas mensagens chegaram em cada dia? O que falta para contar dia por dia?",
+    "codigo": [
+      "SELECT dia, COUNT(*) AS mensagens",
+      "FROM fio",
+      "____ dia;"
+    ],
+    "respostas": ["GROUP BY"],
+    "dica": "São duas palavras: junte as linhas em grupos, um por dia.",
+    "explicacao": "GROUP BY junta as linhas do mesmo dia, e COUNT(*) conta quantas há em cada grupo.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE fio(texto TEXT, dia TEXT);",
+        "INSERT INTO fio VALUES ('oi', 'seg'), ('olá', 'ter'), ('ei', 'seg');",
+        "@@"
+      ],
+      "saida": "seg|2\nter|1"
+    }
+  },
+  {
+    "nivel": 5,
+    "pergunta": "Liste todos os pedidos, até os que ainda esperam resposta. Que junção guarda quem não tem par?",
+    "codigo": [
+      "SELECT p.id, r.texto",
+      "FROM pedidos p",
+      "____ respostas r ON r.pedido = p.id;"
+    ],
+    "respostas": ["LEFT JOIN", "LEFT OUTER JOIN"],
+    "dica": "É um JOIN que guarda tudo o que está na tabela da esquerda.",
+    "explicacao": "LEFT JOIN mantém todas as linhas da primeira tabela e põe NULL onde não há par. Um JOIN comum esconderia quem ainda espera.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE pedidos(id INT);",
+        "CREATE TABLE respostas(pedido INT, texto TEXT);",
+        "INSERT INTO pedidos VALUES (1), (2), (3);",
+        "INSERT INTO respostas VALUES (1, 'sim'), (3, 'não'), (9, 'oi');",
+        "@@"
+      ],
+      "saida": "1|sim\n2|\n3|não"
+    }
+  },
+  {
+    "nivel": 5,
+    "pergunta": "O pedido sem resposta está vazio (NULL). Que função mostra outro texto no lugar?",
+    "codigo": [
+      "SELECT id, ____(resposta, 'esperando')",
+      "FROM pedidos;"
     ],
     "respostas": ["COALESCE", "IFNULL"],
     "dica": "Começa com C e devolve o primeiro valor da lista que não é NULL.",
     "explicacao": "COALESCE devolve o primeiro valor que não é NULL. IFNULL faz o mesmo com dois valores, mas só existe em alguns bancos.",
     "prova": {
-      "modelo": ["CREATE TABLE bugs(bug TEXT, dono TEXT);", "INSERT INTO bugs VALUES ('login', 'Ana'), ('boleto', NULL);", "@@"],
-      "saida": "login|Ana\nboleto|ninguém"
-    }
-  },
-  {
-    "nivel": 4,
-    "pergunta": "Dê um apelido a cada bug, conforme a idade. Que palavra abre as condições?",
-    "codigo": [
-      "SELECT bug,",
-      "       ____ WHEN anos > 10 THEN 'lenda'",
-      "            ELSE 'novato' END AS tipo",
-      "FROM bugs;"
-    ],
-    "respostas": ["CASE"],
-    "dica": "É a mesma palavra que aparece dentro de um switch.",
-    "explicacao": "CASE testa as condições na ordem e devolve o valor da primeira que for verdadeira. ELSE vale quando nenhuma passa, e END fecha.",
-    "prova": {
-      "modelo": ["CREATE TABLE bugs(bug TEXT, anos INT);", "INSERT INTO bugs VALUES ('login', 20), ('boleto', 1);", "@@"],
-      "saida": "login|lenda\nboleto|novato"
-    }
-  },
-  {
-    "nivel": 4,
-    "pergunta": "O relatório antigo diz que só há este número de bugs. Que número é?",
-    "codigo": [
-      "WITH bugs(id, dono) AS (",
-      "  VALUES (1, 'Ana'), (2, NULL), (3, NULL)",
-      ")",
-      "SELECT COUNT(dono) FROM bugs;"
-    ],
-    "respostas": ["1"],
-    "dica": "COUNT(*) conta linhas. COUNT(coluna) conta outra coisa.",
-    "explicacao": "COUNT(dono) só conta as linhas em que dono tem valor. Para contar todos os bugs, seria COUNT(*), que daria 3.",
-    "prova": {}
-  },
-  {
-    "nivel": 5,
-    "pergunta": "Numere as mensagens de cada fio, da mais nova para a mais velha. O que separa a conta por fio?",
-    "codigo": [
-      "SELECT fio, texto, ROW_NUMBER() OVER (",
-      "         ____ fio ORDER BY hora DESC",
-      "       ) AS n",
-      "FROM mensagens;"
-    ],
-    "respostas": ["PARTITION BY"],
-    "dica": "Duas palavras: 'divida por'. É o GROUP BY das janelas.",
-    "explicacao": "PARTITION BY recomeça a numeração em cada fio, sem juntar as linhas. Quem fica com n = 1 é a mensagem mais nova daquele fio.",
-    "prova": {
       "modelo": [
-        "CREATE TABLE mensagens(fio TEXT, texto TEXT, hora INT);",
-        "INSERT INTO mensagens VALUES ('a', 'oi', 1), ('b', 'olá', 2), ('a', 'oi de novo', 3);",
+        "CREATE TABLE pedidos(id INT, resposta TEXT);",
+        "INSERT INTO pedidos VALUES (1, 'sim'), (2, NULL);",
         "@@"
       ],
-      "saida": "a|oi de novo|1\na|oi|2\nb|olá|1"
+      "saida": "1|sim\n2|esperando"
     }
   },
   {
     "nivel": 5,
-    "pergunta": "Quais pedidos nunca tiveram resposta?",
+    "pergunta": "Que mensagens são de 10 a 20 de maio? Que palavra pega um intervalo?",
     "codigo": [
-      "SELECT p.id",
-      "FROM pedidos p",
-      "WHERE ____ (",
-      "  SELECT 1 FROM respostas r",
-      "  WHERE r.pedido = p.id",
-      ");"
+      "SELECT texto",
+      "FROM mensagens",
+      "WHERE dia ____ '2026-05-10' AND '2026-05-20';"
     ],
-    "respostas": ["NOT EXISTS"],
-    "dica": "Duas palavras: 'não existe', em inglês.",
-    "explicacao": "NOT EXISTS fica com a linha quando a consulta de dentro não acha nada. Ao contrário do NOT IN, não tropeça quando há um NULL.",
+    "respostas": ["BETWEEN"],
+    "dica": "É 'entre' em inglês.",
+    "explicacao": "BETWEEN inclui as duas pontas. Datas escritas como ano-mês-dia podem ser comparadas até como texto: a ordem é a mesma.",
     "prova": {
       "modelo": [
-        "CREATE TABLE pedidos(id INT);",
-        "CREATE TABLE respostas(pedido INT);",
-        "INSERT INTO pedidos VALUES (1), (2), (3);",
-        "INSERT INTO respostas VALUES (1), (3), (NULL);",
+        "CREATE TABLE mensagens(texto TEXT, dia TEXT);",
+        "INSERT INTO mensagens VALUES ('a', '2026-05-09'), ('b', '2026-05-10'), ('c', '2026-05-20'), ('d', '2026-05-21');",
         "@@"
       ],
-      "saida": "2"
-    }
-  },
-  {
-    "nivel": 5,
-    "pergunta": "Que números aparecem, de cima para baixo?",
-    "codigo": [
-      "WITH teia(hora, patas) AS (",
-      "  VALUES (1, 2), (2, 3), (3, 3)",
-      ")",
-      "SELECT SUM(patas) OVER (ORDER BY hora)",
-      "FROM teia;"
-    ],
-    "respostas": ["2 5 8"],
-    "dica": "Com ORDER BY dentro do OVER, a soma vai só até a linha atual.",
-    "explicacao": "É a soma acumulada: 2, depois 2 + 3 = 5, depois 5 + 3 = 8. Sem o ORDER BY, as três linhas mostrariam 8.",
-    "prova": {}
-  },
-  {
-    "nivel": 6,
-    "pergunta": "Ache os nomes que começam com R. Que símbolo vale por qualquer resto?",
-    "codigo": [
-      "SELECT nome",
-      "FROM raposas",
-      "WHERE nome LIKE 'R____';"
-    ],
-    "respostas": ["%"],
-    "dica": "No LIKE, ele faz o papel do .* da regex. Costuma ficar na tecla do 5.",
-    "explicacao": "% vale por qualquer sequência de caracteres, até nenhuma. Para um caractere só, seria o sublinhado.",
-    "prova": {
-      "modelo": ["CREATE TABLE raposas(nome TEXT);", "INSERT INTO raposas VALUES ('Ruiva'), ('Aurora'), ('Rex');", "@@"],
-      "saida": "Ruiva\nRex"
+      "saida": "b\nc"
     }
   },
   {
@@ -305,6 +416,40 @@
     "prova": {}
   },
   {
+    "nivel": 6,
+    "pergunta": "Cole um ponto de exclamação no fim do nome. Que operador do SQL padrão junta textos?",
+    "codigo": [
+      "SELECT nome ____ '!'",
+      "FROM raposas;  -- Ruiva!"
+    ],
+    "respostas": ["||"],
+    "dica": "É a barra em pé, duas vezes.",
+    "explicacao": "|| cola dois textos no SQLite, no PostgreSQL e no Oracle. No MySQL, a função é CONCAT(nome, '!').",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE raposas(nome TEXT);",
+        "INSERT INTO raposas VALUES ('Ruiva');",
+        "@@"
+      ],
+      "saida": "Ruiva!"
+    }
+  },
+  {
+    "nivel": 6,
+    "pergunta": "No LIKE, o % vale por qualquer texto, até nenhum. O que a consulta devolve?",
+    "codigo": [
+      "WITH raposas(nome) AS (",
+      "  VALUES ('ruiva'), ('rex'), ('aurora'), ('fog')",
+      ")",
+      "SELECT COUNT(*) FROM raposas",
+      "WHERE nome NOT LIKE '%a%';"
+    ],
+    "respostas": ["2"],
+    "dica": "Conte os nomes que não têm nenhuma letra a.",
+    "explicacao": "'%a%' pega todo nome com um a, em qualquer lugar: ruiva e aurora. O NOT fica com os outros dois, rex e fog.",
+    "prova": {}
+  },
+  {
     "nivel": 7,
     "pergunta": "O ouro sai de um cofre e entra no outro, ou nada acontece. Que comando confirma as duas mudanças?",
     "codigo": [
@@ -332,36 +477,66 @@
   },
   {
     "nivel": 7,
-    "pergunta": "Dois braços gravam o mesmo peixe. Em vez de dar erro, some ao que já havia. Que verbo falta?",
+    "pergunta": "Que recursos são disputados por mais de um braço? Que palavra filtra os grupos já contados?",
     "codigo": [
-      "INSERT INTO pesca (peixe, total)",
-      "VALUES ('atum', 3)",
-      "ON CONFLICT (peixe)",
-      "DO ____ SET total = total + 3;"
+      "SELECT recurso, COUNT(*) AS bracos",
+      "FROM disputas",
+      "GROUP BY recurso",
+      "____ COUNT(*) > 1;"
     ],
-    "respostas": ["UPDATE"],
-    "dica": "É o verbo que muda uma linha que já existe.",
-    "explicacao": "ON CONFLICT diz o que fazer quando a chave já existe. DO UPDATE muda a linha, e DO NOTHING a deixaria como está.",
+    "respostas": ["HAVING"],
+    "dica": "Não é WHERE: ele filtra as linhas antes de os grupos existirem.",
+    "explicacao": "HAVING filtra os grupos já contados. WHERE vem antes do GROUP BY e só enxerga linhas soltas.",
     "prova": {
-      "modelo": ["CREATE TABLE pesca(peixe TEXT PRIMARY KEY, total INT);", "INSERT INTO pesca VALUES ('atum', 7);", "@@", "SELECT peixe, total FROM pesca;"],
-      "saida": "atum|10"
+      "modelo": [
+        "CREATE TABLE disputas(braco INT, recurso TEXT);",
+        "INSERT INTO disputas VALUES (1, 'baú'), (2, 'mastro'), (3, 'baú'), (4, 'baú');",
+        "@@"
+      ],
+      "saida": "baú|3"
     }
   },
   {
     "nivel": 7,
-    "pergunta": "Dois braços empatam em primeiro. Que função dá os lugares 1, 1 e 2, sem pular número?",
+    "pergunta": "Dois braços empatam como os mais fortes, e os dois devem aparecer. Que função falta?",
     "codigo": [
-      "SELECT braco, ____() OVER (",
-      "         ORDER BY tempo",
-      "       ) AS lugar",
-      "FROM corrida;"
+      "SELECT nome",
+      "FROM bracos",
+      "WHERE forca = (",
+      "  SELECT ____(forca) FROM bracos",
+      ");"
     ],
-    "respostas": ["DENSE_RANK"],
-    "dica": "RANK() daria 1, 1 e 3. Diga que a numeração é densa, com _ no meio.",
-    "explicacao": "DENSE_RANK não pula lugar depois de um empate. RANK pula, e ROW_NUMBER dá números diferentes até para quem empatou.",
+    "respostas": ["MAX"],
+    "dica": "A consulta de dentro precisa achar a maior força.",
+    "explicacao": "A consulta de dentro devolve o maior valor, e a de fora traz todos os que têm esse valor. ORDER BY com LIMIT 1 mostraria só um dos dois.",
     "prova": {
-      "modelo": ["CREATE TABLE corrida(braco TEXT, tempo INT);", "INSERT INTO corrida VALUES ('a', 4), ('b', 4), ('c', 9);", "@@"],
-      "saida": "a|1\nb|1\nc|2"
+      "modelo": [
+        "CREATE TABLE bracos(nome TEXT, forca INT);",
+        "INSERT INTO bracos VALUES ('a', 4), ('b', 9), ('c', 9);",
+        "@@"
+      ],
+      "saida": "b\nc"
+    }
+  },
+  {
+    "nivel": 7,
+    "pergunta": "Dois braços não podem ter o mesmo número, que é a identidade da linha. Que regra falta?",
+    "codigo": [
+      "CREATE TABLE bracos (",
+      "  numero INTEGER ____,",
+      "  lado   TEXT",
+      ");"
+    ],
+    "respostas": ["PRIMARY KEY", "UNIQUE", "UNIQUE NOT NULL", "NOT NULL UNIQUE", "PRIMARY KEY NOT NULL", "NOT NULL PRIMARY KEY"],
+    "dica": "'Chave primária', em inglês.",
+    "explicacao": "PRIMARY KEY recusa números repetidos e diz qual coluna identifica a linha. É por ela que as outras tabelas apontam para esta.",
+    "prova": {
+      "modelo": [
+        "@@",
+        "INSERT OR IGNORE INTO bracos VALUES (1, 'esquerdo'), (1, 'direito');",
+        "SELECT COUNT(*) FROM bracos;"
+      ],
+      "saida": "1"
     }
   },
   {
@@ -377,21 +552,6 @@
     "dica": "Inteiro dividido por inteiro dá inteiro, e o resto some.",
     "explicacao": "O que vem depois da vírgula é jogado fora, sem arredondar. Para receber 3.5, um dos lados precisa ser decimal, como em 7.0 / 2.",
     "prova": {}
-  },
-  {
-    "nivel": 8,
-    "pergunta": "Mostre o peso com duas casas. Que função arredonda para o valor mais próximo?",
-    "codigo": [
-      "SELECT nome, ____(peso, 2)",
-      "FROM golens;  -- 2.718 vira 2.72"
-    ],
-    "respostas": ["ROUND"],
-    "dica": "É 'redondo' em inglês.",
-    "explicacao": "ROUND(valor, casas) vai para o mais próximo. A função TRUNC, nos bancos que têm, só corta: 2.718 viraria 2.71.",
-    "prova": {
-      "modelo": ["CREATE TABLE golens(nome TEXT, peso REAL);", "INSERT INTO golens VALUES ('Pedra', 2.718);", "@@"],
-      "saida": "Pedra|2.72"
-    }
   },
   {
     "nivel": 8,
@@ -415,26 +575,43 @@
     }
   },
   {
-    "nivel": 9,
-    "pergunta": "A consulta de dentro enxerga a de fora por um apelido. Que apelido falta?",
+    "nivel": 8,
+    "pergunta": "Inteiro com inteiro perde a vírgula. Que tipo guarda números quebrados no SQLite?",
     "codigo": [
-      "SELECT nome",
-      "FROM cavaleiros ____",
-      "WHERE forca > (",
-      "  SELECT AVG(forca) FROM cavaleiros",
-      "  WHERE reino = c.reino",
-      ");"
+      "SELECT CAST(ouro AS ____) / herdeiros",
+      "FROM tesouro;  -- 7 e 2 dão 3.5"
     ],
-    "respostas": ["c", "AS c"],
-    "dica": "Veja quem é chamado lá dentro, antes de .reino.",
-    "explicacao": "Dentro do parêntese, reino é o da tabela de dentro, e c.reino é o da linha de fora. Cada um é comparado com a média do seu reino.",
+    "respostas": ["REAL", "FLOAT", "DOUBLE", "DOUBLE PRECISION"],
+    "dica": "É como a matemática chama os números com vírgula.",
+    "explicacao": "CAST troca o tipo só para esta conta. Com REAL de um dos lados, a divisão guarda a vírgula. Em outros bancos há FLOAT e NUMERIC.",
     "prova": {
       "modelo": [
-        "CREATE TABLE cavaleiros(nome TEXT, forca INT, reino TEXT);",
-        "INSERT INTO cavaleiros VALUES ('Ana', 9, 'sol'), ('Rui', 5, 'sol'), ('Lia', 8, 'gelo'), ('Noa', 2, 'gelo');",
+        "CREATE TABLE tesouro(ouro INT, herdeiros INT);",
+        "INSERT INTO tesouro VALUES (7, 2);",
         "@@"
       ],
-      "saida": "Ana\nLia"
+      "saida": "3.5"
+    }
+  },
+  {
+    "nivel": 8,
+    "pergunta": "Dê um rótulo a cada golem, conforme o peso. Que palavra abre as condições?",
+    "codigo": [
+      "SELECT nome,",
+      "       ____ WHEN peso > 5 THEN 'pesado'",
+      "            ELSE 'leve' END AS tipo",
+      "FROM golens;"
+    ],
+    "respostas": ["CASE"],
+    "dica": "É a mesma palavra que aparece dentro de um switch.",
+    "explicacao": "CASE testa as condições na ordem e devolve o valor da primeira que for verdadeira. ELSE vale quando nenhuma passa, e END fecha.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE golens(nome TEXT, peso INT);",
+        "INSERT INTO golens VALUES ('Ferro', 9), ('Palha', 1);",
+        "@@"
+      ],
+      "saida": "Ferro|pesado\nPalha|leve"
     }
   },
   {
@@ -471,6 +648,47 @@
     "dica": "O último x é o da tabela que está no último FROM.",
     "explicacao": "Cada tabela tem o seu x. A b guarda os valores de a vezes 10, e a consulta de fora só enxerga a b: 10 + 20 = 30.",
     "prova": {}
+  },
+  {
+    "nivel": 9,
+    "pergunta": "A mesma tabela aparece duas vezes: quem treina e quem ensina. Que apelido falta?",
+    "codigo": [
+      "SELECT c.nome, m.nome AS mestre",
+      "FROM cavaleiros c",
+      "JOIN cavaleiros ____ ON m.id = c.mestre;"
+    ],
+    "respostas": ["m", "AS m"],
+    "dica": "Veja que letra aparece antes de .id e ainda não foi definida.",
+    "explicacao": "Só o apelido diz de qual das duas vezes é cada coluna: c é quem treina, e m, quem ensina. É um self join.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE cavaleiros(id INT, nome TEXT, mestre INT);",
+        "INSERT INTO cavaleiros VALUES (1, 'Ana', NULL), (2, 'Rui', 1), (3, 'Lia', 1);",
+        "@@"
+      ],
+      "saida": "Rui|Ana\nLia|Ana"
+    }
+  },
+  {
+    "nivel": 9,
+    "pergunta": "O escudeiro só pode seguir um cavaleiro que existe. Que palavra liga as duas tabelas?",
+    "codigo": [
+      "CREATE TABLE escudeiros (",
+      "  nome      TEXT,",
+      "  cavaleiro INTEGER ____ cavaleiros(id)",
+      ");"
+    ],
+    "respostas": ["REFERENCES"],
+    "dica": "É 'faz referência a', numa palavra só, em inglês.",
+    "explicacao": "É a chave estrangeira: o banco recusa um cavaleiro que não está na outra tabela. No SQLite, é preciso ligar com PRAGMA foreign_keys = ON.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE cavaleiros(id INTEGER PRIMARY KEY);",
+        "@@",
+        "SELECT \"table\" FROM pragma_foreign_key_list('escudeiros');"
+      ],
+      "saida": "cavaleiros"
+    }
   },
   {
     "nivel": 10,
@@ -519,6 +737,20 @@
     "prova": { "saida": "4" }
   },
   {
+    "nivel": 10,
+    "pergunta": "Uma das notas está vazia. O que a consulta devolve?",
+    "codigo": [
+      "WITH notas(x) AS (",
+      "  VALUES (10), (NULL), (15)",
+      ")",
+      "SELECT AVG(x) FROM notas;"
+    ],
+    "respostas": ["12.5"],
+    "dica": "A linha vazia entra na conta?",
+    "explicacao": "AVG pula o NULL: (10 + 15) / 2 = 12.5. Se o vazio quer dizer zero, use AVG(COALESCE(x, 0)), que dá 8.3.",
+    "prova": {}
+  },
+  {
     "nivel": 11,
     "pergunta": "Procurar por nome lê a tabela inteira. O que criar para achar direto?",
     "codigo": [
@@ -551,18 +783,32 @@
   },
   {
     "nivel": 11,
-    "pergunta": "O número dobra a cada linha. O que a consulta devolve?",
+    "pergunta": "O ON foi esquecido, e cada linha casa com todas as outras. O que a consulta devolve?",
     "codigo": [
-      "WITH RECURSIVE g(n) AS (",
-      "  SELECT 1",
-      "  UNION ALL",
-      "  SELECT n * 2 FROM g WHERE n < 1000",
-      ")",
-      "SELECT COUNT(*) FROM g;"
+      "WITH a(x) AS (VALUES (1), (2), (3)),",
+      "     b(y) AS (VALUES (1), (2), (3), (4))",
+      "SELECT COUNT(*) FROM a JOIN b;"
     ],
-    "respostas": ["11"],
-    "dica": "Conte os números: 1, 2, 4, 8... até 1024.",
-    "explicacao": "Bastam 11 linhas para passar de mil, e 21 para passar de um milhão. O que dobra a cada passo cresce muito depressa.",
+    "respostas": ["12"],
+    "dica": "Cada uma das 3 linhas de a encontra as 4 de b.",
+    "explicacao": "São 3 vezes 4 pares. Com mil linhas de cada lado, seria um milhão. Se a consulta não acaba nunca, procure um ON esquecido.",
+    "prova": {}
+  },
+  {
+    "nivel": 11,
+    "pergunta": "UNION ALL empilha tudo, até o que se repete. O que a consulta devolve?",
+    "codigo": [
+      "SELECT COUNT(*) FROM (",
+      "  SELECT 'cauda'",
+      "  UNION ALL",
+      "  SELECT 'cauda'",
+      "  UNION ALL",
+      "  SELECT 'boca'",
+      ") AS cobra;"
+    ],
+    "respostas": ["3"],
+    "dica": "Conte os SELECT de dentro.",
+    "explicacao": "UNION ALL não tira os repetidos, e por isso é mais rápido. Com UNION, seriam 2 linhas.",
     "prova": {}
   },
   {
@@ -583,55 +829,61 @@
   },
   {
     "nivel": 12,
-    "pergunta": "O x cai pela metade até não passar de 10. O que a consulta devolve?",
+    "pergunta": "As voltas devem ir de 1 até 5 e parar. Que sinal falta?",
     "codigo": [
-      "WITH RECURSIVE n(x) AS (",
-      "  SELECT 100",
+      "WITH RECURSIVE voltas(n) AS (",
+      "  SELECT 1",
       "  UNION ALL",
-      "  SELECT x / 2 FROM n WHERE x > 10",
+      "  SELECT n + 1 FROM voltas WHERE n ____ 5",
       ")",
-      "SELECT COUNT(*) FROM n;"
+      "SELECT MAX(n) FROM voltas;  -- 5"
     ],
-    "respostas": ["5"],
-    "dica": "100, 50, 25, 12... e falta um. O 12 ainda passa no teste.",
-    "explicacao": "As linhas são 100, 50, 25, 12 e 6. O 6 entra porque quem é testado é o 12, e só então a recursão para.",
-    "prova": {}
+    "respostas": ["<", "<>", "!="],
+    "dica": "Quando o n já é 5, não pode nascer mais nenhuma linha.",
+    "explicacao": "A linha seguinte só nasce se o n de antes é menor que 5. Com <=, o 5 ainda criaria o 6. Sem o WHERE, a consulta não acabaria.",
+    "prova": { "saida": "5" }
   },
   {
     "nivel": 12,
-    "pergunta": "As estradas dão a volta, e a busca não acaba. O que usar no lugar de UNION ALL para não repetir cidade?",
+    "pergunta": "O DELETE foi sem WHERE, e os leões sumiram! Nada foi confirmado ainda. Que comando desfaz?",
     "codigo": [
-      "WITH RECURSIVE rota(cidade) AS (",
-      "  SELECT 'A'",
-      "  ____",
-      "  SELECT para FROM estradas",
-      "  JOIN rota ON de = cidade",
-      ")",
-      "SELECT COUNT(*) FROM rota;  -- 3"
+      "BEGIN;",
+      "DELETE FROM leoes;",
+      "____;",
+      "SELECT COUNT(*) FROM leoes;  -- 3"
     ],
-    "respostas": ["UNION"],
-    "dica": "Tire uma palavra de UNION ALL.",
-    "explicacao": "UNION joga fora as linhas repetidas. Quando a volta se fecha, não sobra nenhuma cidade nova, e a recursão termina.",
+    "respostas": ["ROLLBACK", "ROLLBACK TRANSACTION"],
+    "dica": "'Rolar para trás' em inglês, tudo junto.",
+    "explicacao": "ROLLBACK desfaz tudo desde o BEGIN. Depois do COMMIT, já não dá: só com uma cópia de segurança.",
     "prova": {
-      "modelo": ["CREATE TABLE estradas(de TEXT, para TEXT);", "INSERT INTO estradas VALUES ('A','B'), ('B','C'), ('C','A');", "@@"],
+      "modelo": [
+        "CREATE TABLE leoes(nome TEXT);",
+        "INSERT INTO leoes VALUES ('Leo'), ('Nala'), ('Kira');",
+        "@@"
+      ],
       "saida": "3"
     }
   },
   {
-    "nivel": 13,
-    "pergunta": "Dois mamutes não podem ter o mesmo id, que é a identidade da linha. Que regra falta?",
+    "nivel": 12,
+    "pergunta": "Que leões ainda estão soltos, fora de qualquer jaula? O que falta?",
     "codigo": [
-      "CREATE TABLE mamutes (",
-      "  id   INTEGER ____,",
-      "  nome TEXT",
-      ");"
+      "SELECT nome",
+      "FROM leoes",
+      "WHERE id ____ (SELECT leao FROM jaulas);"
     ],
-    "respostas": ["PRIMARY KEY", "UNIQUE", "UNIQUE NOT NULL", "NOT NULL UNIQUE", "PRIMARY KEY NOT NULL", "NOT NULL PRIMARY KEY"],
-    "dica": "'Chave primária', em inglês.",
-    "explicacao": "PRIMARY KEY recusa ids repetidos e diz qual coluna identifica a linha. É por ela que as outras tabelas apontam para esta.",
+    "respostas": ["NOT IN"],
+    "dica": "Duas palavras em inglês: 'não' e 'em'.",
+    "explicacao": "NOT IN fica com quem não aparece na consulta de dentro. Cuidado: se ela trouxer um NULL, o resultado vem vazio.",
     "prova": {
-      "modelo": ["@@", "INSERT OR IGNORE INTO mamutes VALUES (1, 'Ada'), (1, 'Bia');", "SELECT COUNT(*) FROM mamutes;"],
-      "saida": "1"
+      "modelo": [
+        "CREATE TABLE leoes(id INT, nome TEXT);",
+        "CREATE TABLE jaulas(leao INT);",
+        "INSERT INTO leoes VALUES (1, 'Leo'), (2, 'Nala'), (3, 'Kira');",
+        "INSERT INTO jaulas VALUES (1), (3);",
+        "@@"
+      ],
+      "saida": "Nala"
     }
   },
   {
@@ -653,34 +905,74 @@
   },
   {
     "nivel": 13,
-    "pergunta": "A presa só pode ser de um mamute que existe. Que palavra liga as duas tabelas?",
+    "pergunta": "Se o mamute sai da tabela, as presas dele saem junto. Que palavra falta?",
     "codigo": [
       "CREATE TABLE presas (",
       "  id     INTEGER PRIMARY KEY,",
-      "  mamute INTEGER ____ mamutes(id)",
+      "  mamute INTEGER REFERENCES mamutes(id)",
+      "         ON DELETE ____",
       ");"
     ],
-    "respostas": ["REFERENCES"],
-    "dica": "É 'faz referência a', numa palavra só, em inglês.",
-    "explicacao": "É a chave estrangeira: o banco recusa um mamute que não está na outra tabela. No SQLite, é preciso ligar com PRAGMA foreign_keys = ON.",
+    "respostas": ["CASCADE"],
+    "dica": "É 'cascata' em inglês: uma queda puxa a outra.",
+    "explicacao": "CASCADE apaga junto as linhas que apontavam para a que saiu. Com SET NULL elas ficariam sem dono, e com RESTRICT o DELETE seria recusado.",
     "prova": {
-      "modelo": ["CREATE TABLE mamutes(id INTEGER PRIMARY KEY);", "@@", "SELECT \"table\" FROM pragma_foreign_key_list('presas');"],
-      "saida": "mamutes"
+      "modelo": [
+        "PRAGMA foreign_keys = ON;",
+        "CREATE TABLE mamutes(id INTEGER PRIMARY KEY);",
+        "@@",
+        "INSERT INTO mamutes VALUES (1), (2);",
+        "INSERT INTO presas VALUES (5, 1), (6, 1), (7, 2);",
+        "DELETE FROM mamutes WHERE id = 1;",
+        "SELECT id FROM presas;"
+      ],
+      "saida": "7"
     }
   },
   {
-    "nivel": 14,
-    "pergunta": "O preço foi guardado como texto. Que função troca o tipo antes da soma?",
+    "nivel": 13,
+    "pergunta": "Cada mamute é pesado uma vez por ano, e nunca duas no mesmo ano. Que coluna completa a chave?",
     "codigo": [
-      "SELECT SUM(____(preco AS INTEGER))",
-      "FROM penas;"
+      "CREATE TABLE medidas (",
+      "  mamute INTEGER,",
+      "  ano    INTEGER,",
+      "  peso   INTEGER,",
+      "  PRIMARY KEY (mamute, ____)",
+      ");"
     ],
-    "respostas": ["CAST"],
-    "dica": "Quatro letras. Em inglês, também é o elenco de um filme.",
-    "explicacao": "CAST(valor AS tipo) converte. Como texto, '9' vem depois de '10', e uma ordem ou um máximo sairiam errados.",
+    "respostas": ["ano"],
+    "dica": "Junto com o mamute, o que não pode se repetir?",
+    "explicacao": "A chave é o par: o mamute 1 pode ter uma linha em 2025 e outra em 2026, mas não duas em 2026. É uma chave composta.",
     "prova": {
-      "modelo": ["CREATE TABLE penas(preco TEXT);", "INSERT INTO penas VALUES ('9'), ('10');", "@@"],
-      "saida": "19"
+      "modelo": [
+        "@@",
+        "INSERT OR IGNORE INTO medidas VALUES (1, 2025, 50), (1, 2026, 60), (1, 2026, 70), (2, 2026, 60);",
+        "SELECT COUNT(*) FROM medidas;"
+      ],
+      "saida": "3"
+    }
+  },
+  {
+    "nivel": 13,
+    "pergunta": "O peso é sempre carne mais osso, e ninguém pode gravar outro valor. Que palavra falta?",
+    "codigo": [
+      "CREATE TABLE mamutes (",
+      "  carne INT,",
+      "  osso  INT,",
+      "  peso  INT ____ ALWAYS AS (carne + osso)",
+      ");"
+    ],
+    "respostas": ["GENERATED"],
+    "dica": "É 'gerado' em inglês.",
+    "explicacao": "Uma coluna gerada é calculada pelo banco a partir das outras. Gravar nela dá erro, e por isso ela nunca fica desatualizada.",
+    "prova": {
+      "modelo": [
+        "@@",
+        "INSERT INTO mamutes(carne, osso) VALUES (60, 20);",
+        "UPDATE mamutes SET osso = 30;",
+        "SELECT peso FROM mamutes;"
+      ],
+      "saida": "90"
     }
   },
   {
@@ -699,17 +991,63 @@
   },
   {
     "nivel": 14,
-    "pergunta": "Cole um ponto de exclamação no nome. Que operador do SQL padrão junta textos?",
+    "pergunta": "O cisne ganhou uma coroa, e a tabela, uma coluna. Que comando muda a tabela sem perder os dados?",
     "codigo": [
-      "SELECT nome ____ '!'",
-      "FROM cisnes;  -- Odete!"
+      "____ cisnes",
+      "ADD COLUMN coroa TEXT;"
     ],
-    "respostas": ["||"],
-    "dica": "É a barra em pé, duas vezes.",
-    "explicacao": "|| cola dois textos no SQLite, no PostgreSQL e no Oracle. No MySQL, a função é CONCAT(nome, '!').",
+    "respostas": ["ALTER TABLE"],
+    "dica": "Duas palavras em inglês: 'altere' e 'tabela'.",
+    "explicacao": "ALTER TABLE muda a forma da tabela: acrescenta, tira ou renomeia colunas. Quem já estava lá fica com NULL na coluna nova.",
     "prova": {
-      "modelo": ["CREATE TABLE cisnes(nome TEXT);", "INSERT INTO cisnes VALUES ('Odete');", "@@"],
-      "saida": "Odete!"
+      "modelo": [
+        "CREATE TABLE cisnes(nome TEXT);",
+        "INSERT INTO cisnes VALUES ('Odete');",
+        "@@",
+        "SELECT nome, coroa FROM cisnes;"
+      ],
+      "saida": "Odete|"
+    }
+  },
+  {
+    "nivel": 14,
+    "pergunta": "Conte todas as aves e, ao lado, só as que voam. Que palavra põe um WHERE dentro da conta?",
+    "codigo": [
+      "SELECT COUNT(*),",
+      "       COUNT(*) ____ (WHERE voa = 1)",
+      "FROM aves;"
+    ],
+    "respostas": ["FILTER"],
+    "dica": "É 'filtro' em inglês.",
+    "explicacao": "FILTER vale só para a conta em que está, e a outra continua com todas as linhas. Existe no SQLite e no PostgreSQL.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE aves(nome TEXT, voa INT);",
+        "INSERT INTO aves VALUES ('pato', 1), ('cisne', 1), ('pinguim', 0);",
+        "@@"
+      ],
+      "saida": "3|2"
+    }
+  },
+  {
+    "nivel": 14,
+    "pergunta": "Quantos cisnes há em cada lago? COUNT contaria até os zeros. Que função falta?",
+    "codigo": [
+      "SELECT lago,",
+      "  ____(CASE WHEN ave = 'cisne' THEN 1 ELSE 0 END)",
+      "FROM lagos",
+      "GROUP BY lago;"
+    ],
+    "respostas": ["SUM"],
+    "dica": "Cada cisne vale 1, e cada outra ave, 0. Junte esses números.",
+    "explicacao": "O CASE troca cada linha por 1 ou 0, e SUM junta tudo. Com um CASE para cada ave, as linhas viram colunas: é uma tabela dinâmica.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE lagos(lago TEXT, ave TEXT);",
+        "INSERT INTO lagos VALUES ('norte', 'cisne'), ('norte', 'pato'), ('norte', 'cisne'), ('sul', 'pato');",
+        "@@"
+      ],
+      "saida": "norte|2\nsul|0"
     }
   },
   {
@@ -752,34 +1090,51 @@
   },
   {
     "nivel": 15,
-    "pergunta": "Há quatro linhas, duas delas vazias. O que a consulta devolve?",
+    "pergunta": "Quais pedidos nunca tiveram resposta?",
     "codigo": [
-      "WITH pistas(x) AS (",
-      "  VALUES (1), (NULL), (3), (NULL)",
-      ")",
-      "SELECT COUNT(x) FROM pistas;"
+      "SELECT p.id",
+      "FROM pedidos p",
+      "WHERE ____ (",
+      "  SELECT 1 FROM respostas r",
+      "  WHERE r.pedido = p.id",
+      ");"
     ],
-    "respostas": ["2"],
-    "dica": "COUNT(*) conta linhas. COUNT(x) conta outra coisa.",
-    "explicacao": "COUNT(coluna) só conta os valores que não são NULL. COUNT(*) daria 4.",
-    "prova": {}
+    "respostas": ["NOT EXISTS"],
+    "dica": "Duas palavras: 'não existe', em inglês.",
+    "explicacao": "NOT EXISTS fica com a linha quando a consulta de dentro não acha nada. Ao contrário do NOT IN, não tropeça quando há um NULL.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE pedidos(id INT);",
+        "CREATE TABLE respostas(pedido INT);",
+        "INSERT INTO pedidos VALUES (1), (2), (3);",
+        "INSERT INTO respostas VALUES (1), (3), (NULL);",
+        "@@"
+      ],
+      "saida": "2"
+    }
   },
   {
-    "nivel": 16,
-    "pergunta": "UNION ALL empilha tudo, até o que se repete. O que a consulta devolve?",
+    "nivel": 15,
+    "pergunta": "COUNT(*) daria 1 até para a trilha que ninguém visitou. O que contar para dar 0?",
     "codigo": [
-      "SELECT COUNT(*) FROM (",
-      "  SELECT 'lobo'",
-      "  UNION ALL",
-      "  SELECT 'lobo'",
-      "  UNION ALL",
-      "  SELECT 'urso'",
-      ") AS matilha;"
+      "SELECT t.nome, COUNT(____)",
+      "FROM trilhas t",
+      "LEFT JOIN visitas v ON v.trilha = t.id",
+      "GROUP BY t.id;"
     ],
-    "respostas": ["3"],
-    "dica": "Conte os SELECT de dentro.",
-    "explicacao": "UNION ALL não tira os repetidos, e por isso é mais rápido. Com UNION, seriam 2 linhas.",
-    "prova": {}
+    "respostas": ["v.trilha", "trilha"],
+    "dica": "Escolha a coluna que fica vazia quando não há par.",
+    "explicacao": "COUNT(*) conta a linha, mesmo com o lado direito vazio. COUNT(coluna) só conta quem tem valor, e a trilha sem visita fica com 0.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE trilhas(id INT, nome TEXT);",
+        "CREATE TABLE visitas(trilha INT);",
+        "INSERT INTO trilhas VALUES (1, 'Pico'), (2, 'Fenda');",
+        "INSERT INTO visitas VALUES (1), (1);",
+        "@@"
+      ],
+      "saida": "Pico|2\nFenda|0"
+    }
   },
   {
     "nivel": 16,
@@ -791,7 +1146,7 @@
     ],
     "respostas": ["EXCEPT"],
     "dica": "É 'exceto' em inglês.",
-    "explicacao": "EXCEPT devolve o que só aparece na primeira consulta. No Oracle, chama-se MINUS. INTERSECT ficaria com o que está nas duas.",
+    "explicacao": "EXCEPT devolve o que só aparece na primeira consulta. No Oracle, chama-se MINUS. A ordem importa: começar pelo sul daria outro lobo.",
     "prova": {
       "modelo": [
         "CREATE TABLE norte(lobo TEXT);",
@@ -820,20 +1175,47 @@
     }
   },
   {
-    "nivel": 17,
-    "pergunta": "A primeira etapa ganha um nome e alimenta a segunda. Que palavra abre a consulta?",
+    "nivel": 16,
+    "pergunta": "Que lobos andam dos dois lados? Que palavra fica só com o que está nas duas consultas?",
     "codigo": [
-      "____ cheios AS (",
-      "  SELECT * FROM vagoes WHERE carga > 10",
-      ")",
-      "SELECT COUNT(*) FROM cheios;"
+      "SELECT lobo FROM norte",
+      "____",
+      "SELECT lobo FROM sul;"
     ],
-    "respostas": ["WITH"],
-    "dica": "É 'com' em inglês.",
-    "explicacao": "WITH dá nome a uma etapa, e a consulta se lê de cima para baixo. Dá para encadear várias, separadas por vírgula.",
+    "respostas": ["INTERSECT"],
+    "dica": "É 'cruzar' em inglês: onde dois círculos se cruzam.",
+    "explicacao": "INTERSECT fica com as linhas que aparecem nas duas consultas, sem repetir. Com UNION viriam todos os lobos, uma vez cada um.",
     "prova": {
-      "modelo": ["CREATE TABLE vagoes(id INT, carga INT);", "INSERT INTO vagoes VALUES (1, 5), (2, 20), (3, 30);", "@@"],
-      "saida": "2"
+      "modelo": [
+        "CREATE TABLE norte(lobo TEXT);",
+        "CREATE TABLE sul(lobo TEXT);",
+        "INSERT INTO norte VALUES ('Fen'), ('Geri');",
+        "INSERT INTO sul VALUES ('Geri'), ('Hati');",
+        "@@"
+      ],
+      "saida": "Geri"
+    }
+  },
+  {
+    "nivel": 16,
+    "pergunta": "Cada versão tem linhas que a outra não tem. Que junção guarda tudo dos dois lados?",
+    "codigo": [
+      "SELECT a.texto, b.texto",
+      "FROM versao_a a",
+      "____ versao_b b ON b.id = a.id;"
+    ],
+    "respostas": ["FULL JOIN", "FULL OUTER JOIN"],
+    "dica": "São duas palavras, e a primeira é 'cheia' em inglês.",
+    "explicacao": "LEFT JOIN guarda tudo da esquerda, RIGHT JOIN, da direita, e FULL JOIN, dos dois lados. Onde falta o par, vem NULL.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE versao_a(id INT, texto TEXT);",
+        "CREATE TABLE versao_b(id INT, texto TEXT);",
+        "INSERT INTO versao_a VALUES (1, 'x'), (2, 'y');",
+        "INSERT INTO versao_b VALUES (2, 'w'), (3, 'z');",
+        "@@"
+      ],
+      "saida": "x|\ny|w\n|z"
     }
   },
   {
@@ -854,33 +1236,60 @@
   },
   {
     "nivel": 17,
-    "pergunta": "Dê um número a cada vagão, sem repetir, mesmo se as cargas empatarem. Que função falta?",
+    "pergunta": "A cada parada sobe gente, e ninguém desce. Que números aparecem, de cima para baixo?",
     "codigo": [
-      "SELECT id, ____()",
-      "  OVER (ORDER BY carga DESC, id)",
-      "FROM vagoes;"
+      "WITH trem(parada, subiram) AS (",
+      "  VALUES (1, 2), (2, 3), (3, 3)",
+      ")",
+      "SELECT SUM(subiram) OVER (ORDER BY parada)",
+      "FROM trem;"
     ],
-    "respostas": ["ROW_NUMBER"],
-    "dica": "'Linha' e 'número' em inglês, com _ no meio.",
-    "explicacao": "ROW_NUMBER() conta 1, 2, 3... sem repetir. No empate, RANK() e DENSE_RANK() dariam o mesmo número aos dois.",
+    "respostas": ["2 5 8"],
+    "dica": "Com ORDER BY dentro do OVER, a soma vai só até a linha atual.",
+    "explicacao": "É a soma acumulada: 2, depois 2 + 3 = 5, depois 5 + 3 = 8. Sem o ORDER BY, as três linhas mostrariam 8.",
+    "prova": {}
+  },
+  {
+    "nivel": 17,
+    "pergunta": "Quanto o trem andou desde a parada anterior? Falta a função que lê a linha de trás.",
+    "codigo": [
+      "SELECT parada,",
+      "       km - ____(km)",
+      "         OVER (ORDER BY parada) AS andou",
+      "FROM viagem;"
+    ],
+    "respostas": ["LAG"],
+    "dica": "Três letras. O contrário dela é LEAD, que lê a linha da frente.",
+    "explicacao": "LAG(km) traz o km da linha anterior, na ordem do OVER. Na primeira parada não há linha antes, e o resultado é NULL.",
     "prova": {
-      "modelo": ["CREATE TABLE vagoes(id INT, carga INT);", "INSERT INTO vagoes VALUES (1, 5), (2, 20), (3, 20);", "@@"],
-      "saida": "2|1\n3|2\n1|3"
+      "modelo": [
+        "CREATE TABLE viagem(parada INT, km INT);",
+        "INSERT INTO viagem VALUES (1, 30), (2, 42), (3, 50);",
+        "@@"
+      ],
+      "saida": "1|\n2|12\n3|8"
     }
   },
   {
-    "nivel": 18,
-    "pergunta": "Uma das notas está vazia. O que a consulta devolve?",
+    "nivel": 17,
+    "pergunta": "Numere os trens de cada estação, do mais novo para o mais velho. O que separa a conta por estação?",
     "codigo": [
-      "WITH notas(x) AS (",
-      "  VALUES (10), (NULL), (15)",
-      ")",
-      "SELECT AVG(x) FROM notas;"
+      "SELECT estacao, trem, ROW_NUMBER() OVER (",
+      "         ____ estacao ORDER BY ano DESC",
+      "       ) AS n",
+      "FROM frota;"
     ],
-    "respostas": ["12.5"],
-    "dica": "A linha vazia entra na conta?",
-    "explicacao": "AVG pula o NULL: (10 + 15) / 2 = 12.5. Se o vazio quer dizer zero, use AVG(COALESCE(x, 0)), que dá 8.3.",
-    "prova": {}
+    "respostas": ["PARTITION BY"],
+    "dica": "Duas palavras: 'divida por'. É o GROUP BY das janelas.",
+    "explicacao": "PARTITION BY recomeça a numeração em cada estação, sem juntar as linhas. Quem fica com n = 1 é o trem mais novo dali.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE frota(estacao TEXT, trem TEXT, ano INT);",
+        "INSERT INTO frota VALUES ('a', 't1', 1990), ('b', 't2', 2001), ('a', 't3', 2010);",
+        "@@"
+      ],
+      "saida": "a|t3|1\na|t1|2\nb|t2|1"
+    }
   },
   {
     "nivel": 18,
@@ -893,8 +1302,12 @@
     "dica": "É a letra N, de número, e o fim da palavra percentile.",
     "explicacao": "NTILE(4) dá os quartis: 1 para o quarto mais baixo e 4 para o mais alto. NTILE(100) daria os percentis.",
     "prova": {
-      "modelo": ["CREATE TABLE previsoes(nota INT);", "INSERT INTO previsoes VALUES (30), (10), (40), (20);", "@@"],
-      "saida": "10|1\n20|2\n30|3\n40|4"
+      "modelo": [
+        "CREATE TABLE previsoes(nota INT);",
+        "INSERT INTO previsoes VALUES (30), (10), (40), (20), (35), (15), (45), (25);",
+        "@@"
+      ],
+      "saida": "10|1\n15|1\n20|2\n25|2\n30|3\n35|3\n40|4\n45|4"
     }
   },
   {
@@ -910,6 +1323,43 @@
     "dica": "Em quantas das quatro linhas os dois números são iguais?",
     "explicacao": "Acertou 3 de 4: é a acurácia. Em outros bancos, escreva AVG(CASE WHEN previsto = veio THEN 1.0 ELSE 0 END).",
     "prova": {}
+  },
+  {
+    "nivel": 18,
+    "pergunta": "Pule a metade das notas, já em ordem, e fique com uma. O que a consulta devolve?",
+    "codigo": [
+      "WITH notas(x) AS (",
+      "  VALUES (2), (100), (3), (5), (4)",
+      ")",
+      "SELECT x FROM notas ORDER BY x",
+      "LIMIT 1 OFFSET (SELECT COUNT(*) / 2 FROM notas);"
+    ],
+    "respostas": ["4"],
+    "dica": "Ponha as cinco notas em ordem e pule duas.",
+    "explicacao": "É a mediana, o valor do meio. Ela nem percebe o 100, um ponto fora da curva que levaria a média para 22.8.",
+    "prova": {}
+  },
+  {
+    "nivel": 18,
+    "pergunta": "O palpite mais seguro é a nota que mais se repete. Por qual conta ordenar os grupos?",
+    "codigo": [
+      "SELECT nota",
+      "FROM previsoes",
+      "GROUP BY nota",
+      "ORDER BY ____ DESC",
+      "LIMIT 1;"
+    ],
+    "respostas": ["COUNT(*)", "COUNT(nota)", "COUNT(1)", "SUM(1)"],
+    "dica": "Quantas linhas há em cada grupo?",
+    "explicacao": "É a moda. Cada nota vira um grupo, e a contagem diz qual aparece mais. Ordenar pela própria nota daria só a maior delas.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE previsoes(nota INT);",
+        "INSERT INTO previsoes VALUES (7), (9), (7), (10), (9), (7);",
+        "@@"
+      ],
+      "saida": "7"
+    }
   },
   {
     "nivel": 19,
@@ -943,35 +1393,48 @@
   },
   {
     "nivel": 19,
-    "pergunta": "O DELETE foi sem WHERE! Nada foi confirmado ainda. Que comando desfaz?",
+    "pergunta": "Alguém digitou ana' -- no campo do nome. O que a consulta devolve?",
     "codigo": [
-      "BEGIN;",
-      "DELETE FROM contas;",
-      "____;",
-      "SELECT COUNT(*) FROM contas;  -- 3"
+      "WITH contas(nome, senha) AS (",
+      "  VALUES ('ana', 'lua'), ('bia', 'sol')",
+      ")",
+      "SELECT COUNT(*) FROM contas",
+      "WHERE nome = 'ana' --' AND senha = 'errada'",
+      ";"
     ],
-    "respostas": ["ROLLBACK", "ROLLBACK TRANSACTION"],
-    "dica": "'Rolar para trás' em inglês, tudo junto.",
-    "explicacao": "ROLLBACK desfaz tudo desde o BEGIN. Depois do COMMIT, já não dá: só com uma cópia de segurança.",
-    "prova": {
-      "modelo": ["CREATE TABLE contas(nome TEXT);", "INSERT INTO contas VALUES ('ana'), ('bia'), ('caio');", "@@"],
-      "saida": "3"
-    }
+    "respostas": ["1"],
+    "dica": "No SQL, tudo o que vem depois de -- é comentário.",
+    "explicacao": "O -- calou o teste da senha, e a conta da ana abriu com a senha errada. Passe os valores como parâmetros, e nada disso funciona.",
+    "prova": {}
+  },
+  {
+    "nivel": 19,
+    "pergunta": "O campo esperava um número, e alguém digitou uma consulta junto. O que aparece na tela?",
+    "codigo": [
+      "WITH loja(id, nome) AS (VALUES (1, 'elmo')),",
+      "     contas(dono, senha) AS (VALUES (7, 'lua'))",
+      "SELECT nome FROM loja WHERE id = 0",
+      "UNION SELECT senha FROM contas;"
+    ],
+    "respostas": ["lua"],
+    "dica": "Nada na loja tem id 0. Sobra o que vem da segunda consulta.",
+    "explicacao": "O UNION injetado colou as senhas no lugar dos produtos. Com parâmetros, o que se digita é só um valor e nunca vira comando.",
+    "prova": {}
   },
   {
     "nivel": 20,
-    "pergunta": "A soma vai acumulando, dia após dia. O que a consulta devolve?",
+    "pergunta": "O x cai pela metade até não passar de 10. O que a consulta devolve?",
     "codigo": [
-      "WITH t(dia, x) AS (",
-      "  VALUES (1, 5), (2, 3), (3, 4)",
+      "WITH RECURSIVE n(x) AS (",
+      "  SELECT 100",
+      "  UNION ALL",
+      "  SELECT x / 2 FROM n WHERE x > 10",
       ")",
-      "SELECT SUM(x) OVER (ORDER BY dia) FROM t",
-      "ORDER BY dia DESC",
-      "LIMIT 1;"
+      "SELECT COUNT(*) FROM n;"
     ],
-    "respostas": ["12"],
-    "dica": "A última linha é a do dia 3. Quanto já somou até lá?",
-    "explicacao": "As somas são 5, 8 e 12, e o LIMIT fica só com o dia 3. A janela é calculada antes do ORDER BY e do LIMIT do fim.",
+    "respostas": ["5"],
+    "dica": "100, 50, 25, 12... e falta um. O 12 ainda passa no teste.",
+    "explicacao": "As linhas são 100, 50, 25, 12 e 6. O 6 entra porque quem é testado é o 12, e só então a recursão para.",
     "prova": {}
   },
   {
@@ -1005,6 +1468,30 @@
     "prova": {
       "modelo": ["CREATE TABLE t(dia INT, x INT);", "INSERT INTO t VALUES (1, 5), (2, 3), (3, 4);", "@@"],
       "saida": "1|5\n2|8\n3|7"
+    }
+  },
+  {
+    "nivel": 20,
+    "pergunta": "Um processo chama o outro, em círculo, e a busca não acaba. O que usar no lugar de UNION ALL?",
+    "codigo": [
+      "WITH RECURSIVE vistos(p) AS (",
+      "  SELECT 'A'",
+      "  ____",
+      "  SELECT chama FROM processos",
+      "  JOIN vistos ON quem = p",
+      ")",
+      "SELECT COUNT(*) FROM vistos;  -- 3"
+    ],
+    "respostas": ["UNION"],
+    "dica": "Tire uma palavra de UNION ALL.",
+    "explicacao": "UNION joga fora as linhas repetidas. Quando a volta se fecha, não sobra nenhum processo novo, e a recursão termina.",
+    "prova": {
+      "modelo": [
+        "CREATE TABLE processos(quem TEXT, chama TEXT);",
+        "INSERT INTO processos VALUES ('A','B'), ('B','C'), ('C','A');",
+        "@@"
+      ],
+      "saida": "3"
     }
   },
   {

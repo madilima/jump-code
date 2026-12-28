@@ -74,6 +74,7 @@ final class TelaDoDuelo {
         if (d.etapa == Duelo.Etapa.ACERTO) x += Math.max(0, 0.5f - d.tempo) * 12 * MathUtils.sin(d.tempo * 70); // treme
         retratos.desenhar(p.lote, c, Math.round(x), Math.round(Painel.ALTURA - pes), 1, d.dados(), relogio);
         p.centrado(c.nome, 0, COLUNA, CHAO + 9, Color.valueOf(c.cor), 1);
+        marcas(p, (COLUNA - c.golpes * MARCA + 3) / 2, CHAO + 27, d.golpes, c.golpes, Color.valueOf(c.cor));
 
         p.caixa(companheiro == null ? 18 : 4, 318, companheiro == null ? 40 : 58, 2, Painel.MOLDURA);
         cavaleiro.desenhar(p.lote, jogador, companheiro == null ? 29 : 37, Painel.ALTURA - 318, relogio, -1);
@@ -88,12 +89,29 @@ final class TelaDoDuelo {
         p.texto(progresso.dicas() == 1 ? "1 dica" : progresso.dicas() + " dicas", 93, 304, Painel.FRACO);
     }
 
+    private static final int MARCA = 13; // de uma marca à seguinte
+
+    /** Quantos golpes faltam, em caixinhas: as cheias são os que faltam. */
+    private static void marcas(Painel p, float x, float y, int cheias, int total, Color cor) {
+        for (int i = 0; i < total; i++) {
+            p.contorno(x + MARCA * i, y, MARCA - 3, 7, Painel.MOLDURA);
+            p.caixa(x + MARCA * i + 1, y + 1, MARCA - 5, 5, i < cheias ? cor : Painel.FUNDO_ESCURO);
+        }
+    }
+
+    /** O que falta para vencer, em cima das armas. */
+    private static String regra(Duelo d) {
+        if (d.comLampadas()) return "Acerte um problema para esta lâmpada ficar acesa. Cada erro custa uma vida.";
+        String acerte = "Acerte " + (d.dados() > 0 ? "mais " : "")
+            + (d.golpes == 1 ? "um problema de código" : d.golpes + " problemas de código") + " para passar";
+        if (d.golpes <= d.chefe.porArma) return acerte + ". Cada erro custa uma vida.";
+        return acerte + ", " + (d.chefe.porArma == 1 ? "um" : "até " + d.chefe.porArma)
+            + " com cada arma. Cada erro custa uma vida.";
+    }
+
     private void armas(Painel p, Duelo d) {
         p.centrado("Escolha a sua arma", X, X + LARGURA, 22, Painel.OURO, 2);
-        p.paragrafo(d.comLampadas() ? "Acerte um problema para esta lâmpada ficar acesa. Cada erro custa uma vida."
-            : d.chefe.golpes == 1 ? "Acerte um problema de código para passar. Cada erro custa uma vida."
-            : "Ele só cai com " + d.chefe.golpes + " golpes, cada um com uma arma diferente. Cada erro custa uma vida.",
-            DENTRO, 52, COLUNAS, Painel.FRACO);
+        p.paragrafo(regra(d), DENTRO, 52, COLUNAS, Painel.FRACO);
         Linguagem[] armas = Linguagem.values();
         for (int i = 0; i < armas.length; i++) {
             Linguagem l = armas[i];
@@ -106,6 +124,9 @@ final class TelaDoDuelo {
             p.texto(l.nome, DENTRO + 58, y + 11, serve ? Painel.CLARO : Painel.MOLDURA, 2);
             p.texto(l.arma, DENTRO + 144, y + 11, escolhida ? Painel.OURO : serve ? Painel.FRACO : Painel.MOLDURA);
             p.texto(serve ? l.assuntos : "já foi usada", DENTRO + 144, y + 25, serve ? Painel.FRACO : Painel.MOLDURA);
+            if (serve && d.chefe.porArma > 1 && d.chefe.golpes > d.chefe.porArma) {
+                marcas(p, X + LARGURA - 13 - d.chefe.porArma * MARCA, y + 13, d.restam(l), d.chefe.porArma, Painel.OURO);
+            }
         }
         rodape(p, "1 a 4, ou ↑ ↓ e ENTER");
     }
@@ -114,7 +135,7 @@ final class TelaDoDuelo {
         Desafio q = d.desafio;
         boolean respondendo = d.etapa == Duelo.Etapa.PERGUNTA;
         p.icone(q.linguagem().icone, DENTRO, 16);
-        p.texto(q.linguagem().nome + ", nível " + q.nivel(), DENTRO + 22, 19, Painel.OURO);
+        p.texto(q.linguagem().nome + ", " + q.faixa(), DENTRO + 22, 19, Painel.OURO);
         String arma = q.linguagem().arma;
         p.texto(arma, X + LARGURA - 8 - Painel.largura(arma), 19, Painel.FRACO);
         p.caixa(DENTRO, 36, LARGURA - 16, 1, Painel.MOLDURA);
@@ -143,7 +164,9 @@ final class TelaDoDuelo {
                 p.texto("Certo!", DENTRO, y, Painel.VERDE);
                 p.paragrafo(q.explicacao(), DENTRO, y + 17, COLUNAS, Painel.CLARO);
                 String um = d.comLampadas() ? "uma lâmpada" : "um golpe", mais = d.comLampadas() ? " lâmpadas" : " golpes";
-                rodape(p, d.golpes == 0 ? "ENTER →" : (d.golpes == 1 ? "Falta " + um : "Faltam " + d.golpes + mais) + "! ENTER →");
+                String depois = d.comLampadas() ? "" : d.serve(d.arma) ? " outro problema" : " troque de arma";
+                rodape(p, d.golpes == 0 ? "ENTER →"
+                    : (d.golpes == 1 ? "Falta " + um : "Faltam " + d.golpes + mais) + "! ENTER →" + depois);
             }
         }
     }

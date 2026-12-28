@@ -1,16 +1,16 @@
 package torre;
 
 import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
- * O encontro com um chefe: em vez de luta, um problema de código. Um acerto vence o chefe, menos quem guarda um
- * portal: esse precisa de um acerto com cada uma de três armas. Cada erro custa uma vida, e sem vidas ele joga o cavaleiro
- * longe. Contra a chefe final, cada problema precisa ser alcançado: entre um e outro o jogo volta a andar, e só uma
- * lâmpada acesa a traz para perto. Aqui ficam só as regras; quem desenha é TelaDoDuelo.
+ * O encontro com um chefe: em vez de luta, problemas de código. Dois acertos vencem o chefe, menos quem guarda um portal:
+ * esse precisa de quatro, e cada arma só acerta algumas vezes (veja Chefe.porArma). Cada erro custa uma vida, e sem vidas
+ * ele joga o cavaleiro longe. Contra a chefe final, cada problema precisa ser alcançado: entre um e outro o jogo volta a
+ * andar, e só uma lâmpada acesa a traz para perto. Aqui ficam só as regras; quem desenha é TelaDoDuelo.
  */
 final class Duelo {
     static final int VIDAS = 3;
@@ -28,8 +28,8 @@ final class Duelo {
     private final Progresso progresso;
     private final Mariposa mariposa; // null com os outros chefes
     private final Map<Linguagem, Desafio> abertos = new EnumMap<>(Linguagem.class);
-    private final Set<Desafio> comDicaPaga = new HashSet<>();
-    private final Set<Linguagem> gastas = EnumSet.noneOf(Linguagem.class);
+    private final Set<Desafio> vistos = new HashSet<>(), comDicaPaga = new HashSet<>();
+    private final Map<Linguagem, Integer> usos = new EnumMap<>(Linguagem.class); // quantas vezes cada arma já acertou
 
     Etapa etapa = Etapa.CHEGADA;
     float tempo; // desde o começo da etapa
@@ -136,8 +136,9 @@ final class Duelo {
             }
             case ACERTO -> {
                 if (golpes == 0) ir(Etapa.DESPEDIDA);
-                else if (mariposa == null) armar();
-                else ir(Etapa.FALA);
+                else if (mariposa != null) ir(Etapa.FALA);
+                else if (serve(arma)) perguntar(); // a luta segue com a mesma arma; ESC deixa trocar
+                else armar();
             }
             default -> { }
         }
@@ -145,7 +146,8 @@ final class Duelo {
 
     /** Trocar de arma não troca o problema: o que ficou aberto em cada linguagem espera por uma resposta. */
     private void perguntar() {
-        desafio = abertos.computeIfAbsent(arma, a -> desafios.sortear(a, nivel()));
+        desafio = abertos.computeIfAbsent(arma, a -> desafios.sortear(a, nivel(), vistos));
+        vistos.add(desafio);
         comDica = comDicaPaga.contains(desafio);
         resposta = "";
         quase = false;
@@ -157,9 +159,9 @@ final class Duelo {
         switch (desafio.corrigir(resposta)) {
             case CERTO -> {
                 golpes--;
-                gastas.add(arma);
+                usos.merge(arma, 1, Integer::sum);
                 abertos.remove(arma);
-                if (gastas.size() == Linguagem.values().length) gastas.clear();
+                if (Stream.of(Linguagem.values()).noneMatch(this::serve)) usos.clear();
                 ir(Etapa.ACERTO);
             }
             case QUASE -> quase = true;
@@ -193,9 +195,14 @@ final class Duelo {
         } while (!serve(arma));
     }
 
-    /** Uma arma que já acertou este chefe não serve de novo, a não ser que todas já tenham acertado. */
+    /** Uma arma que já acertou tudo o que podia neste chefe não serve mais, a não ser que nenhuma outra sirva. */
     boolean serve(Linguagem arma) {
-        return !gastas.contains(arma);
+        return restam(arma) > 0;
+    }
+
+    /** Quantos acertos a arma ainda pode dar neste chefe. */
+    int restam(Linguagem arma) {
+        return chefe.porArma - usos.getOrDefault(arma, 0);
     }
 
     /** Gasta um pergaminho para ver a dica do problema. */

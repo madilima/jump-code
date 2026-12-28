@@ -162,7 +162,7 @@ function rei(i) {
 const ESCAMA = cores("#c4f8d0", "#58cc98", "#2b8f78", "#1b5c5c", "#113a44"), VENTRE = cores("#fff6cc", "#f0d68e", "#c79f60", "#8e6c48", "#5c4636"), CRISTA = cores("#ffc8dc", "#f46c9c", "#b83c7c", "#7a285e", "#4a1a42"), CURATIVO = cores("#ffeed4", "#f0c8a0", "#c4946c", "#8c6450", "#5c4038");
 
 /** Uma cabeça com a nuca em (x, y). ang inclina; caida: já levou o golpe. */
-function cabecaDaHidra(q, n, [x, y, z], ang, i, caida) {
+function cabecaDaHidra(q, n, [x, y, z], ang, i, caida, tonta) {
   const p = (s) => s + n, c = Math.cos(ang), s = Math.sin(ang), em = (u, v, w = 0) => [x + u * c - v * s, y + u * s + v * c, z + w], boca = caida ? 1 : 3 + 2 * Math.max(0, vai(i, n * 0.3));
   for (const [u, v, a] of [[-8, -8, -0.5], [-11, -1, 0], [-7, -13, -1]]) { const [bx, by] = em(u + 5, v + 2); q.placa([[bx, by - 3], [bx, by + 4], [bx + 15 * Math.cos(Math.PI + a * 0.6 + ang), by + 15 * Math.sin(Math.PI * 1.0 - a * 0.6 + ang) * (a ? -1 : 1) * 0.6 + a * 6]], z - 2, p("crista"), CRISTA, a < -0.7 ? 2 : 1); }
   q.ovo(em(14, 7 + boca, 1), [11, 3.6, 6], p("queixo"), VENTRE, 0, ang + 0.1 + boca * 0.03);
@@ -174,7 +174,7 @@ function cabecaDaHidra(q, n, [x, y, z], ang, i, caida) {
   const [vx, vy] = em(23, -2); q.placa([[vx - 1, vy - 1], [vx + 1.4, vy], [vx, vy + 1.4]], z + 16, p("venta"), ESCAMA, 4);
   const [ox, oy] = em(7, -2).map(Math.round);
   if (caida) for (const d of [-2, -1, 0, 1, 2]) for (const e of [d, -d]) q.ponto(ox + d, oy + e, z + 22, p("x"), ESCAMA, 0, PRETO);
-  else q.olho([ox, oy, z + 22], [3.6, 3.8], { cores: cores("#a83c1c", "#ffb830", "#fff08c"), pupila: "fenda", brabo: 0.4, abre: i === (2 + n * 2) % 8 ? 0 : 1 });
+  else q.olho([ox, oy, z + 22], [3.6, 3.8], { cores: cores("#a83c1c", "#ffb830", "#fff08c"), pupila: "fenda", brabo: tonta ? -0.2 : 0.4, abre: i === (2 + n * 2) % 8 ? 0 : tonta ? 0.5 : 1 });
 }
 function hidra(i, golpe) {
   const q = new Quadro(146, 62, 126, 130), r = vai(i), placas = (s, l) => (l > 0.25 ? VENTRE : 0);
@@ -183,24 +183,24 @@ function hidra(i, golpe) {
   for (const k of [24, 40, 56, 72]) { const [x, y] = rabo[Math.min(rabo.length - 1, k)]; q.placa([[x - 3, y - 4], [x + 3, y - 4], [x - 3, y - 14]], -12, "espinho", CRISTA, 2); }
   q.ovo([-8, -20, 0], [29, 20, 18], "corpo", ESCAMA, { marca: (u, v) => (v > 0.45 - u * 0.5 && u > -0.2 ? VENTRE : 0) });
   for (const [x, z, e] of [[12, -4, 1], [-22, 10, 0], [2, 14, 0]]) { q.ovo([x, -10, z], [9, 10, 8], "perna" + x, ESCAMA, e); q.ovo([x + 4, -3.6, z + 5], [9, 3.8, 6], "pe" + x, ESCAMA, e); for (const k of [2, 6, 10]) q.placa([[x + k, -3], [x + k + 3, -3], [x + k + 3, 1]], z + 14, "unha" + x + k, OSSO, 1); }
-  // três pescoços: a cada golpe, o de cima dorme no chão
+  // três pescoços: a cada golpe, o de cima dorme no chão. A última cabeça é a mais teimosa: no terceiro golpe ela só fica tonta
   const pescocos = [
     { z: -14, vivo: [[-16, -32], [-30, -62], [-18, -88], [-6 + 2 * vai(i), -102]], ang: 0.05, caido: [[-16, -34], [-34, -44], [-50, -34], [-58, -22]], tomba: 2.6 },
     { z: 4, vivo: [[-6, -34], [2, -58], [16, -66], [24 + 2 * vai(i, 0.35), -78]], ang: 0.1, caido: [[-4, -34], [14, -50], [34, -40], [38, -20]], tomba: 0.9 },
-    { z: 20, vivo: [[4, -30], [20, -38], [30, -28], [44 + 2 * vai(i, 0.65), -40]], ang: 0.15, caido: [[4, -30], [18, -34], [32, -22], [36, -10]], tomba: 0.3 },
+    { z: 20, vivo: golpe > 2 ? [[4, -30], [10, -56], [30, -66], [44 + 3 * vai(i, 0.65), -48]] : [[4, -30], [20, -38], [30, -28], [44 + 2 * vai(i, 0.65), -40]], ang: golpe > 2 ? 0.42 : 0.15, caido: [[4, -30], [18, -34], [32, -22], [36, -10]], tomba: 0.3 },
   ];
   pescocos.forEach(({ z, vivo, ang, caido, tomba }, n) => {
-    const cai = golpe > n, pts = (cai ? caido : vivo).map(([x, y]) => [x, y, z]), fim = pts.at(-1);
+    const cai = golpe > n && n < 2, pts = (cai ? caido : vivo).map(([x, y]) => [x, y, z]), fim = pts.at(-1);
     const c = q.tubo(pts, [10, 8, 6.6, 6], "pescoco" + n, ESCAMA, { marca: placas });
     if (!cai) for (let k = 14; k < c.length - 8; k += 13) { const [x, y] = c[k], [a, b] = c[k + 2], t = Math.hypot(a - x, b - y) || 1, nx = (b - y) / t, ny = -(a - x) / t; q.placa([[x - (4 * (a - x)) / t, y - (4 * (b - y)) / t], [x + (4 * (a - x)) / t, y + (4 * (b - y)) / t], [x + nx * 17, y + ny * 17]], z - 6, "crina" + n, CRISTA, 1); }
     // os remendos de sempre
     const [mx, my] = c[Math.floor(c.length * (0.42 + n * 0.08))];
     if (n !== 1) { q.osso([mx - 6, my - 3, z + 9], [mx + 5, my + 2, z + 9], 2.2, 2.2, "curativo" + n, CURATIVO); q.risco([[mx - 2, my - 1], [mx + 1, my]], CURATIVO[3], "curativo" + n); }
-    cabecaDaHidra(q, n, fim, cai ? tomba : ang + 0.06 * vai(i, n * 0.3 + 0.1), i, cai);
+    cabecaDaHidra(q, n, fim, cai ? tomba : ang + 0.06 * vai(i, n * 0.3 + 0.1), i, cai, golpe > 2);
   });
   q.placa([[-26, -30], [-13, -33], [-11, -20], [-24, -18]], 30, "remendo", CRISTA, (x, y) => ((x + y) % 6 === 0 ? 1 : 2));
   for (const [a, b] of [[[-28, -28], [-23, -28]], [[-28, -23], [-23, -23]], [[-14, -29], [-9, -30]], [[-13, -24], [-8, -25]]]) q.risco([a, b], VENTRE[0]);
   return q.pronto({ sombra: 4 });
 }
 
-salvarChefes({ gargula: [1, gargula], rainha: [1, rainha], rei: [1, rei], hidra: [3, hidra] }, process.argv[2]);
+salvarChefes({ gargula: [1, gargula], rainha: [1, rainha], rei: [1, rei], hidra: [4, hidra] }, process.argv[2]);

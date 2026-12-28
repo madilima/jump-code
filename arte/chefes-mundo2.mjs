@@ -169,13 +169,14 @@ function colosso(i, golpe) {
   q.pano([treme, ty, 37], [treme, ty + 17, 15], 22, "taca", BRONZE, { dobras: 0, fundo: 12, abre: 1.7, vinco: 0, marca: (u, v) => (v > 0.3 && v < 0.46 ? METAL : 0) });
   q.osso([-36 + treme, ty, 34], [36 + treme, ty, 34], 2.6, 2.6, "borda", BRONZE);
   q.ovo([treme, ty - 2, 26], [34, 5 + golpe * 1.4, 8], "ouro", METAL, { aceso: true });
-  const escorre = [[[-22, 15], [27, 11]], [[-22, 34], [27, 26], [-8, 19], [12, 13]], [[-22, 58], [27, 46], [-8, 30], [12, 22], [-33, 24], [35, 32]]][golpe];
+  const escorre = [[[-22, 15], [27, 11]], [[-22, 34], [27, 26], [-8, 19], [12, 13]], [[-22, 58], [27, 46], [-8, 30], [12, 22], [-33, 24], [35, 32]], [[-22, 82], [27, 70], [-8, 42], [12, 26], [-33, 48], [35, 56], [-15, 60], [20, 34]]][golpe];
   escorre.forEach(([x, h], k) => { const y1 = ty + h + 2 * vai(i, k * 0.21), m = 0.8 * vai(i, k * 0.3); q.tubo([[x + treme, ty - 1, 44], [x + m, lerp(ty, y1, 0.4), 44], [x - m, lerp(ty, y1, 0.75), 44], [x, y1, 44]], [4, 2.4, 1.5, 1.7, 3], "fio" + k, METAL, { aceso: true }); });
-  if (golpe) for (const linha of [[[-12, -58], [-8, -51], [-11, -46], [-5, -39]], [[10, -54], [6, -48], [11, -42]], ...(golpe > 1 ? [[[-5, -39], [1, -35]], [[16, -50], [11, -42], [16, -36]], [[-16, -22], [-12, -17], [-15, -10]]] : [])]) q.risco(linha.map(([x, y]) => [x, y + b]), METAL[i % 2 ? 1 : 2], ["tronco", "pernaP"]);
+  if (golpe) for (const linha of [[[-12, -58], [-8, -51], [-11, -46], [-5, -39]], [[10, -54], [6, -48], [11, -42]], ...(golpe > 1 ? [[[-5, -39], [1, -35]], [[16, -50], [11, -42], [16, -36]], [[-16, -22], [-12, -17], [-15, -10]]] : []), ...(golpe > 2 ? [[[-20, -46], [-14, -44], [-11, -46]], [[2, -60], [4, -52], [0, -46], [3, -39]], [[-10, -26], [-7, -20]]] : [])]) q.risco(linha.map(([x, y]) => [x, y + b]), METAL[i % 2 ? 1 : 2], ["tronco", "pernaP"]);
   if (golpe > 1) q.risco([[-9, cy - 8], [-5, cy - 3], [-8, cy + 3], [-4, cy + 7]], METAL[1], "elmo");
+  if (golpe > 2) q.risco([[4, cy - 15], [1, cy - 11], [5, cy - 8]], METAL[1], "elmo");
   const t = q.pronto({ sombra: 4 });
   for (let k = 0; k < 4 + golpe * 3; k++) { const f = (i / 8 + k * 0.37) % 1, x = 62 + ((k * 37) % 64) - 32, y = 128 + ty - 5 - f * 12; if (f < 0.8 && y > 1) t.px(Math.round(x), Math.round(y), METAL[f < 0.4 ? 0 : 2]); }
   return t;
 }
 
-salvarChefes({ aranha: [1, aranha], raposa: [1, raposa], kraken: [1, kraken], colosso: [3, colosso] }, process.argv[2]);
+salvarChefes({ aranha: [1, aranha], raposa: [1, raposa], kraken: [1, kraken], colosso: [4, colosso] }, process.argv[2]);

@@ -121,11 +121,11 @@ function yeti(i) {
 const PELAGEM = cores("#a4b4ec", "#626ea8", "#424c7c", "#2c3458", "#1b2038"), FOCINHO = cores("#d8e4ff", "#a4b4e4", "#7484b8", "#4c5888", "#30385c"), LINGUA = cores("#ffb4c0", "#f47a8c", "#c4506c", "#843450", "#542238");
 const COLEIRAS = [cores("#c8fff8", "#4ce0d8", "#1ca4ac", "#146c7c", "#104854"), cores("#ffd0f4", "#ff70d0", "#c83ca4", "#842876", "#501c4c"), cores("#fff0b4", "#ffc83c", "#d8882c", "#945424", "#5a341e")];
 
-/** Uma cabeça com o meio em (x, y). mansa: já levou o golpe, e agora só quer brincar. */
-function cabecaDoCao(q, n, [x, y, z], i, mansa, e) {
-  const p = (s) => s + n, r = vai(i, n * 0.3, mansa ? 2 : 1), boca = mansa ? 3 : 2 + Math.max(0, r) * 2;
+/** Uma cabeça com o meio em (x, y). mansa: já levou o golpe, e agora só quer brincar. duvida: não sabe mais se morde. */
+function cabecaDoCao(q, n, [x, y, z], i, mansa, duvida, e) {
+  const p = (s) => s + n, r = vai(i, n * 0.3, mansa ? 2 : 1), boca = mansa ? 3 : duvida ? 0 : 2 + Math.max(0, r) * 2;
   if (mansa) y -= Math.max(0, r) * 1.6;
-  q.placa([[x + 4, y - 9], [x + 14, y - 8], mansa ? [x + 17, y - 14] : [x + 13, y - 27]], z - 4, p("orelhaL"), PELAGEM, 2);
+  q.placa([[x + 4, y - 9], [x + 14, y - 8], mansa || duvida ? [x + 17, y - 14] : [x + 13, y - 27]], z - 4, p("orelhaL"), PELAGEM, 2);
   q.placa(mansa ? [[x - 12, y - 8], [x - 1, y - 12], [x - 16, y - 16]] : [[x - 13, y - 5], [x, y - 11], [x - 10, y - 29]], z + 14, p("orelhaP"), PELAGEM, (u) => (u < x - 9 ? 0 : 1));
   if (!mansa) q.placa([[x - 10.6, y - 9], [x - 3, y - 12], [x - 9.4, y - 22]], z + 15, p("dentro"), COLEIRAS[n], 2);
   q.osso([x + 9, y + 9 + boca, z + 6], [x + 19, y + 10 + boca, z + 6], 4, 2.8, p("queixo"), FOCINHO, 1);
@@ -134,9 +134,9 @@ function cabecaDoCao(q, n, [x, y, z], i, mansa, e) {
   q.ovo([x, y, z], [15.4, 13.4, 13], p("cabeca"), PELAGEM, e);
   q.osso([x + 9, y + 3, z + 7], [x + 20, y + 4.4, z + 6], 7, 5.4, p("focinho"), FOCINHO, e);
   q.ovo([x + 24, y + 1.4, z + 11], [3.2, 2.6, 2], p("nariz"), NARIZ);
-  if (!mansa) for (const u of [13, 20]) q.placa([[x + u - 1.8, y + 7], [x + u + 1.8, y + 7], [x + u, y + 13]], z + 26, p("presa" + u), OSSO, 0);
+  if (!mansa && !duvida) for (const u of [13, 20]) q.placa([[x + u - 1.8, y + 7], [x + u + 1.8, y + 7], [x + u, y + 13]], z + 26, p("presa" + u), OSSO, 0);
   if (mansa) for (const u of [2, 13]) for (const [a, c] of [[-3, 1], [-2, 0], [-1, -1], [0, -1], [1, 0], [2, 1]]) for (const d of [0, 1]) q.ponto(x + u + a, y - 3 + c + d, z + 30, p("cabeca"), PELAGEM, 0, TINTA);
-  else { const luz = cores("#a81c2c", "#ff5448", "#ffd08c"), abre = i === (n * 3 + 1) % 8 ? 0 : 1; q.olho([x + 2, y - 3, z + 30], [4, 3.6], { cores: luz, pupila: null, brabo: 0.5, abre }); q.olho([x + 13, y - 3, z + 30], [3, 3.4], { cores: luz, pupila: null, brabo: -0.5, abre }); }
+  else { const luz = cores("#a81c2c", "#ff5448", "#ffd08c"), abre = i === (n * 3 + 1) % 8 ? 0 : 1; q.olho([x + 2, y - 3, z + 30], [4, 3.6], { cores: luz, pupila: null, brabo: duvida ? -0.2 : 0.5, abre }); q.olho([x + 13, y - 3, z + 30], [3, 3.4], { cores: luz, pupila: null, brabo: duvida ? 0.2 : -0.5, abre }); }
 }
 function cerbero(i, golpe) {
   const q = new Quadro(146, 70, 110, 114), r = vai(i), b = r > 0.3 ? 1 : 0, pelo = { pelo: [0.22, 5, 0.4] }, contente = vai(i, 0, golpe > 1 ? 4 : golpe ? 2 : 1);
@@ -153,14 +153,14 @@ function cerbero(i, golpe) {
   // três pescoços, três coleiras
   const cabecas = [[[-16, -80 + b, 0], [-2, -48], 1], [[18, -90 - b, -8], [10, -50], 1], [[40, -62 + b, 24], [22, -44], 0]];
   [1, 0, 2].forEach((n) => {
-    const [em, [bx, by], e] = cabecas[n], z = em[2], mansa = golpe > n;
+    const [em, [bx, by], e] = cabecas[n], z = em[2], mansa = golpe > n && n < 2; // a última ainda hesita antes de ceder
     q.osso([bx, by + b, z - 2], [em[0] - 2, em[1] + 8, z], 13, 10, "pescoco" + n, PELAGEM, { ...pelo, escurece: e });
     const u = 0.62, x = lerp(bx, em[0] - 2, u), y = lerp(by + b, em[1] + 8, u), g = Math.atan2(em[1] + 8 - by, em[0] - 2 - bx) + Math.PI / 2;
     q.tubo([[x - Math.cos(g) * 11.4, y - Math.sin(g) * 11.4, z + 9], [x + Math.sin(g) * -2.4, y + Math.cos(g) * 2.4, z + 16], [x + Math.cos(g) * 11.4, y + Math.sin(g) * 11.4, z + 9]], 2.8, "coleira" + n, COLEIRAS[n]);
     q.bola([x + Math.cos(g) * 3, y + Math.sin(g) * 3 + 5, z + 20], 3.6, "medalha" + n, COLEIRAS[2], n === 2 ? 1 : 0);
-    cabecaDoCao(q, n, em, i, mansa, 0);
+    cabecaDoCao(q, n, em, i, mansa, golpe > 2 && n > 1, 0);
   });
   return q.pronto({ sombra: 4 });
 }
 
-salvarChefes({ mamute: [1, mamute], cisne: [1, cisne], yeti: [1, yeti], cerbero: [3, cerbero] }, process.argv[2]);
+salvarChefes({ mamute: [1, mamute], cisne: [1, cisne], yeti: [1, yeti], cerbero: [4, cerbero] }, process.argv[2]);
